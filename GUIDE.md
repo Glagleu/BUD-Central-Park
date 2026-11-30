@@ -10,11 +10,12 @@ Ce dossier contient le site complet. On le met en ligne gratuitement sur **GitHu
 | `lib/` | Le fonctionnement commun (stockage, sauvegardes, mises à jour) | Claude |
 | `icons/`, `manifest.webmanifest`, `sw.js` | L'installation sur téléphone et le fonctionnement hors réseau | Claude |
 | `tournoi/` | Le tournoi interne SCBS | Claude |
+| `carnet/` | Le carnet de statistiques | Claude |
 | `data/club.json` | **Données publiées** : présentation, infos du club | Toi, depuis le mode admin |
 | `data/tournoi.json` | **Données publiées** : le tournoi | Toi, depuis le mode admin |
 | `GUIDE.md` | Ce guide | – |
 
-Plus tard s'ajouteront le dossier `carnet/` et d'autres fichiers dans `data/`.
+Plus tard s'ajouteront d'autres fichiers dans `data/` (par exemple les stats du club).
 
 ---
 
@@ -84,6 +85,12 @@ C'est le même principe que pour les infos du club :
 3. Publie (étapes 2 et 3 ci-dessus).
 
 Si tu gères le tournoi sur deux appareils, publie depuis l'un avant de saisir sur l'autre. L'app signale si une version plus récente est en ligne et propose de la reprendre.
+
+## 2 ter. Reprendre ton carnet depuis la version Claude
+
+Fais-le sur chaque appareil où tu veux tes rondes, ou une seule fois puis passe par une sauvegarde :
+1. Dans le carnet sur Claude, va dans **Réglages**, puis **Sauvegarde** et **Copier les données**.
+2. Dans BUD Central Park, ouvre le **Carnet de statistiques**, puis **Réglages** et **Sauvegarde**. Colle dans le cadre du bas et touche **Restaurer**.
 
 ## 3. Installer une nouvelle version de l'app (fichiers fournis par Claude)
 
