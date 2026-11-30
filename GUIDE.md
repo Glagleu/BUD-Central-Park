@@ -13,9 +13,9 @@ Ce dossier contient le site complet. On le met en ligne gratuitement sur **GitHu
 | `carnet/` | Le carnet de statistiques | Claude |
 | `data/club.json` | **Données publiées** : présentation, infos du club | Toi, depuis le mode admin |
 | `data/tournoi.json` | **Données publiées** : le tournoi | Toi, depuis le mode admin |
+| `data/carnet.json` | **Données publiées** : les stats du club | Toi, depuis le mode admin |
 | `GUIDE.md` | Ce guide | – |
 
-Plus tard s'ajouteront d'autres fichiers dans `data/` (par exemple les stats du club).
 
 ---
 
@@ -91,6 +91,20 @@ Si tu gères le tournoi sur deux appareils, publie depuis l'un avant de saisir s
 Fais-le sur chaque appareil où tu veux tes rondes, ou une seule fois puis passe par une sauvegarde :
 1. Dans le carnet sur Claude, va dans **Réglages**, puis **Sauvegarde** et **Copier les données**.
 2. Dans BUD Central Park, ouvre le **Carnet de statistiques**, puis **Réglages** et **Sauvegarde**. Colle dans le cadre du bas et touche **Restaurer**.
+
+## 2 quater. Les stats du club
+
+**Pour les joueurs**
+- En haut du carnet, le sélecteur **Mon carnet | Club** change ce qu'on regarde. « Club » montre les rondes publiées, en lecture seule, avec les mêmes écrans (rondes, stats, évolution, duel).
+- Pour partager ses rondes : **Réglages**, puis **Partager avec le club** et **Envoyer au club**. Sur téléphone, le menu Partager s'ouvre (WhatsApp, mail…) : on l'envoie à l'organisateur. On peut renvoyer quand on veut, il n'y a pas de doublon.
+
+**Pour toi (mode admin), dans la vue Club, onglet Réglages**
+1. **Intégrer un envoi…** : choisis le fichier reçu. L'app montre ce qui est nouveau et ce qui est déjà au club, demande l'accord des nouveaux joueurs, et te fait trancher les conflits (même ronde, même joueur, scores différents).
+2. **Intégrer mes propres rondes** : la même chose avec ton carnet personnel, celui de cet appareil (avec les rondes de ta fille).
+3. **Joueurs et accords** : qui est publié (« Publier »), qui ne l'est pas encore (« Pas encore »), qui ne le sera jamais (« Jamais »).
+4. **Télécharger carnet.json**, puis dépose-le dans `data/` sur GitHub et **Commit changes**. Tout le monde voit les nouvelles stats à la prochaine ouverture.
+
+La base du club est sur l'appareil où tu fais les intégrations. Elle fait partie de ta sauvegarde (**Mes données**). Si tu changes d'appareil, elle se recrée toute seule à partir de la version publiée.
 
 ## 3. Installer une nouvelle version de l'app (fichiers fournis par Claude)
 

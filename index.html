@@ -144,7 +144,7 @@ textarea{min-height:150px;resize:vertical}
    Pour ajouter une rubrique : ajouter un bloc ici. */
 const MODULES=[
   {id:'carnet',tag:'Statistiques',title:'Carnet de statistiques',
-   text:'Tes rondes, tes stats trou par trou et ta progression.',
+   text:'Tes rondes, tes stats trou par trou, ta progression… et celles du club.',
    url:'carnet/',ready:true,accent:'var(--forest2)',pic:'panier',
    art:{type:'scores',items:[['3',''],['4',''],['2','b'],['3',''],['5','o'],['3',''],['2','b'],['4','']]},cta:'Ouvrir le carnet'},
   {id:'tournoi',tag:'Événement du moment',title:'Tournoi interne SCBS',
@@ -265,7 +265,7 @@ function presDlg(){
   $('#pS').onclick=()=>{d.presentation=$('#pX').value.trim();close();saveDraft(d);BUD.toast('Présentation enregistrée (pas encore publiée)')};
 }
 
-const APPNAMES={carnet:'Carnet de statistiques',tournoi:'Tournoi interne','club-brouillon':'Infos du club (brouillon admin)'};
+const APPNAMES={carnet:'Carnet de statistiques','carnet-club':'Base du club (admin)',tournoi:'Tournoi interne','club-brouillon':'Infos du club (brouillon admin)'};
 async function mineDlg(){
   const inst=BUD.installMode(),last=BUD.lastBackup(),per=await BUD.persisted(),list=BUD.apps();
   const instHTML=inst==='installee'?'<p>✓ L’app est installée sur cet appareil.</p>'
