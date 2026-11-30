@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>BUD Central Park</title>
+<meta name="description" content="Les apps du club Bigorre Ultimate et Discgolf">
+<meta name="theme-color" content="#1d4a33">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="BUD Park">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="lib/bud.css">
+<style>
+/* Même univers que les apps du club : bande vert forêt, papier clair, accent orange « Tigre ».
+   Le menu est construit à partir de la liste MODULES dans le script. */
+:root{
+  --bg:#f6f8f3;--card:#ffffff;--ink:#12231a;--mute:#566a5e;--line:#dbe4da;
+  --forest:#1d4a33;--forest2:#2a6447;--forest-ink:#eaf4ee;--leaf:#e8f1e3;--tiger:#f08a24;--tiger-ink:#9a4a00;
+  --blue:#2f6fd6;--par:#e6eae2;--bogey:#f4ad95;--bad:#b23a2b;
+  --display:Fredoka,Inter,system-ui,sans-serif;--body:Inter,system-ui,sans-serif;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#0d1511;--card:#14201a;--ink:#e6eee8;--mute:#9aaba1;--line:#26362c;
+  --forest:#143524;--forest2:#1d4a33;--leaf:#17261d;--tiger-ink:#ffb066;--blue:#5b92ee;--par:#26332b;--bogey:#9a5341;--bad:#ff8a7a;color-scheme:dark}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--body);overflow-x:clip}
+h1,h2,h3{font-family:var(--display);font-weight:600;line-height:1.1;margin:0;text-wrap:balance}
+.band{background:var(--forest);color:var(--forest-ink);padding-block:calc(env(safe-area-inset-top,0px) + clamp(18px,4vw,44px)) clamp(22px,4vw,38px);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:980px;margin:0 auto}
+.topline{display:flex;align-items:center;gap:10px}
+.club{font-size:14px;opacity:.85;letter-spacing:.04em;text-transform:uppercase;flex:1}
+.mine{font:600 14px var(--body);color:var(--forest-ink);background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:8px 14px;min-height:40px;cursor:pointer;white-space:nowrap}
+.mine:hover{background:rgba(255,255,255,.2)}
+h1{font-size:clamp(34px,7vw,56px);margin:.2em 0 .25em}
+.lead{margin:0;max-width:52ch;opacity:.92;white-space:pre-line}
+.adminpill{display:inline-block;margin-top:12px;font-size:13px;font-weight:600;background:var(--tiger);color:#1b1205;border-radius:999px;padding:3px 11px}
+main{padding-block:26px 56px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px}
+.tile{display:flex;flex-direction:column;gap:12px;background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:20px;color:inherit;text-decoration:none;box-shadow:0 2px 0 var(--line);min-height:220px}
+a.tile:hover{border-color:var(--accent)}
+a.tile:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--tiger);outline-offset:3px}
+.tag{align-self:flex-start;font-size:13px;font-weight:600;border-radius:999px;padding:3px 11px;background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--tagink,var(--ink))}
+.tile h2{font-size:26px}
+.tile p{margin:0;color:var(--mute)}
+.art{display:flex;gap:6px;flex-wrap:wrap;margin-top:auto}
+.sq{display:grid;place-items:center;width:32px;height:32px;border-radius:7px;font-weight:600;font-variant-numeric:tabular-nums;font-size:15px;background:var(--par)}
+.sq.b{background:var(--blue);color:#fff}.sq.o{background:var(--bogey)}
+.stop{font-family:var(--display);font-size:15px;font-weight:600;border-radius:10px;padding:5px 11px;background:var(--leaf)}
+.stop.f{background:var(--tiger);color:#1b1205}
+.go{display:flex;align-items:center;justify-content:space-between;gap:10px;font-weight:600;border-top:1px solid var(--line);padding-top:12px}
+.go span:last-child{color:var(--accent)}
+.tile.wait{opacity:.75}.tile.wait .go span:last-child{color:var(--mute)}
+.soon{border-style:dashed;box-shadow:none;background:transparent;min-height:0;justify-content:center}
+.soon h2{font-size:22px;color:var(--mute)}
+.sec{margin-top:42px}
+.sechead{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}.sechead h2{font-size:30px;flex:1}
+.news{display:grid;gap:14px}
+.info{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:16px 18px}
+.info .when{font-size:13px;color:var(--mute)}
+.info h3{font-size:21px;margin:2px 0 8px}
+.info .txt{margin:0;white-space:pre-line;overflow-wrap:anywhere}
+.info .txt a{color:var(--forest2);font-weight:600}
+.info .tools{display:flex;gap:8px;margin-top:12px}
+.empty{color:var(--mute)}
+.btn{font:600 15px var(--body);border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:10px 14px;min-height:44px;cursor:pointer}
+.btn.pri{background:var(--forest2);border-color:var(--forest2);color:#fff}
+.btn.acc{background:var(--tiger);border-color:var(--tiger);color:#1b1205}
+.btn.ghost{background:none}
+.btn.danger{color:var(--bad)}
+.btn:disabled{opacity:.5;cursor:default}
+.panel{background:var(--leaf);border-radius:18px;padding:18px}
+.panel h3{font-size:21px;margin-bottom:6px}
+.panel p{margin:6px 0}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.status{font-weight:600}
+.status.warn{color:var(--tiger-ink)}.status.ok{color:var(--forest2)}
+footer{color:var(--mute);font-size:13px;margin-top:40px}
+/* fenêtres */
+.ov{position:fixed;inset:0;background:rgba(5,15,10,.55);display:none;align-items:flex-start;justify-content:center;padding:max(4vh,env(safe-area-inset-top,0px)) 12px 24px;z-index:40;overflow-y:auto}
+.ov.on{display:flex}
+.dlg{background:var(--bg);color:var(--ink);border-radius:18px;width:min(620px,100%);padding:20px;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.dlg h3{font-size:24px;margin-bottom:6px}
+.dlg h4{font:600 17px var(--display);margin:20px 0 6px}
+.dlg p{margin:6px 0}
+.dlg .small{font-size:14px;color:var(--mute)}
+.dlg hr{border:0;border-top:1px solid var(--line);margin:18px 0}
+label{display:block;font-size:14px;font-weight:600;margin:12px 0 4px}
+input[type=text],input[type=date],textarea{font:16px var(--body);color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px 10px;min-height:44px;width:100%}
+textarea{min-height:150px;resize:vertical}
+.switch{display:flex;gap:10px;align-items:center;font-weight:600;cursor:pointer;margin:8px 0}
+.switch input{width:22px;height:22px;accent-color:var(--forest2)}
+.list{margin:6px 0;padding-left:20px}
+.err{color:var(--bad);font-weight:600}
+@media (max-width:600px){.tile{min-height:0}.tile h2{font-size:23px}.sechead h2{font-size:25px}}
+@media (prefers-reduced-motion:no-preference){.tile{transition:border-color .15s}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <div class="topline"><div class="club">Bigorre Ultimate et Discgolf</div><button class="mine" id="mine" type="button">Mes données</button></div>
+  <h1>BUD Central Park</h1>
+  <p class="lead" id="lead">Les apps du club, au même endroit.</p>
+  <span class="adminpill" id="adminpill" hidden>Mode admin</span>
+</div></header>
+
+<main><div class="wrap">
+  <div class="grid" id="grid"></div>
+
+  <section class="sec" id="infos" aria-labelledby="infosT">
+    <div class="sechead"><h2 id="infosT">Infos du club</h2><span id="infoTools"></span></div>
+    <div class="news" id="news"><p class="empty">Chargement…</p></div>
+  </section>
+
+  <section class="sec" id="pubSec" hidden aria-labelledby="pubT">
+    <div class="panel" id="pub"></div>
+  </section>
+
+  <footer id="foot"></footer>
+</div></main>
+
+<div class="ov" id="ov"><div class="dlg" id="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgT"></div></div>
+
+<script src="lib/bud.js"></script>
+<script src="lib/merges.js"></script>
+<script>
+(function(){
+'use strict';
+/* ===== Les rubriques du menu =====
+   ready:false → tuile visible mais pas encore ouverte (app en préparation).
+   Pour ajouter une rubrique : ajouter un bloc ici. */
+const MODULES=[
+  {id:'carnet',tag:'Statistiques',title:'Carnet de disc golf',
+   text:'Tes rondes, tes statistiques trou par trou et ta progression. Les stats du club aussi.',
+   url:'carnet/',ready:false,accent:'var(--forest2)',
+   art:{type:'scores',items:[['3',''],['4',''],['2','b'],['3',''],['5','o'],['3',''],['2','b'],['4','']]},cta:'Ouvrir le carnet'},
+  {id:'tournoi',tag:'Événement du moment',title:'Tournoi interne SCBS',
+   text:'Sailhet Crottes & Birdies Safari : classement, tours, matchs et phase finale.',
+   url:'tournoi/',ready:false,accent:'var(--tiger)',tagink:'var(--tiger-ink)',
+   art:{type:'tours',items:['Tour 1','Tour 2','Tour 3','Tour 4','Tour 5','Finale']},cta:'Voir le tournoi'}
+];
+const SOON='Place pour la suite : concours de putt…';
+
+const $=s=>document.querySelector(s);
+const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const linkify=t=>esc(t).replace(/https?:\/\/[^\s<]+[^\s<.,;:!?)]/g,u=>`<a href="${u}" target="_blank" rel="noopener noreferrer">${u}</a>`);
+const fmtD=d=>{if(!d)return'';const t=new Date(d.length===10?d+'T12:00:00':d);return isNaN(t)?d:t.toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'})};
+const fmtDT=d=>{const t=new Date(d);return isNaN(t)?'':t.toLocaleDateString('fr-FR',{day:'numeric',month:'short'})+' à '+t.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})};
+
+let PUB=null,pubErr=null;           // club.json publié
+const draft=()=>BUD.get('club-brouillon');
+const admin=()=>BUD.isAdmin();
+/* Ce qu'on affiche : le brouillon pour l'admin s'il en a un, sinon la version publiée */
+function current(){const d=admin()&&draft();return d||PUB||{presentation:'',infos:[]}}
+
+/* ---------- menu ---------- */
+function renderTiles(){
+  const g=$('#grid');g.innerHTML='';
+  for(const m of MODULES){
+    const t=document.createElement(m.ready?'a':'div');t.className='tile'+(m.ready?'':' wait');
+    if(m.ready)t.href=m.url;
+    t.style.setProperty('--accent',m.accent);if(m.tagink)t.style.setProperty('--tagink',m.tagink);
+    let art='';
+    if(m.art.type==='scores')art=m.art.items.map(([n,c])=>`<span class="sq ${c}">${esc(n)}</span>`).join('');
+    if(m.art.type==='tours')art=m.art.items.map((x,i,a)=>`<span class="stop${i===a.length-1?' f':''}">${esc(x)}</span>`).join('');
+    t.innerHTML=`<span class="tag">${esc(m.tag)}</span><h2>${esc(m.title)}</h2><p>${esc(m.text)}</p><div class="art" aria-hidden="true">${art}</div>
+      <div class="go"><span>${esc(m.cta)}</span><span>${m.ready?'Ouvrir →':'En préparation'}</span></div>`;
+    g.appendChild(t);
+  }
+  const s=document.createElement('div');s.className='tile soon';s.innerHTML=`<h2>À venir</h2><p>${esc(SOON)}</p>`;g.appendChild(s);
+}
+
+/* ---------- infos ---------- */
+function renderInfos(){
+  const c=current();
+  $('#lead').textContent=c.presentation||'Les apps du club, au même endroit.';
+  $('#adminpill').hidden=!admin();
+  const box=$('#news');
+  if(!PUB&&!draft()&&pubErr){box.innerHTML=`<p class="empty">Infos indisponibles pour le moment (pas de réseau ?).</p>`}
+  else{
+    const list=[...(c.infos||[])].sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+    box.innerHTML=list.length?list.map(i=>`<article class="info"><div class="when">${esc(fmtD(i.date))}</div><h3>${esc(i.titre)}</h3><p class="txt">${linkify(i.texte)}</p>
+      ${admin()?`<div class="tools"><button class="btn" data-edit="${esc(i.id)}">Modifier</button><button class="btn ghost danger" data-del="${esc(i.id)}">Supprimer</button></div>`:''}</article>`).join('')
+      :'<p class="empty">Aucune info pour l’instant.</p>';
+  }
+  $('#infoTools').innerHTML=admin()?'<span class="row"><button class="btn" id="editPres">Modifier la présentation</button><button class="btn pri" id="addInfo">Ajouter une info</button></span>':'';
+  renderPub();
+  const f=[];if(PUB&&PUB.publieLe)f.push('Infos publiées le '+fmtDT(PUB.publieLe));f.push('BUD Central Park');
+  $('#foot').textContent=f.join(' · ');
+}
+
+/* ---------- publication (admin) ---------- */
+function pubState(){
+  const d=draft();if(!d)return{k:'ok',t:'À jour : rien à publier.'};
+  if(d.exporteLe&&d.modifieLe<=d.exporteLe){
+    if(PUB&&PUB.publieLe===d.exporteLe)return{k:'ok',t:'À jour : la dernière version est en ligne.'};
+    return{k:'warn',t:'Fichier club.json téléchargé le '+fmtDT(d.exporteLe)+', mais pas encore en ligne. Dépose-le dans le dossier data/ du site.'};
+  }
+  return{k:'warn',t:'Modifications pas encore publiées (visibles seulement par toi).'};
+}
+function renderPub(){
+  const sec=$('#pubSec');sec.hidden=!admin();if(!admin())return;
+  const s=pubState(),d=draft();
+  $('#pub').innerHTML=`<h3>Publication des infos</h3><p class="status ${s.k}">${esc(s.t)}</p>
+   <p class="small">Publier = télécharger <b>club.json</b>, puis le déposer dans le dossier <b>data/</b> du site (voir le guide). Les joueurs voient la nouvelle version à leur prochaine ouverture.</p>
+   <div class="row"><button class="btn acc" id="doPub" ${d?'':'disabled'}>Télécharger club.json</button>${d?'<button class="btn ghost" id="dropDraft">Abandonner mes modifications</button>':''}</div>`;
+}
+function startDraft(){
+  let d=draft();if(d)return d;
+  const p=PUB||{presentation:'',infos:[]};
+  d={base:p.publieLe||null,modifieLe:new Date().toISOString(),presentation:p.presentation||'',infos:JSON.parse(JSON.stringify(p.infos||[]))};
+  return d;
+}
+function saveDraft(d){d.modifieLe=new Date().toISOString();BUD.set('club-brouillon',d);renderInfos()}
+async function publish(){
+  const d=draft();if(!d)return;
+  const now=new Date().toISOString();
+  const out={format:'bud-club',version:1,publieLe:now,presentation:d.presentation,infos:d.infos};
+  await BUD.saveFile(out,'club.json',{pretty:true});
+  d.exporteLe=now;d.modifieLe=now;BUD.set('club-brouillon',d);renderInfos();
+  BUD.toast('club.json téléchargé : dépose-le dans data/ sur le site');
+}
+/* Le brouillon est supprimé tout seul quand sa version est en ligne */
+function cleanDraft(){const d=draft();if(d&&d.exporteLe&&PUB&&PUB.publieLe===d.exporteLe&&d.modifieLe<=d.exporteLe)BUD.remove('app:club-brouillon')}
+
+/* ---------- fenêtres ---------- */
+function open(html){$('#dlg').innerHTML=html;$('#ov').classList.add('on');const f=$('#dlg').querySelector('input,textarea,button');if(f)f.focus()}
+function close(){$('#ov').classList.remove('on');$('#dlg').innerHTML=''}
+
+function infoDlg(id){
+  const d=startDraft();const i=id?d.infos.find(x=>x.id===id):{titre:'',texte:'',date:new Date().toISOString().slice(0,10)};
+  open(`<h3 id="dlgT">${id?'Modifier l’info':'Nouvelle info'}</h3>
+   <label for="iT">Titre</label><input type="text" id="iT" value="${esc(i.titre)}">
+   <label for="iD">Date</label><input type="date" id="iD" value="${esc(i.date)}">
+   <label for="iX">Texte</label><textarea id="iX">${esc(i.texte)}</textarea>
+   <p class="small">Les liens (https://…) deviennent cliquables. Visible par tous seulement après publication.</p>
+   <p class="err" id="iE" hidden></p>
+   <div class="row" style="margin-top:14px"><span style="flex:1"></span><button class="btn ghost" data-close>Annuler</button><button class="btn pri" id="iS">Enregistrer</button></div>`);
+  $('#iS').onclick=()=>{const t=$('#iT').value.trim();if(!t){$('#iE').hidden=false;$('#iE').textContent='Indique un titre.';return}
+    const v={id:id||BUD.uid('info'),titre:t,date:$('#iD').value||new Date().toISOString().slice(0,10),texte:$('#iX').value.trim()};
+    if(id)d.infos=d.infos.map(x=>x.id===id?v:x);else d.infos.push(v);
+    close();saveDraft(d);BUD.toast('Info enregistrée (pas encore publiée)')};
+}
+function presDlg(){
+  const d=startDraft();
+  open(`<h3 id="dlgT">Présentation du club</h3><p class="small">Texte affiché sous « BUD Central Park », en haut de l’accueil.</p>
+   <label for="pX">Présentation</label><textarea id="pX" style="min-height:110px">${esc(d.presentation)}</textarea>
+   <div class="row" style="margin-top:14px"><span style="flex:1"></span><button class="btn ghost" data-close>Annuler</button><button class="btn pri" id="pS">Enregistrer</button></div>`);
+  $('#pS').onclick=()=>{d.presentation=$('#pX').value.trim();close();saveDraft(d);BUD.toast('Présentation enregistrée (pas encore publiée)')};
+}
+
+const APPNAMES={carnet:'Carnet de disc golf',tournoi:'Tournoi interne','club-brouillon':'Infos du club (brouillon admin)'};
+async function mineDlg(){
+  const inst=BUD.installMode(),last=BUD.lastBackup(),per=await BUD.persisted(),list=BUD.apps();
+  const instHTML=inst==='installee'?'<p>✓ L’app est installée sur cet appareil.</p>'
+    :inst==='bouton'?'<p>Installe l’app pour l’ouvrir comme une vraie app, même sans réseau.</p><button class="btn pri" id="mInst">Installer l’app</button>'
+    :inst==='ios'?'<p>Sur iPhone / iPad, dans Safari : bouton <b>Partager</b> (carré avec une flèche), puis <b>« Sur l’écran d’accueil »</b>. Installée, l’app protège mieux tes données.</p>'
+    :'<p>Dans le menu du navigateur, choisis <b>« Installer l’application »</b> ou <b>« Ajouter à l’écran d’accueil »</b>.</p>';
+  open(`<h3 id="dlgT">Mes données</h3>
+   <p class="small">Tes saisies restent sur cet appareil. Personne d’autre ne les voit, sauf si tu envoies ta sauvegarde au club.</p>
+   <h4>Installer sur cet appareil</h4>${instHTML}
+   <h4>Sauvegarder</h4>
+   <p>Crée un fichier avec toutes tes données (à t’envoyer par mail ou WhatsApp). Il sert à les retrouver sur un autre appareil ou après un effacement.</p>
+   <p class="small">Dernière sauvegarde : ${last?esc(fmtDT(last)):'jamais'}${list.length?' · Contenu : '+list.map(a=>esc(APPNAMES[a]||a)).join(', '):' · aucune donnée pour l’instant'}</p>
+   <button class="btn pri" id="mSave" ${list.length?'':'disabled'}>Sauvegarder mes données</button>
+   <h4>Restaurer</h4>
+   <p>Choisis un fichier de sauvegarde : son contenu est <b>ajouté</b> à ce qui est déjà ici, rien n’est écrasé.</p>
+   <input type="file" id="mFile" accept=".json,application/json" hidden><button class="btn" id="mRest">Choisir une sauvegarde…</button>
+   <div id="mRep"></div>
+   ${per===false?'<p class="small">Le navigateur n’a pas confirmé la protection des données : installe l’app et fais des sauvegardes régulières.</p>':''}
+   <hr>
+   <details${admin()?' open':''}><summary style="cursor:pointer;font-weight:600;min-height:36px">Organisation du club</summary>
+    <label class="switch"><input type="checkbox" id="mAdm" ${admin()?'checked':''}> Mode admin sur cet appareil</label>
+    <p class="small">Affiche les outils pour modifier les infos, intégrer les sauvegardes des joueurs et publier. Seul l’admin a accès au site en ligne : activer ce mode ailleurs ne permet de rien publier.</p></details>
+   <div class="row" style="margin-top:16px"><span style="flex:1"></span><button class="btn" data-close>Fermer</button></div>`);
+  const ib=$('#mInst');if(ib)ib.onclick=async()=>{if(await BUD.install()){BUD.toast('App installée');close()}};
+  $('#mSave').onclick=async()=>{const r=await BUD.saveBackup();if(r!=='annulé'){BUD.toast(r==='partagé'?'Sauvegarde envoyée':'Sauvegarde téléchargée');mineDlg()}};
+  $('#mRest').onclick=()=>$('#mFile').click();
+  $('#mFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;
+    try{const rep=BUD.restore(await BUD.readFile(f));
+      $('#mRep').innerHTML='<p class="status ok">Sauvegarde intégrée :</p><ul class="list">'+rep.map(r=>`<li>${esc(APPNAMES[r.app]||r.app)} : ${esc(r.report)}</li>`).join('')+'</ul>';renderInfos()}
+    catch(err){$('#mRep').innerHTML=`<p class="err">${esc(err.message)}</p>`}};
+  $('#mAdm').onchange=e=>{BUD.setAdmin(e.target.checked);renderInfos();BUD.toast(e.target.checked?'Mode admin activé':'Mode admin désactivé')};
+}
+
+/* ---------- événements ---------- */
+document.addEventListener('click',e=>{
+  const t=e.target;
+  if(t.closest('[data-close]')||t===$('#ov')){close();return}
+  if(t.id==='mine'){mineDlg();return}
+  if(t.id==='addInfo'){infoDlg(null);return}
+  if(t.id==='editPres'){presDlg();return}
+  if(t.id==='doPub'){publish();return}
+  if(t.id==='dropDraft'){open(`<h3 id="dlgT">Abandonner tes modifications ?</h3><p>Les infos reviennent à la version en ligne.</p><div class="row"><span style="flex:1"></span><button class="btn ghost" data-close>Non</button><button class="btn acc" id="yDrop">Oui, abandonner</button></div>`);
+    $('#yDrop').onclick=()=>{BUD.remove('app:club-brouillon');close();renderInfos()};return}
+  const ed=t.closest('[data-edit]');if(ed){infoDlg(ed.dataset.edit);return}
+  const dl=t.closest('[data-del]');if(dl){const id=dl.dataset.del;const d=startDraft();const i=d.infos.find(x=>x.id===id);
+    open(`<h3 id="dlgT">Supprimer « ${esc(i?i.titre:'')} » ?</h3><p>Elle disparaîtra pour tous à la prochaine publication.</p><div class="row"><span style="flex:1"></span><button class="btn ghost" data-close>Non</button><button class="btn acc" id="yDel">Supprimer</button></div>`);
+    $('#yDel').onclick=()=>{d.infos=d.infos.filter(x=>x.id!==id);close();saveDraft(d)};return}
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#ov').classList.contains('on'))close()});
+
+/* ---------- démarrage ---------- */
+renderTiles();renderInfos();
+BUD.persist();
+BUD.initUpdates('sw.js');
+async function load(){
+  try{PUB=await BUD.published('data/club.json');pubErr=null;cleanDraft()}catch(e){pubErr=e}
+  renderInfos();
+}
+load();
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()});
+if(BUD.backupDue())BUD.bar('sauvegarde','Pas de sauvegarde de tes données depuis plus d’un mois.',[{label:'Sauvegarder',primary:true,run:async()=>{await BUD.saveBackup()}},{label:'Plus tard',run:()=>BUD.snoozeBackup(7)}]);
+})();
+</script>
+</body>
+</html>

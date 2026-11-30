@@ -1,0 +1,9 @@
+/* Styles communs : bandeaux (mise à jour, sauvegarde…) et petit message en bas d'écran */
+#bud-bars{position:sticky;top:0;z-index:50}
+.bud-bar{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;background:#f08a24;color:#1b1205;padding:10px max(16px,env(safe-area-inset-left,0px));font:15px/1.4 Inter,system-ui,sans-serif}
+.bud-bar-t{flex:1 1 240px}
+.bud-bar button{font:600 14px Inter,system-ui,sans-serif;border-radius:9px;border:1px solid rgba(0,0,0,.25);background:rgba(255,255,255,.55);color:#1b1205;padding:8px 12px;min-height:40px;cursor:pointer}
+.bud-bar button.pri{background:#1b1205;color:#fff;border-color:#1b1205}
+#bud-toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:#12231a;color:#fff;padding:10px 16px;border-radius:10px;font:600 14px Inter,system-ui,sans-serif;z-index:60;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw;text-align:center}
+#bud-toast.on{opacity:1}
+@media (prefers-reduced-motion:reduce){#bud-toast{transition:none}}
