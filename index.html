@@ -11,7 +11,7 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="BUD Park">
+<meta name="apple-mobile-web-app-title" content="Central Park">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -42,7 +42,7 @@ h1{font-size:clamp(34px,7vw,56px);margin:.2em 0 .25em}
 .adminpill{display:inline-block;margin-top:12px;font-size:13px;font-weight:600;background:var(--tiger);color:#1b1205;border-radius:999px;padding:3px 11px}
 main{padding-block:26px 56px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px}
-.tile{display:flex;flex-direction:column;gap:12px;background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:20px;color:inherit;text-decoration:none;box-shadow:0 2px 0 var(--line);min-height:220px}
+.tile{position:relative;overflow:hidden;display:flex;flex-direction:column;gap:12px;background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:20px;color:inherit;text-decoration:none;box-shadow:0 2px 0 var(--line);min-height:220px}
 a.tile:hover{border-color:var(--accent)}
 a.tile:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--tiger);outline-offset:3px}
 .tag{align-self:flex-start;font-size:13px;font-weight:600;border-radius:999px;padding:3px 11px;background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--tagink,var(--ink))}
@@ -97,6 +97,17 @@ textarea{min-height:150px;resize:vertical}
 .switch input{width:22px;height:22px;accent-color:var(--forest2)}
 .list{margin:6px 0;padding-left:20px}
 .err{color:var(--bad);font-weight:600}
+.tile>*{position:relative;z-index:1}
+.tile .head{display:grid;grid-template-columns:minmax(0,1fr) clamp(118px,34%,170px);gap:10px;align-items:center}
+.tile .headtxt{display:flex;flex-direction:column;gap:10px}
+.tile .pic{width:100%;height:auto;display:block}
+.go.solo{justify-content:flex-end}
+#infos{position:relative}
+.wm-mega{position:absolute;right:0;top:-18px;width:150px;height:auto;color:var(--forest2);opacity:.12;pointer-events:none;z-index:0}
+#infos>*:not(.wm-mega){position:relative;z-index:1}
+.pubmini{font-size:14px;color:var(--forest2);font-weight:600;margin:0 0 12px}
+.pubbox{background:color-mix(in srgb,var(--tiger) 14%,var(--card));border:1.5px solid color-mix(in srgb,var(--tiger) 45%,var(--line));border-radius:16px;padding:14px 16px;margin:0 0 14px}
+.pubbox p{margin:4px 0 10px}
 @media (max-width:600px){.tile{min-height:0}.tile h2{font-size:23px}.sechead h2{font-size:25px}}
 @media (prefers-reduced-motion:no-preference){.tile{transition:border-color .15s}}
 </style>
@@ -113,12 +124,10 @@ textarea{min-height:150px;resize:vertical}
   <div class="grid" id="grid"></div>
 
   <section class="sec" id="infos" aria-labelledby="infosT">
+    <svg class="wm-mega" aria-hidden="true" viewBox="0 0 200 140" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">  <path d="M40 58h22l66-34v92l-66-34H40a10 10 0 0 1-10-10v-4a10 10 0 0 1 10-10z" fill="currentColor"/>  <path d="M52 82l10 34h16l-8-34"/>  <path d="M148 52c8 10 8 26 0 36M164 40c16 18 16 42 0 60M180 30c22 26 22 54 0 80"/></svg>
     <div class="sechead"><h2 id="infosT">Infos du club</h2><span id="infoTools"></span></div>
+    <div id="pub" hidden></div>
     <div class="news" id="news"><p class="empty">Chargement…</p></div>
-  </section>
-
-  <section class="sec" id="pubSec" hidden aria-labelledby="pubT">
-    <div class="panel" id="pub"></div>
   </section>
 
   <footer id="foot"></footer>
@@ -140,11 +149,13 @@ const MODULES=[
    url:'carnet/',ready:false,accent:'var(--forest2)',
    art:{type:'scores',items:[['3',''],['4',''],['2','b'],['3',''],['5','o'],['3',''],['2','b'],['4','']]},cta:'Ouvrir le carnet'},
   {id:'tournoi',tag:'Événement du moment',title:'Tournoi interne SCBS',
-   text:'Sailhet Crottes & Birdies Safari : classement, tours, matchs et phase finale.',
-   url:'tournoi/',ready:true,accent:'var(--tiger)',tagink:'var(--tiger-ink)',
+   text:'Sailhet Crottes & Birdies Safari',
+   url:'tournoi/',ready:true,accent:'var(--tiger)',tagink:'var(--tiger-ink)',pic:'chasseur',
    art:{type:'tours',items:['Tour 1','Tour 2','Tour 3','Tour 4','Tour 5','Finale']},cta:'Voir le tournoi'}
 ];
-const SOON='Place pour la suite : concours de putt…';
+const SOON='Mais qu’est-ce qui se prépare ???';
+/* Dessins en filigrane des tuiles */
+const PICS={chasseur:'<svg class="pic" aria-hidden="true" viewBox="0 0 260 250" stroke="#2b1d12" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"> <ellipse cx="118" cy="236" rx="92" ry="8" fill="#000" opacity=".12" stroke="none"/> <path d="M112 162 L132 206" fill="none" stroke="#f2c6a0" stroke-width="13"/> <path d="M112 162 L132 206" fill="none" stroke="#2b1d12" stroke-width="3" opacity="0"/> <path d="M124 198 h20 q8 0 10 8 l2 10 q0 6 -6 6 h-30 q-6 0 -5-6z" fill="#7a4a24"/> <path d="M122 214 h34" fill="none"/> <g transform="translate(52 232) scale(.6) translate(-52 -232)"> <path d="M38 232 q-14 0 -10-10 q-10-6 0-13 q-4-10 10-10 q2-10 14-6 q10-2 10 8 q12 0 10 10 q10 6 2 13 q4 8 -10 8z" fill="#7b4b22"/> <path d="M30 222 q14 4 34 0 M34 210 q12 3 26 0" fill="none" stroke="#5a3415" stroke-width="2.5"/> <path d="M40 192 q-4-6 0-10 q4-5 0-10" fill="none" stroke="#8fbf3a" stroke-width="3" opacity=".55"/> </g> <path d="M100 160 L66 196" fill="none" stroke="#f2c6a0" stroke-width="13"/> <path d="M40 192 q0-8 10-8 h18 q8 0 10 8 l2 8 q0 6 -6 6 h-30 q-8 0 -6-8z" fill="#7a4a24" transform="rotate(-8 60 196)"/> <path d="M90 140 h40 l6 26 q-10 6 -22 2 l-6-12 l-8 14 q-12 2 -20-6z" fill="#b59a62"/> <path d="M92 92 q18-10 36 0 l8 50 q-26 8 -50 0z" fill="#cdb27a"/> <path d="M110 90 l0 52" fill="none" stroke-width="2"/> <path d="M100 104 h8 v10 h-8z M114 104 h8 v10 h-8z" fill="#b59a62" stroke-width="2"/> <path d="M86 138 q24 8 52 0 l1 8 q-27 8 -54 0z" fill="#6b3f1d"/> <rect x="104" y="139" width="12" height="9" rx="2" fill="#e7c34a" stroke-width="2"/> <path d="M68 126 l18 -10 l10 10 l-16 12 q-10 2 -12-12z" fill="#8a5a2b"/> <path d="M88 118 L192 58" fill="none" stroke="#2b1d12" stroke-width="10"/> <path d="M88 118 L192 58" fill="none" stroke="#8d97a0" stroke-width="5"/> <path d="M192 58 q8 12 2 26" fill="none" stroke-width="1.5"/> <path d="M190 84 l8 0 l-1 8 l-6 0z" fill="#c98f4e" stroke-width="2"/> <path d="M96 98 q-10 14 -6 24 l16 0" fill="none" stroke="#cdb27a" stroke-width="11"/> <circle cx="108" cy="121" r="6" fill="#f2c6a0"/> <path d="M126 98 q14 4 24 -4" fill="none" stroke="#cdb27a" stroke-width="11"/> <circle cx="152" cy="90" r="6" fill="#f2c6a0"/> <path d="M86 54 q0-30 28-30 q28 0 28 30 q0 30 -28 32 q-28-2 -28-32z" fill="#f6d2b0"/> <path d="M88 58 q-10-2 -9 8 q1 8 10 6" fill="#f2c6a0"/> <path d="M110 48 q6-4 12 0" fill="none" stroke-width="3"/> <ellipse cx="134" cy="47" rx="8" ry="10" fill="#fff"/> <circle cx="137" cy="44" r="3.5" fill="#2b1d12" stroke="none"/> <path d="M106 38 q8-6 16-2 M128 32 q8-4 16 2" fill="none" stroke="#5a3415" stroke-width="4"/> <ellipse cx="132" cy="62" rx="13" ry="11" fill="#f3a98a"/> <path d="M104 74 q10-10 24-4 q14-6 24 4 q8 6 14 -2 q-2 14 -16 10 q-10-2 -22-2 q-12 0 -22 2 q-14 4 -16-10 q6 8 14 2z" fill="#6b3a1a"/> <path d="M92 40 q4 6 0 10 q-4-4 0-10z" fill="#8fd0ff" stroke-width="1.5"/> <path d="M80 34 q34-12 70 0 q-6 6 -70 0z" fill="#d9c08a"/> <path d="M88 32 q0-24 27-24 q27 0 27 24z" fill="#e6d09c"/> <path d="M88 30 q27 6 54 0" fill="none" stroke="#7a5a2e" stroke-width="5"/> <circle cx="115" cy="8" r="3" fill="#d9c08a" stroke-width="2"/> <g transform="translate(222 36)"> <path d="M-14 4 q0-16 16-16 q14 0 14 14 q0 12 -16 12 q-14 0 -14-10z" fill="#f4c430"/> <path d="M-12 0 q-14-10 -16 4 q8 2 16 0z" fill="#e0a800"/> <circle cx="6" cy="-3" r="2.6" fill="#2b1d12" stroke="none"/> <path d="M15 -1 l9 3 l-9 3z" fill="#f08a24"/> <path d="M16 5 q4 6 0 8 q-3-2 -2-7" fill="#ff6f8a" stroke-width="1.5"/> <path d="M-2 18 l-2 8 M4 18 l2 8" fill="none" stroke-width="2.5"/> </g> <path d="M200 70 l6-4 M212 62 l5-3" fill="none" stroke="#2b1d12" stroke-width="2.5" opacity=".5"/> </svg> '};
 
 const $=s=>document.querySelector(s);
 const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -168,8 +179,9 @@ function renderTiles(){
     let art='';
     if(m.art.type==='scores')art=m.art.items.map(([n,c])=>`<span class="sq ${c}">${esc(n)}</span>`).join('');
     if(m.art.type==='tours')art=m.art.items.map((x,i,a)=>`<span class="stop${i===a.length-1?' f':''}">${esc(x)}</span>`).join('');
-    t.innerHTML=`<span class="tag">${esc(m.tag)}</span><h2>${esc(m.title)}</h2><p>${esc(m.text)}</p><div class="art" aria-hidden="true">${art}</div>
-      <div class="go"><span>${esc(m.cta)}</span><span>${m.ready?'Ouvrir →':'En préparation'}</span></div>`;
+    const head=`<span class="tag">${esc(m.tag)}</span><h2>${esc(m.title)}</h2><p>${esc(m.text)}</p>`;
+    t.innerHTML=`${m.pic&&PICS[m.pic]?`<div class="head"><div class="headtxt">${head}</div>${PICS[m.pic]}</div>`:head}<div class="art" aria-hidden="true">${art}</div>
+      ${m.ready?'<div class="go solo"><span>Ouvrir →</span></div>':`<div class="go"><span>${esc(m.cta)}</span><span>En préparation</span></div>`}`;
     g.appendChild(t);
   }
   const s=document.createElement('div');s.className='tile soon';s.innerHTML=`<h2>À venir</h2><p>${esc(SOON)}</p>`;g.appendChild(s);
@@ -196,19 +208,19 @@ function renderInfos(){
 
 /* ---------- publication (admin) ---------- */
 function pubState(){
-  const d=draft();if(!d)return{k:'ok',t:'À jour : rien à publier.'};
+  const d=draft();if(!d)return{k:'ok',t:'Infos à jour : les joueurs voient la même chose que toi.'};
   if(d.exporteLe&&d.modifieLe<=d.exporteLe){
-    if(PUB&&PUB.publieLe===d.exporteLe)return{k:'ok',t:'À jour : la dernière version est en ligne.'};
-    return{k:'warn',t:'Fichier club.json téléchargé le '+fmtDT(d.exporteLe)+', mais pas encore en ligne. Dépose-le dans le dossier data/ du site.'};
+    if(PUB&&PUB.publieLe===d.exporteLe)return{k:'ok',t:'Infos à jour : les joueurs voient la même chose que toi.'};
+    return{k:'warn',t:'Fichier club.json téléchargé le '+fmtDT(d.exporteLe)+', mais pas encore en ligne.'};
   }
-  return{k:'warn',t:'Modifications pas encore publiées (visibles seulement par toi).'};
+  return{k:'warn',t:'Tu as des modifications visibles seulement par toi.'};
 }
 function renderPub(){
-  const sec=$('#pubSec');sec.hidden=!admin();if(!admin())return;
+  const box=$('#pub');box.hidden=!admin();if(!admin())return;
   const s=pubState(),d=draft();
-  $('#pub').innerHTML=`<h3>Publication des infos</h3><p class="status ${s.k}">${esc(s.t)}</p>
-   <p class="small">Publier = télécharger <b>club.json</b>, puis le déposer dans le dossier <b>data/</b> du site (voir le guide). Les joueurs voient la nouvelle version à leur prochaine ouverture.</p>
-   <div class="row"><button class="btn acc" id="doPub" ${d?'':'disabled'}>Télécharger club.json</button><a class="btn" href="${esc(BUD.UPLOAD_URL)}" target="_blank" rel="noopener noreferrer">Ouvrir GitHub (dossier data) ↗</a>${d?'<button class="btn ghost" id="dropDraft">Abandonner mes modifications</button>':''}</div>`;
+  if(s.k==='ok'){box.innerHTML=`<p class="pubmini">✓ ${esc(s.t)}</p>`;return}
+  box.innerHTML=`<div class="pubbox"><b>Publier tes modifications</b><p class="small">${esc(s.t)} Pour que tout le monde les voie : télécharge <b>club.json</b> et dépose-le dans le dossier <b>data</b> sur GitHub.</p>
+   <div class="row"><button class="btn acc" id="doPub">Télécharger club.json</button><a class="btn" href="${esc(BUD.UPLOAD_URL)}" target="_blank" rel="noopener noreferrer">Ouvrir GitHub (dossier data) ↗</a><button class="btn ghost" id="dropDraft">Annuler mes modifications</button></div></div>`;
 }
 function startDraft(){
   let d=draft();if(d)return d;
