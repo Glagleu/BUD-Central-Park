@@ -1,1 +1,482 @@
-{"name":"Sailhet Crottes & Birdies Safari","players":[],"matches":[],"byes":[],"absences":[],"tours":[],"finals":null,"updatedAt":null}
+{
+ "name": "Sailhet Crottes & Birdies Safari",
+ "players": [
+  {
+   "id": "p1",
+   "name": "Adriano",
+   "notes": "",
+   "retiredAfter": null,
+   "status": "actif",
+   "tee": "bleu"
+  },
+  {
+   "id": "p2",
+   "name": "Alexis",
+   "notes": "",
+   "retiredAfter": null,
+   "status": "actif",
+   "tee": "bleu"
+  },
+  {
+   "id": "p3",
+   "name": "Denis D",
+   "notes": "",
+   "retiredAfter": null,
+   "status": "actif",
+   "tee": "bleu"
+  },
+  {
+   "id": "p4",
+   "name": "Denis H",
+   "notes": "",
+   "retiredAfter": null,
+   "status": "actif",
+   "tee": "bleu"
+  },
+  {
+   "id": "p5",
+   "name": "Evelyne",
+   "notes": "",
+   "retiredAfter": null,
+   "status": "actif",
+   "tee": "blanc"
+  },
+  {
+   "id": "p6",
+   "name": "Francis",
+   "notes": "",
+   "retiredAfter": null,
+   "status": "actif",
+   "tee": "bleu"
+  },
+  {
+   "id": "p7",
+   "name": "Gaël",
+   "notes": "",
+   "retiredAfter": null,
+   "status": "actif",
+   "tee": "bleu"
+  },
+  {
+   "id": "p8",
+   "name": "Guillaume",
+   "notes": "",
+   "retiredAfter": null,
+   "status": "actif",
+   "tee": "bleu"
+  },
+  {
+   "id": "p9",
+   "name": "Lorenzo",
+   "notes": "",
+   "retiredAfter": null,
+   "status": "actif",
+   "tee": "bleu"
+  },
+  {
+   "id": "p10",
+   "name": "Marie",
+   "notes": "",
+   "retiredAfter": null,
+   "status": "actif",
+   "tee": "bleu"
+  },
+  {
+   "id": "p11",
+   "name": "Nico",
+   "notes": "",
+   "retiredAfter": null,
+   "status": "actif",
+   "tee": "bleu"
+  },
+  {
+   "id": "p12",
+   "name": "Soso",
+   "notes": "",
+   "retiredAfter": null,
+   "status": "actif",
+   "tee": "bleu"
+  },
+  {
+   "id": "p13",
+   "name": "Zinzin",
+   "notes": "",
+   "retiredAfter": null,
+   "status": "actif",
+   "tee": "bleu"
+  },
+  {
+   "id": "p14",
+   "name": "Zoé",
+   "notes": "",
+   "retiredAfter": null,
+   "status": "actif",
+   "tee": "rouge"
+  }
+ ],
+ "matches": [
+  {
+   "a": "p13",
+   "b": "p11",
+   "course": "Tigre",
+   "ha": 7,
+   "hb": 5,
+   "holes": 18,
+   "id": "m1-1",
+   "round": 1,
+   "sa": "+12",
+   "sb": "+16",
+   "sit": "joue"
+  },
+  {
+   "a": "p10",
+   "b": "p8",
+   "course": "Chaton",
+   "ha": 8,
+   "hb": 0,
+   "holes": 12,
+   "id": "m1-2",
+   "round": 1,
+   "sa": "+7",
+   "sb": "+21",
+   "sit": "joue"
+  },
+  {
+   "a": "p6",
+   "b": "p14",
+   "course": "Chaton",
+   "ha": 11,
+   "hb": 0,
+   "holes": 12,
+   "id": "m1-3",
+   "round": 1,
+   "sa": "-2",
+   "sb": "+15",
+   "sit": "joue"
+  },
+  {
+   "a": "p7",
+   "b": "p12",
+   "course": "Chaton",
+   "ha": 5,
+   "hb": 2,
+   "holes": 12,
+   "id": "m1-4",
+   "round": 1,
+   "sa": "-2",
+   "sb": "+1",
+   "sit": "joue"
+  },
+  {
+   "a": "p5",
+   "b": "p9",
+   "course": "Chaton",
+   "ha": 4,
+   "hb": 3,
+   "holes": 12,
+   "id": "m1-5",
+   "round": 1,
+   "sa": "+16",
+   "sb": "+19",
+   "sit": "joue"
+  },
+  {
+   "a": "p2",
+   "b": "p3",
+   "course": "Chaton",
+   "ha": 4,
+   "hb": 2,
+   "holes": 12,
+   "id": "m1-6",
+   "round": 1,
+   "sa": "+3",
+   "sb": "+7",
+   "sit": "joue"
+  },
+  {
+   "a": "p1",
+   "b": "p4",
+   "course": "Chaton",
+   "ha": 5,
+   "hb": 3,
+   "holes": 12,
+   "id": "m1-7",
+   "round": 1,
+   "sa": "+9",
+   "sb": "+12",
+   "sit": "joue"
+  },
+  {
+   "a": "p7",
+   "b": "p1",
+   "course": "Tigrou",
+   "ha": 8,
+   "hb": 2,
+   "holes": 12,
+   "id": "m2-1",
+   "round": 2,
+   "sa": "+3",
+   "sb": "+13",
+   "sit": "joue"
+  },
+  {
+   "a": "p11",
+   "b": "p5",
+   "course": "Tigre",
+   "ha": 10,
+   "hb": 1,
+   "holes": 18,
+   "id": "m2-2",
+   "round": 2,
+   "sa": "+11",
+   "sb": "+27",
+   "sit": "joue"
+  },
+  {
+   "a": "p13",
+   "b": "p2",
+   "course": "Tigre",
+   "ha": 7,
+   "hb": 3,
+   "holes": 18,
+   "id": "m2-3",
+   "round": 2,
+   "sa": "+3",
+   "sb": "+12",
+   "sit": "joue"
+  },
+  {
+   "a": "p12",
+   "b": "p3",
+   "course": "Tigre",
+   "ha": 9,
+   "hb": 3,
+   "holes": 18,
+   "id": "m2-4",
+   "round": 2,
+   "sa": "+10",
+   "sb": "+20",
+   "sit": "joue"
+  },
+  {
+   "a": "p6",
+   "b": "p10",
+   "course": "Tigre",
+   "ha": 8,
+   "hb": 0,
+   "holes": 18,
+   "id": "m2-5",
+   "round": 2,
+   "sa": "+3",
+   "sb": "+16",
+   "sit": "joue"
+  },
+  {
+   "a": "p14",
+   "b": "p8",
+   "course": "Chaton",
+   "ha": 7,
+   "hb": 3,
+   "holes": 12,
+   "id": "m2-6",
+   "round": 2,
+   "sa": "+12",
+   "sb": "+18",
+   "sit": "joue"
+  },
+  {
+   "a": "p4",
+   "b": "p9",
+   "course": "Chaton",
+   "ha": 7,
+   "hb": 0,
+   "holes": 12,
+   "id": "m2-7",
+   "round": 2,
+   "sa": "+10",
+   "sb": "+23",
+   "sit": "joue"
+  },
+  {
+   "a": "p6",
+   "b": "p7",
+   "course": "Tigre",
+   "ha": 4,
+   "hb": 3,
+   "holes": 18,
+   "id": "m3-1",
+   "round": 3,
+   "sa": "+2",
+   "sb": "+4",
+   "sit": "joue"
+  },
+  {
+   "a": "p2",
+   "b": "p10",
+   "course": "Tigre",
+   "ha": 8,
+   "hb": 4,
+   "holes": 18,
+   "id": "m3-2",
+   "round": 3,
+   "sa": "+12",
+   "sb": "+15",
+   "sit": "joue"
+  },
+  {
+   "a": "p5",
+   "b": "p3",
+   "course": "Chaton",
+   "ha": 4,
+   "hb": 2,
+   "holes": 12,
+   "id": "m3-3",
+   "round": 3,
+   "sa": "+10",
+   "sb": "+13",
+   "sit": "joue"
+  },
+  {
+   "a": "p8",
+   "b": "p9",
+   "course": "Chaton",
+   "ha": 6,
+   "hb": 3,
+   "holes": 12,
+   "id": "m3-4",
+   "round": 3,
+   "sa": "+18",
+   "sb": "+21",
+   "sit": "joue"
+  },
+  {
+   "a": "p13",
+   "b": "p1",
+   "course": "Tigre",
+   "ha": 8,
+   "hb": 3,
+   "holes": 18,
+   "id": "m3-5",
+   "round": 3,
+   "sa": "+10",
+   "sb": "+16",
+   "sit": "joue"
+  },
+  {
+   "a": "p14",
+   "b": "p4",
+   "course": "Chaton",
+   "date": "2026-11-29",
+   "ha": 3,
+   "hb": 5,
+   "holes": 12,
+   "id": "m3-6",
+   "notes": "",
+   "round": 3,
+   "sa": "+16",
+   "sb": "+11",
+   "sd": "",
+   "sit": "joue"
+  },
+  {
+   "a": "p11",
+   "b": "p12",
+   "course": "Tigre",
+   "date": "2026-11-29",
+   "ha": 9,
+   "hb": 4,
+   "holes": 18,
+   "id": "m3-7",
+   "notes": "",
+   "round": 3,
+   "sa": "+7",
+   "sb": "+14",
+   "sd": "",
+   "sit": "joue"
+  },
+  {
+   "a": "p13",
+   "b": "p6",
+   "course": "Chaton",
+   "holes": 12,
+   "id": "m4-1-mx30ukvi",
+   "round": 4,
+   "sit": ""
+  },
+  {
+   "a": "p11",
+   "b": "p7",
+   "course": "Chaton",
+   "holes": 12,
+   "id": "m4-2-mx30ukvi",
+   "round": 4,
+   "sit": ""
+  },
+  {
+   "a": "p2",
+   "b": "p4",
+   "course": "Chaton",
+   "holes": 12,
+   "id": "m4-3-mx30ukvi",
+   "round": 4,
+   "sit": ""
+  },
+  {
+   "a": "p5",
+   "b": "p1",
+   "course": "Chaton",
+   "holes": 12,
+   "id": "m4-4-mx30ukvi",
+   "round": 4,
+   "sit": ""
+  },
+  {
+   "a": "p10",
+   "b": "p14",
+   "course": "Chaton",
+   "holes": 12,
+   "id": "m4-5-mx30ukvi",
+   "round": 4,
+   "sit": ""
+  },
+  {
+   "a": "p8",
+   "b": "p3",
+   "course": "Chaton",
+   "holes": 12,
+   "id": "m4-6-mx30ukvi",
+   "round": 4,
+   "sit": ""
+  }
+ ],
+ "byes": [
+  {
+   "p": "p9",
+   "round": 4
+  }
+ ],
+ "absences": [
+  {
+   "p": "p12",
+   "round": 4
+  }
+ ],
+ "tours": [
+  {
+   "n": 1
+  },
+  {
+   "n": 2
+  },
+  {
+   "n": 3
+  },
+  {
+   "deadline": "2026-12-31",
+   "n": 4,
+   "published": "2026-11-30"
+  }
+ ],
+ "finals": null,
+ "updatedAt": "2026-11-30T21:04:27.776Z"
+}
