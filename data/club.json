@@ -1,14 +1,20 @@
 {
-  "format": "bud-club",
-  "version": 1,
-  "publieLe": "2026-11-30T18:00:00.000Z",
-  "presentation": "Disc golf du Sailhet à Argelès-Gazost : parcours Chaton, Tigrou et Tigre. Toutes les apps du club au même endroit.",
-  "infos": [
-    {
-      "id": "info-bienvenue",
-      "titre": "Bienvenue sur BUD Central Park",
-      "date": "2026-11-30",
-      "texte": "Installe l'app sur ton téléphone : sur iPhone, bouton Partager puis « Sur l'écran d'accueil » ; sur Android, menu ⋮ puis « Installer l'application ».\n\nTes rondes restent sur ton appareil. Pense à faire une sauvegarde de temps en temps (bouton « Mes données »)."
-    }
-  ]
+ "format": "bud-club",
+ "version": 1,
+ "publieLe": "2026-11-30T20:15:35.116Z",
+ "presentation": "Disc golf du Sailhet à Argelès-Gazost : parcours Chaton, Tigrou et Tigre. Toutes les apps du club au même endroit.",
+ "infos": [
+  {
+   "id": "info-bienvenue",
+   "titre": "Bienvenue sur BUD Central Park",
+   "date": "2026-11-30",
+   "texte": "Installe l'app sur ton téléphone : sur iPhone, bouton Partager puis « Sur l'écran d'accueil » ; sur Android, menu ⋮ puis « Installer l'application ».\n\nTes rondes restent sur ton appareil. Pense à faire une sauvegarde de temps en temps (bouton « Mes données »)."
+  },
+  {
+   "id": "info-mx3p9jlv-fecccc6d1b0d",
+   "titre": "1er test",
+   "date": "2026-11-30",
+   "texte": "Bienvenus dans notre app!"
+  }
+ ]
 }
