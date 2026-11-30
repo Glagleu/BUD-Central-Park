@@ -9,7 +9,7 @@
 <link rel="icon" href="../icons/icon-192.png">
 <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="BUD Park">
+<meta name="apple-mobile-web-app-title" content="Central Park">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../lib/bud.css">
@@ -34,7 +34,7 @@ h2{font-size:26px}h3{font-size:19px}
 .top{background:var(--forest);color:#fff;padding-top:calc(env(safe-area-inset-top,0px) + clamp(22px,3.5vw,48px))}
 .top small{opacity:.8;font-size:14px}
 .top h1{font-size:clamp(30px,5vw,48px);margin:.15em 0 .3em}
-.status{font-size:16px;opacity:.95}
+.status{display:inline-block;font-size:13px;font-weight:600;background:var(--tiger);color:#1b1205;border-radius:999px;padding:3px 11px;margin-bottom:4px}.status:empty{display:none}
 .strip{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
 .hole{flex:1 1 90px;background:rgba(255,255,255,.1);border-radius:14px;padding:10px 12px;border:1px solid rgba(255,255,255,.15)}
 .hole b{display:block;font-family:Fredoka;font-size:18px}
@@ -67,6 +67,11 @@ main .band{padding-top:26px}
 .stdw{overflow:auto;max-height:calc(100dvh - 60px);border-radius:4px}
 .std thead th{position:sticky;top:0;z-index:2;background:var(--bg)}
 @media(min-width:760px){.stdw{overflow:visible;max-height:none}.std thead th{top:49px}}
+/* rang et nom restent visibles quand on fait glisser le tableau */
+.std th:nth-child(1),.std td:nth-child(1){position:sticky;left:0;z-index:1;background:var(--bg);width:var(--rkw,44px);min-width:var(--rkw,44px);max-width:var(--rkw,44px)}
+.std th:nth-child(2),.std td:nth-child(2){position:sticky;left:var(--rkw,44px);z-index:1;background:var(--bg);box-shadow:6px 0 6px -6px rgba(0,0,0,.3)}
+.std thead th:nth-child(1),.std thead th:nth-child(2){z-index:3}
+.std tbody tr:hover td{background:var(--leaf)}
 details.bz{margin-top:10px;font-size:14px}
 details.bz summary{cursor:pointer;min-height:32px;color:var(--tigerInk);font-weight:600}
 .bz table td{padding:5px 6px;font-size:14px;white-space:normal}.bz table td.num{white-space:nowrap}.bz table td:first-child{white-space:nowrap}
@@ -154,7 +159,7 @@ footer{color:var(--mute);font-size:13px}
 .std{font-size:12.5px}.std th{font-size:11px;padding:6px 4px}.std td{padding:8px 4px}.std .rk{font-size:15px;width:24px}
 .std .form{gap:2px}.std .lg{display:none}.std .sm{display:inline}
 .chips{flex-wrap:nowrap;overflow-x:auto;width:100%}.chips .chip{flex:none;font-size:13px;padding:6px 12px;min-height:36px}
-.std th:first-child,.std td:first-child{padding-left:0}.std td.nm{max-width:34vw;overflow:hidden;text-overflow:ellipsis}.std .form i{width:14px;height:16px;font-size:9px;border-radius:3px}.std .tee{width:8px;height:8px;margin-left:3px}
+.std{--rkw:26px}.std th:first-child,.std td:first-child{padding-left:0}.std td.nm{max-width:34vw;overflow:hidden;text-overflow:ellipsis}.std .form i{width:14px;height:16px;font-size:9px;border-radius:3px}.std .tee{width:8px;height:8px;margin-left:3px}
 .std td .small{font-size:10.5px}.two{grid-template-columns:minmax(0,1fr)}.hide-s{display:none}h2{font-size:22px}}
 .back{display:inline-flex;align-items:center;min-height:44px;margin:-8px 0 4px -10px;padding:0 10px;color:#fff;opacity:.9;text-decoration:none;font-weight:600;font-size:15px;border-radius:8px}.back:hover{opacity:1}.back:focus-visible{outline:3px solid var(--tiger);outline-offset:-2px}
 </style>
@@ -162,9 +167,8 @@ footer{color:var(--mute);font-size:13px}
 <body>
 <header class="top band"><div class="wrap">
   <a class="back" href="../" aria-label="Retour à BUD Central Park">← BUD Central Park</a><br>
-  <small>Bigorre Ultimate et Discgolf · Match play &amp; Swiss Draw</small>
   <h1 id="tname">Sailhet Crottes &amp; Birdies Safari</h1>
-  <div class="status" id="status">Chargement…</div>
+  <div class="status" id="status"></div>
   <div class="strip" id="strip"></div>
 </div></header>
 <nav><div class="wrap" role="tablist" id="tabs">
@@ -373,6 +377,9 @@ function pubState(){
 }
 
 function renderTop(){
+  /* Ligne d'état : seulement en mode admin (pastille « Mode admin », + « non publié » si besoin) */
+  const st=mode==='admin'?'Mode admin'+(pubState().k==='warn'?' · non publié':''):'';
+  $('#status').textContent=st;
   $('#tname').textContent=S.name||'Tournoi';
   const cr=curRound();
   const strip=[];
@@ -386,17 +393,6 @@ function renderTop(){
   const fd=fm.filter(m=>winnerOf(m)).length;
   strip.push(`<div class="hole"><b>Finale</b><span>${S.finals?fd+'/'+fm.length+' joués':'après le tour 5'}</span><div class="bar"><i style="width:${fm.length?Math.round(fd/fm.length*100):0}%"></i></div></div>`);
   $('#strip').innerHTML=strip.join('');
-  let st;
-  if(mode==='loading')st='Chargement des données…';
-  else if(!S.players.length)st=mode==='public'?'Le tournoi n’est pas encore publié.':'Aucun tournoi enregistré pour l’instant.';
-  else if(S.finals){const P=finalPlaces(S.finals);const w=P.find(p=>p[0]===1);st=w?'Vainqueur du SCBS : '+nm(w[1]):'Phase finale en cours'}
-  else if(!cr)st=`${S.players.length} joueurs inscrits · tour 1 à tirer au sort`;
-  else{const ms=S.matches.filter(m=>m.round===cr),left=ms.filter(m=>!m.sit).length,t=tourInfo(cr);
-    st=`Tour ${cr} sur ${ROUNDS} · ${left?left+' match'+(left>1?'s':'')+' à jouer':'tour terminé'}${t.deadline&&left?' · échéance le '+fmtD(t.deadline):''}`}
-  let suf='';
-  if(mode==='admin'){const p=pubState();suf=' · mode admin'+(p.k==='warn'?' · non publié':'')}
-  else if(mode==='public'&&S.updatedAt)suf=' · mis à jour le '+fmtDT(S.updatedAt);
-  $('#status').textContent=st+suf;
   $('#tabG').style.display=canWrite?'':'none';
 }
 
@@ -416,7 +412,7 @@ function vClassement(){
   if(!S.players.length)return emptyState();
   const cr=curRound();if(!upto||upto>cr)upto=cr;
   const rows=standings(S,upto);
-  const chips=Array.from({length:cr},(_,i)=>`<button class="chip" data-upto="${i+1}" aria-pressed="${upto===i+1}">${i+1===cr?'Actuel':'Après tour '+(i+1)}</button>`).reverse().join('');
+  const chips=Array.from({length:cr},(_,i)=>`<button class="chip" data-upto="${i+1}" aria-pressed="${upto===i+1}">${i+1===cr?'Actuel':'Après T'+(i+1)}</button>`).join('');
   return `<div class="row" style="margin-bottom:14px"><h2>Classement général</h2><span class="sp"></span><div class="chips">${chips}</div></div>
   ${standingsTable(rows)}
   <p class="small mute">Ligne orange : limite des 4 qualifiés pour les demi‑finales (les adultes au départ blanc ne sont pas éligibles). Pastille = départ : <span class="tee bleu"></span> bleu <span class="tee blanc"></span> blanc <span class="tee rouge"></span> rouge. Forme : V victoire, N nul, D défaite, F forfait, B bye, A absence. Points entre parenthèses : valeur retenue pour le Buchholz des adversaires d’un joueur absent ou retiré. Clique un joueur pour sa fiche.</p>`;
@@ -446,7 +442,7 @@ function vTours(){
     const t=tourInfo(selRound),ms=S.matches.filter(m=>m.round===selRound);
     const byes=S.byes.filter(b=>b.round===selRound),abs=S.absences.filter(b=>b.round===selRound);
     h+=`<div class="row small" style="margin-bottom:12px"><span>${t.published?'Publié le '+esc(fmtD(t.published)):''}${t.deadline?' · à jouer avant le <b>'+esc(fmtD(t.deadline))+'</b>':''}</span>${byes.length?`<span class="pill ok">Bye : ${byes.map(b=>esc(nm(b.p))).join(', ')}</span>`:''}${abs.length?`<span class="pill">Absent${abs.length>1?'s':''} : ${abs.map(b=>esc(nm(b.p))).join(', ')}</span>`:''}<span class="sp"></span>
-    <button class="btn" data-copy="${selRound}">Copier l’annonce</button>${canWrite?`<button class="btn" data-dates="${selRound}">Dates</button>${ms.every(m=>!m.sit)&&selRound===cr?`<button class="btn ghost" data-delround="${selRound}">Annuler ce tour</button>`:''}`:''}</div>
+    ${canWrite?`<button class="btn" data-copy="${selRound}">Copier l’annonce</button><button class="btn" data-dates="${selRound}">Dates</button>${ms.every(m=>!m.sit)&&selRound===cr?`<button class="btn ghost" data-delround="${selRound}">Annuler ce tour</button>`:''}`:''}</div>
     <div class="grid">${ms.map((m,i)=>matchCard(m,{deadline:t.deadline,title:'Match '+(i+1)})).join('')}</div>`;
   }
   if(cr<ROUNDS&&!S.finals)h+=prepPanel(cr);
@@ -540,11 +536,13 @@ function vFinale(){
     const done=cr>=ROUNDS&&S.matches.filter(m=>m.round<=ROUNDS).every(m=>m.sit);
     return `<div class="row"><h2>Phase finale</h2><span class="sp"></span>${canWrite?`<button class="btn acc" id="launchF" ${cr>=ROUNDS?'':'disabled'}>Lancer la phase finale</button>`:''}</div>
     <p class="mute">${done?'Les 5 tours sont terminés : la phase finale peut être lancée.':cr>=ROUNDS?'Il reste des matchs du tour 5 à saisir.':'Projection si le Swiss Draw s’arrêtait aujourd’hui (après le tour '+cr+').'}</p>
+    <p class="note">Places 5 et suivantes : les joueurs non qualifiés se rencontrent deux par deux dans l’ordre du classement. Si leur nombre est impair, les 3 derniers jouent en <b>round robin</b> : chacun joue contre les deux autres.</p>
     ${bracket(f.matches,true)}`;
   }
   const P=finalPlaces(S.finals);
   return `<div class="row"><h2>Phase finale</h2><span class="sp"></span>${canWrite?'<button class="btn ghost" id="resetF">Annuler la phase finale</button>':''}</div>
    <p class="small mute">Compteurs remis à zéro. Pas de match nul : en cas d’égalité, mort subite. Finale sur le Tigre (18 trous) sauf accord.</p>
+   <p class="note">Places 5 et suivantes : les joueurs non qualifiés se rencontrent deux par deux dans l’ordre du classement. Si leur nombre est impair, les 3 derniers jouent en <b>round robin</b> : chacun joue contre les deux autres.</p>
    ${bracket(S.finals.matches,false)}
    ${P.length?`<div class="sec"><h2>Classement final</h2><div class="scroll"><table><tbody>${P.map(([pl_,id])=>`<tr><td class="rk" style="font:600 20px Fredoka;width:50px">${pl_}</td><td><b>${esc(nm(id))}</b></td></tr>`).join('')}</tbody></table></div></div>`:''}`;
 }
