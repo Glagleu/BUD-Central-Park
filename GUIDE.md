@@ -9,10 +9,12 @@ Ce dossier contient le site complet. On le met en ligne gratuitement sur **GitHu
 | `index.html` | Le menu BUD Central Park | Claude (nouvelles versions) |
 | `lib/` | Le fonctionnement commun (stockage, sauvegardes, mises à jour) | Claude |
 | `icons/`, `manifest.webmanifest`, `sw.js` | L'installation sur téléphone et le fonctionnement hors réseau | Claude |
-| `data/club.json` | **Les données publiées** (présentation, infos du club) | Toi, depuis le mode admin |
+| `tournoi/` | Le tournoi interne SCBS | Claude |
+| `data/club.json` | **Données publiées** : présentation, infos du club | Toi, depuis le mode admin |
+| `data/tournoi.json` | **Données publiées** : le tournoi | Toi, depuis le mode admin |
 | `GUIDE.md` | Ce guide | – |
 
-Plus tard s'ajouteront les dossiers `tournoi/` et `carnet/`, ainsi que d'autres fichiers dans `data/`.
+Plus tard s'ajouteront le dossier `carnet/` et d'autres fichiers dans `data/`.
 
 ---
 
@@ -65,13 +67,31 @@ Plus tard s'ajouteront les dossiers `tournoi/` et `carnet/`, ainsi que d'autres 
 
 > Sur téléphone, c'est faisable aussi, mais c'est plus confortable depuis un ordinateur.
 
+Raccourci pour déposer un fichier dans `data/` : https://github.com/Glagleu/BUD-Central-Park/upload/main/data (le bouton « Ouvrir GitHub (dossier data) » de l'app y mène aussi).
+
+Il n'y a **pas de bandeau** quand tu publies des données : les joueurs voient simplement les nouvelles infos à la prochaine ouverture de l'app. En mode admin, tu vois tes modifications avant même de les publier ; le cadre « Publication » te dit si c'est en ligne ou non.
+
+## 2 bis. Publier le tournoi
+
+C'est le même principe que pour les infos du club :
+1. Ouvre le tournoi en mode admin et saisis normalement (scores, tours, joueurs).
+2. Dans l'onglet **Gestion**, cadre **Publication pour les joueurs**, clique sur **Télécharger tournoi.json**.
+3. Dépose ce fichier dans `data/` sur GitHub, puis **Commit changes**.
+
+**Reprendre le tournoi en cours depuis la version Claude** (à faire une fois, de préférence sur ordinateur) :
+1. Dans la version Claude du tournoi, va dans **Gestion**, puis **Copier les données**.
+2. Dans BUD Central Park, en mode admin, ouvre le tournoi, puis **Gestion** et **Sauvegarde et reprise** : colle les données dans le cadre et clique sur **Remplacer les données**.
+3. Publie (étapes 2 et 3 ci-dessus).
+
+Si tu gères le tournoi sur deux appareils, publie depuis l'un avant de saisir sur l'autre. L'app signale si une version plus récente est en ligne et propose de la reprendre.
+
 ## 3. Installer une nouvelle version de l'app (fichiers fournis par Claude)
 
 1. Décompresse le nouveau dossier.
 2. Sur GitHub, à la racine du dépôt, fais **Add file**, **Upload files**, et glisse les fichiers et dossiers fournis.
-3. **Ne remets pas le dossier `data/`** du paquet si tu as publié des infos entre-temps. Sinon tu écrases tes données publiées. Claude le rappellera à chaque livraison.
+3. **Ne dépose jamais un fichier de `data/` qui existe déjà sur le site** : tu écraserais tes données publiées. Les paquets de Claude ne contiennent dans `data/` que des fichiers nouveaux, et chaque livraison le précise.
 4. **Commit changes.**
-5. Sur les téléphones, un bandeau propose **« Nouvelle version disponible, Mettre à jour »**. Les données de chacun sont conservées.
+5. Sur les téléphones, un bandeau propose **« Nouvelle version disponible, Mettre à jour »**. Les données de chacun sont conservées. Ce bandeau n'apparaît que pour les nouvelles versions de l'app, jamais pour une publication de données.
 
 ## 4. Les sauvegardes (pour tous les joueurs)
 

@@ -1,11 +1,12 @@
 /* Service worker de BUD Central Park : fait marcher l'app sans réseau et détecte les nouvelles versions.
    À CHAQUE MISE EN LIGNE D'UNE NOUVELLE VERSION DE L'APP, changer VERSION ci-dessous
    (sinon les téléphones gardent l'ancienne). Les fichiers du dossier data/ n'en ont pas besoin. */
-const VERSION = '2026-11-30.1';
+const VERSION = '2026-11-30.2';
 const CACHE = 'bud-' + VERSION;
 const SHELL = [
   './', './index.html', './manifest.webmanifest',
   './lib/bud.js', './lib/bud.css', './lib/merges.js',
+  './tournoi/', './tournoi/index.html',
   './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'
 ];
 

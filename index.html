@@ -68,7 +68,7 @@ a.tile:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-vis
 .info .txt a{color:var(--forest2);font-weight:600}
 .info .tools{display:flex;gap:8px;margin-top:12px}
 .empty{color:var(--mute)}
-.btn{font:600 15px var(--body);border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:10px 14px;min-height:44px;cursor:pointer}
+.btn{text-decoration:none;display:inline-flex;align-items:center;font:600 15px var(--body);border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:10px 14px;min-height:44px;cursor:pointer}
 .btn.pri{background:var(--forest2);border-color:var(--forest2);color:#fff}
 .btn.acc{background:var(--tiger);border-color:var(--tiger);color:#1b1205}
 .btn.ghost{background:none}
@@ -141,7 +141,7 @@ const MODULES=[
    art:{type:'scores',items:[['3',''],['4',''],['2','b'],['3',''],['5','o'],['3',''],['2','b'],['4','']]},cta:'Ouvrir le carnet'},
   {id:'tournoi',tag:'Événement du moment',title:'Tournoi interne SCBS',
    text:'Sailhet Crottes & Birdies Safari : classement, tours, matchs et phase finale.',
-   url:'tournoi/',ready:false,accent:'var(--tiger)',tagink:'var(--tiger-ink)',
+   url:'tournoi/',ready:true,accent:'var(--tiger)',tagink:'var(--tiger-ink)',
    art:{type:'tours',items:['Tour 1','Tour 2','Tour 3','Tour 4','Tour 5','Finale']},cta:'Voir le tournoi'}
 ];
 const SOON='Place pour la suite : concours de putt…';
@@ -208,7 +208,7 @@ function renderPub(){
   const s=pubState(),d=draft();
   $('#pub').innerHTML=`<h3>Publication des infos</h3><p class="status ${s.k}">${esc(s.t)}</p>
    <p class="small">Publier = télécharger <b>club.json</b>, puis le déposer dans le dossier <b>data/</b> du site (voir le guide). Les joueurs voient la nouvelle version à leur prochaine ouverture.</p>
-   <div class="row"><button class="btn acc" id="doPub" ${d?'':'disabled'}>Télécharger club.json</button>${d?'<button class="btn ghost" id="dropDraft">Abandonner mes modifications</button>':''}</div>`;
+   <div class="row"><button class="btn acc" id="doPub" ${d?'':'disabled'}>Télécharger club.json</button><a class="btn" href="${esc(BUD.UPLOAD_URL)}" target="_blank" rel="noopener noreferrer">Ouvrir GitHub (dossier data) ↗</a>${d?'<button class="btn ghost" id="dropDraft">Abandonner mes modifications</button>':''}</div>`;
 }
 function startDraft(){
   let d=draft();if(d)return d;
