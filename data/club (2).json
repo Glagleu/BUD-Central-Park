@@ -1,0 +1,20 @@
+{
+ "format": "bud-club",
+ "version": 1,
+ "publieLe": "2026-11-30T23:21:47.332Z",
+ "presentation": "Toutes la vie du club au même endroit.",
+ "infos": [
+  {
+   "id": "info-bienvenue",
+   "titre": "Bienvenue sur BUD Central Park",
+   "date": "2026-11-30",
+   "texte": "Installe l'app sur ton téléphone : sur iPhone, bouton Partager puis « Sur l'écran d'accueil » ; sur Android, menu ⋮ puis « Installer l'application ».\n\nTes rondes restent sur ton appareil. Pense à faire une sauvegarde de temps en temps (bouton « Mes données »)."
+  },
+  {
+   "id": "info-mx3tpua5-0afe74b8599c",
+   "titre": "3em test",
+   "date": "2026-11-30",
+   "texte": "Il est tard"
+  }
+ ]
+}
