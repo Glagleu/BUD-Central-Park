@@ -42,7 +42,6 @@ nav a[aria-current=page]{background:var(--bg);color:var(--ink)}
 .vue button[aria-pressed=true]{background:#fff;color:var(--band)}
 .clubline{margin:-4px 0 12px!important;color:#ffd9ad!important;font-weight:600}
 body.club nav a[href="#importer"]{display:none}
-body.club:not(.admin) nav a[href="#reglages"]{display:none}
 .pubst{font-weight:600;margin:4px 0 8px}.pubst.warn{color:light-dark(#9a4a00,#ffb066)}.pubst.ok{color:var(--accent)}
 .cadm{border:2px solid light-dark(#f0c27a,#7a5a1c)}
 .cov{position:fixed;inset:0;background:rgba(5,15,10,.55);display:none;align-items:flex-start;justify-content:center;padding:4vh 10px 90px;z-index:70;overflow-y:auto}
@@ -233,7 +232,7 @@ function dist(list){const d={eagle:0,birdie:0,par:0,bogey:0,double:0,triple:0,ac
 /* ---------- routing ---------- */
 const TABS=['importer','rondes','stats','comparaison','evolution','reglages'];
 function route(){const h=location.hash.slice(1);let r=TABS.includes(h)?h:(S.rounds.length?'rondes':'importer');
-  if(isClub()&&(r==='importer'||(r==='reglages'&&!ADMIN)))r=S.rounds.length?'rondes':'stats';return r}
+  if(isClub()&&r==='importer')r=S.rounds.length?'rondes':'stats';return r}
 // à l'ouverture de l'app : toujours démarrer sur l'onglet Rondes (ou Nouvelle ronde s'il n'y a encore aucune ronde)
 try{if(location.hash)history.replaceState(null,'',location.pathname+location.search)}catch{}
 function render(){
@@ -1265,7 +1264,12 @@ function ReadOnlyDB(d){
   const data={courses:toMap(d.courses),players:toMap(d.players),rounds:toMap(d.rounds)};
   const no=()=>{toast('Données du club : lecture seule');return Promise.reject(new Error('lecture seule'))};
   const ref=()=>({set:no,update:no,delete:no,onSnapshot:cb=>{queueMicrotask(()=>cb({exists:false,data:()=>undefined}));return()=>{}}});
-  return{collection:k=>({doc:ref,onSnapshot:cb=>{queueMicrotask(()=>cb({docs:Object.entries(data[k]||{}).map(([id,x])=>({id,data:()=>x}))}));return()=>{}}}),doc:ref,reload(){}};
+  /* le réglage « minimum de rondes » reste modifiable : il est personnel et enregistré sur cet appareil */
+  const cfgSubs=[],cfgSnap=()=>{const v=BUD.read('carnet-club-cfg',null);return{exists:!!v,data:()=>v}};
+  const cfgRef={set:d=>{BUD.write('carnet-club-cfg',d);cfgSubs.forEach(f=>f(cfgSnap()));return Promise.resolve()},update:d=>cfgRef.set({...(BUD.read('carnet-club-cfg',{})),...d}),delete:no,
+    onSnapshot:cb=>{cfgSubs.push(cb);queueMicrotask(()=>cb(cfgSnap()));return()=>{}}};
+  const docOf=p=>p==='learn/settings'?cfgRef:ref();
+  return{collection:k=>({doc:id=>docOf(k+'/'+id),onSnapshot:cb=>{queueMicrotask(()=>cb({docs:Object.entries(data[k]||{}).map(([id,x])=>({id,data:()=>x}))}));return()=>{}}}),doc:docOf,reload(){}};
 }
 
 /* ---------- base du club (admin) ---------- */
@@ -1452,7 +1456,17 @@ function bindClubPanel(){
   if(q('cPub'))q('cPub').onclick=publishClub;
 }
 const _vSettingsPerso=vSettings;
-vSettings=function(){_vSettingsPerso();const html=clubPanelHTML();if(html){const box=document.createElement('div');box.innerHTML=html;$('#view').prepend(box);bindClubPanel()}};
+function vSettingsClubJoueur(){
+  const mr=S.cfg&&S.cfg.minRounds||3;
+  $('#view').innerHTML=`<h2>Réglages</h2>
+  <div class="panel"><h3>Classements du club</h3><p class="small muted">Nombre minimum de rondes jouées pour apparaître dans les classements des stats. Ce réglage ne concerne que ton appareil.</p>
+   <div class="row"><label class="f">Minimum de rondes<input type="number" id="cminr" min="1" max="99" value="${mr}" style="width:110px"></label></div></div>
+  <div class="panel"><h3>Partager tes rondes</h3><p class="small muted">La vue Club est en lecture seule : on y voit les rondes que les joueurs ont envoyées et que l’organisateur a publiées. Pour ajouter les tiennes : passe sur <b>Mon carnet</b>, puis <b>Réglages</b> et <b>Envoyer au club</b>.</p>
+   <div class="row"><button class="primary" id="cgoPerso">Aller dans Mon carnet</button></div></div>`+glossary();
+  $('#cminr').onchange=e=>{const v=Math.max(1,Math.min(99,parseInt(e.target.value)||3));e.target.value=v;S.cfg={...S.cfg,minRounds:v};DBREF.doc('learn/settings').set({minRounds:v});toast('Réglage enregistré sur cet appareil')};
+  $('#cgoPerso').onclick=()=>{BUD.write(CLUB.VUE,'perso');BUD.write('carnet-ouvrir','reglages');history.replaceState(null,'',location.pathname);location.reload()};
+}
+vSettings=function(){if(isClub()&&!ADMIN){vSettingsClubJoueur();return}_vSettingsPerso();const html=clubPanelHTML();if(html){const box=document.createElement('div');box.innerHTML=html;$('#view').prepend(box);bindClubPanel()}};
 
 /* ---------- sélecteur de vue + ligne d'état ---------- */
 function clubLine(){
@@ -1476,6 +1490,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-vue]');if(
   else{let d={courses:[],players:[],rounds:[]};try{d=await BUD.published(CLUB.PUB);PUBC=d}catch(_){}db=ReadOnlyDB(d);
     document.addEventListener('visibilitychange',async()=>{if(document.hidden)return;try{const n=await BUD.published(CLUB.PUB);if(n.publieLe!==(PUBC&&PUBC.publieLe))location.reload()}catch(_){}})}
   DBREF=db;clubLine();
+  const ouvrir=BUD.read('carnet-ouvrir',null);if(ouvrir){BUD.remove('carnet-ouvrir');setTimeout(()=>{location.hash='#'+ouvrir},300)}
   const key=isClub()?CLUB.BASE:'carnet';
   addEventListener('storage',e=>{if(e.key==='bud:app:'+key)db.reload()}); // restauration faite depuis un autre onglet
   const timer=setTimeout(()=>{if(!S.db){S.dbState='none';render()}},10000);
