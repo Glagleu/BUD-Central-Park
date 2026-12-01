@@ -278,7 +278,7 @@ async function mineDlg(){
    <h4>Sauvegarder ou transmettre</h4>
    <p>Crée un fichier avec les données de ton choix (tournoi, carnet…), puis envoie‑le :</p>
    <ul class="small" style="margin-top:0"><li><b>à toi‑même</b> (mail, WhatsApp…) pour les garder en sécurité ou les retrouver sur un autre appareil ;</li><li><b>à l’organisateur du club</b> pour que tes rondes soient ajoutées aux statistiques du club.</li></ul>
-   <p class="small">Dernière sauvegarde : ${last?esc(fmtDT(last)):'jamais'}${BUD.read('carnet-dernier-envoi',null)?' · Dernier envoi au club : '+esc(fmtDT(BUD.read('carnet-dernier-envoi',null))):''}</p>
+   <p class="small">Dernière sauvegarde : ${last?esc(fmtDT(last)):'jamais'}<br>Dernier envoi de mes rondes au club : ${BUD.read('carnet-dernier-envoi',null)?esc(fmtDT(BUD.read('carnet-dernier-envoi',null))):'jamais'}<br>Rondes du club mises à jour le : <span id="mClubMaj">…</span></p>
    <button class="btn pri" id="mSave" ${list.length?'':'disabled'}>${list.length?'Sauvegarder / transmettre…':'Aucune donnée pour l’instant'}</button>
    <div id="mPick" hidden>
     <p style="margin:12px 0 4px"><b>Que veux‑tu mettre dans le fichier ?</b></p>
@@ -301,6 +301,7 @@ async function mineDlg(){
    <div class="row" style="margin-top:16px"><span style="flex:1"></span><button class="btn" data-close>Fermer</button></div>`);
   const ib=$('#mInst');if(ib)ib.onclick=async()=>{if(await BUD.install()){BUD.toast('App installée');close()}};
   $('#mSave').onclick=()=>{const p=$('#mPick');p.hidden=!p.hidden};
+  BUD.published('data/carnet.json').then(d=>{const e=$('#mClubMaj');if(e)e.textContent=d&&d.publieLe?fmtDT(d.publieLe):'pas encore publié'}).catch(()=>{const e=$('#mClubMaj');if(e)e.textContent='indisponible'});
   const go=$('#mGo');if(go)go.onclick=async()=>{
     const only=[...document.querySelectorAll('#mPick [data-app]')].filter(x=>x.checked).map(x=>x.dataset.app);
     if(!only.length){BUD.toast('Coche au moins une donnée');return}
