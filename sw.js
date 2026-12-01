@@ -1,7 +1,7 @@
 /* Service worker de BUD Central Park : charge la dernière version en ligne, fait marcher l'app sans réseau, détecte les nouvelles versions.
    À CHAQUE MISE EN LIGNE D'UNE NOUVELLE VERSION DE L'APP, changer VERSION ci-dessous
    (sinon les téléphones gardent l'ancienne). Les fichiers du dossier data/ n'en ont pas besoin. */
-const VERSION = '2026-12-01.5';
+const VERSION = '2026-12-01.6';
 const CACHE = 'bud-' + VERSION;
 const SHELL = [
   './', './index.html', './manifest.webmanifest',
