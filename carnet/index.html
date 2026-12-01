@@ -56,6 +56,10 @@ body.club:not(.admin) nav a[href="#reglages"]{display:none}
 .cgrid td.cl{color:var(--mute);text-align:left;white-space:nowrap}
 .cgrid td.diff{background:#f08a24;color:#1b1205;border-radius:5px;font-weight:700}
 .cradio{display:inline-flex;gap:6px;align-items:center;font-weight:600;min-height:40px;margin-right:14px}
+.cok{display:flex;gap:10px;align-items:flex-start;margin:12px 0 0;padding:10px 12px;border-radius:10px;background:light-dark(#fff4e5,#33260f);border:1px solid light-dark(#f0c27a,#7a5a1c);font-weight:600;font-size:14px;line-height:1.4;cursor:pointer}
+.cok input{width:22px;height:22px;flex:none;margin-top:1px;accent-color:var(--accent)}
+.cok[hidden]{display:none}
+button:disabled{opacity:.45;cursor:not-allowed}
 
 nav a:focus-visible{outline:2px solid #fff;outline-offset:-4px}
 main{padding:24px max(4vw,16px) 60px}
@@ -1390,7 +1394,8 @@ function showPlan(plan,base,label){
   <li><b>${plan.same}</b> score${plan.same>1?'s':''} déjà présent${plan.same>1?'s':''} (ignoré${plan.same>1?'s':''})</li>
   ${plan.newCourses.length?`<li>Nouveau${plan.newCourses.length>1?'x':''} parcours : ${plan.newCourses.map(c=>esc(c.name)).join(', ')}</li>`:''}</ul>`;
   if(plan.newPlayers.length)h+=`<h4>Nouveaux joueurs : accord pour publier ?</h4><p class="small muted">« Publier » : ses scores seront visibles par tous. « Pas encore » : gardés ici, pas publiés. Modifiable ensuite dans « Joueurs et accords ».</p>
-    <table class="cacc">${plan.newPlayers.map(p=>`<tr><td><b>${esc(p.name)}</b></td><td>${accSel(p.id,p._accord)}</td></tr>`).join('')}</table>`;
+    <table class="cacc">${plan.newPlayers.map(p=>`<tr><td><b>${esc(p.name)}</b></td><td>${accSel(p.id,p._accord)}</td></tr>`).join('')}</table>
+    <label class="cok" id="cOkL"><input type="checkbox" id="cOk"> Je confirme avoir l’accord des joueurs mis sur « Publier » pour que leurs scores soient visibles par tous.</label>`;
   if(plan.conflicts.length)h+=`<h4>${plan.conflicts.length} conflit${plan.conflicts.length>1?'s':''} : quelle carte est la bonne ?</h4><p class="small muted">Même ronde, même joueur, scores différents (en orange les trous qui diffèrent).</p>`+
     plan.conflicts.map((c,k)=>`<div class="cconf"><div><b>${esc(pname2(c.playerId))}</b> · ${esc(cname(c.courseId))} · ${esc(dfr(c.date))}</div>
     <div class="scroll"><table class="cgrid"><tr><td class="cl"></td>${c.club.map((_,i)=>`<td class="cl">${i+1}</td>`).join('')}<td class="cl">Tot.</td></tr>${card(c.isNew?'1re carte':'Club',c.club,c.inc)}${card('Envoi',c.inc,c.club)}</table></div>
@@ -1399,7 +1404,12 @@ function showPlan(plan,base,label){
   h+=`<div class="row" style="margin-top:16px;justify-content:flex-end"><button data-cclose>Annuler</button>${nothing?'':'<button class="primary" id="cApply">Intégrer au club</button>'}</div>`;
   if(nothing)h=h.replace('<ul class="csum">','<p><b>Rien de nouveau dans ce fichier : tout est déjà au club.</b></p><ul class="csum">');
   const ov=clubDlg(h);
-  const go=$('#cApply');if(go)go.onclick=()=>{
+  const go=$('#cApply');
+  /* validation : l'intégration n'est possible qu'après confirmation de l'accord des nouveaux joueurs publiés */
+  const needOk=()=>[...ov.querySelectorAll('.cdlg [data-acc]')].some(s=>s.value==='oui');
+  const sync=()=>{const n=needOk(),okL=$('#cOkL');if(okL)okL.hidden=!n;if(go)go.disabled=n&&!($('#cOk')||{}).checked};
+  ov.querySelectorAll('.cdlg [data-acc],#cOk').forEach(el=>el.addEventListener('change',sync));sync();
+  if(go)go.onclick=()=>{if(go.disabled)return;
     ov.querySelectorAll('[data-acc]').forEach(s=>{const p=plan.newPlayers.find(x=>x.id===s.dataset.acc);if(p)p._accord=s.value});
     plan.conflicts.forEach((c,k)=>{const r=ov.querySelector(`input[name="cf${k}"]:checked`);c.choice=r?r.value:'club'});
     applyPlan(base,plan);closeClubDlg();toast('Intégré au club (pense à publier)');render();clubLine();
@@ -1409,8 +1419,11 @@ function accordsDlg(){
   const b=getBase(),ps=toArr(b.players).sort((a,c)=>a.name.localeCompare(c.name,'fr'));
   const ov=clubDlg(`<h3>Joueurs et accords</h3><p class="small muted">Seuls les joueurs sur « Publier » apparaissent dans les stats du club en ligne. Les autres restent ici, sans être publiés.</p>
    ${ps.length?`<table class="cacc">${ps.map(p=>`<tr><td><b>${esc(p.name)}</b></td><td>${accSel(p.id,b.accords[p.id]||'attente')}</td></tr>`).join('')}</table>`:'<p>Aucun joueur au club pour l’instant.</p>'}
+   <label class="cok" id="cOkL2" hidden><input type="checkbox" id="cOk2"> Je confirme avoir l’accord des joueurs que je passe sur « Publier ».</label>
    <div class="row" style="margin-top:16px;justify-content:flex-end"><button data-cclose>Annuler</button><button class="primary" id="cAccS">Enregistrer</button></div>`);
-  $('#cAccS').onclick=()=>{const b2=getBase();ov.querySelectorAll('[data-acc]').forEach(s=>b2.accords[s.dataset.acc]=s.value);saveBase(b2);closeClubDlg();toast('Accords enregistrés (pense à publier)');render();clubLine()};
+  const sv=$('#cAccS'),sync2=()=>{const n=[...ov.querySelectorAll('[data-acc]')].some(s=>s.value==='oui'&&b.accords[s.dataset.acc]!=='oui');$('#cOkL2').hidden=!n;sv.disabled=n&&!$('#cOk2').checked};
+  ov.querySelectorAll('[data-acc],#cOk2').forEach(el=>el.addEventListener('change',sync2));sync2();
+  sv.onclick=()=>{if(sv.disabled)return;const b2=getBase();ov.querySelectorAll('[data-acc]').forEach(s=>b2.accords[s.dataset.acc]=s.value);saveBase(b2);closeClubDlg();toast('Accords enregistrés (pense à publier)');render();clubLine()};
 }
 
 /* ---------- panneaux ajoutés en tête de Réglages ---------- */
