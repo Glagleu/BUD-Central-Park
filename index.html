@@ -2,10 +2,17 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SCBS – Tournoi interne</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SCBS – Tournoi interne · BUD Central Park</title>
+<meta name="theme-color" content="#1d4a33">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../icons/icon-192.png">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Central Park">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../lib/bud.css">
 <style>
 /* VOICE: friendly club noticeboard, playful but exact like a scorecard
    IDEA: a disc-golf scorecard pinned in the Sailhet woods – tour chips like holes
@@ -24,10 +31,10 @@ h1,h2,h3{font-family:Fredoka,Inter,sans-serif;font-weight:600;line-height:1.08;m
 h2{font-size:26px}h3{font-size:19px}
 .band{padding:clamp(22px,3.5vw,48px) max(5vw,16px)}
 .wrap{max-width:1240px;margin:0 auto}
-.top{background:var(--forest);color:#fff}
+.top{background:var(--forest);color:#fff;padding-top:calc(env(safe-area-inset-top,0px) + clamp(22px,3.5vw,48px))}
 .top small{opacity:.8;font-size:14px}
 .top h1{font-size:clamp(30px,5vw,48px);margin:.15em 0 .3em}
-.status{font-size:16px;opacity:.95}
+.status{display:inline-block;font-size:13px;font-weight:600;background:var(--tiger);color:#1b1205;border-radius:999px;padding:3px 11px;margin-bottom:4px}.status:empty{display:none}
 .strip{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
 .hole{flex:1 1 90px;background:rgba(255,255,255,.1);border-radius:14px;padding:10px 12px;border:1px solid rgba(255,255,255,.15)}
 .hole b{display:block;font-family:Fredoka;font-size:18px}
@@ -43,7 +50,7 @@ main .band{padding-top:26px}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .sp{flex:1}
 .mute{color:var(--mute)}.small{font-size:14px}
-.btn{font:600 15px Inter;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:10px 14px;min-height:44px;cursor:pointer}
+.btn{font:600 15px Inter;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:10px 14px;min-height:44px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
 .btn.pri{background:var(--forest2);border-color:var(--forest2);color:#fff}
 .btn.acc{background:var(--tiger);border-color:var(--tiger);color:#1b1205}
 .btn.ghost{background:none}
@@ -80,6 +87,11 @@ td{padding:10px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
 .std .rk{font-family:Fredoka;font-size:20px;width:44px}
 .std .nm{font-weight:600}
 tr.cut td{border-bottom:2px dashed var(--tiger)}
+.std th:nth-child(1),.std td:nth-child(1){position:sticky;left:0;z-index:1;background:var(--bg);width:var(--rkw,44px);min-width:var(--rkw,44px);max-width:var(--rkw,44px)}
+.std th:nth-child(2),.std td:nth-child(2){position:sticky;left:var(--rkw,44px);z-index:1;background:var(--bg);box-shadow:6px 0 6px -6px rgba(0,0,0,.3)}
+.std thead th:nth-child(1),.std thead th:nth-child(2){z-index:3}
+.std tbody tr:hover td{background:var(--leaf)}
+.pubst{font-weight:600;margin:6px 0}.pubst.warn{color:var(--tigerInk)}.pubst.ok{color:var(--win)}
 .rkn{display:inline-grid;place-items:center;min-width:30px;height:30px;border-radius:50%;padding:0 4px}
 .rkn.qd{background:var(--win);color:#fff}.rkn.qb{border:2.5px solid var(--tiger);color:var(--tigerInk)}
 .qleg{display:flex;gap:14px;flex-wrap:wrap;align-items:center;font-size:14px;margin:0 0 10px}.qleg .rkn{min-width:22px;height:22px;font-size:12px;font-weight:700}
@@ -149,7 +161,7 @@ footer{color:var(--mute);font-size:13px}
 .std{font-size:12.5px}.std th{font-size:11px;padding:6px 4px}.std td{padding:8px 4px}.std .rk{font-size:15px;width:24px}
 .std .form{gap:2px}.std .lg{display:none}.std .sm{display:inline}
 .chips{flex-wrap:nowrap;overflow-x:auto;width:100%}.chips .chip{flex:none;font-size:13px;padding:6px 12px;min-height:36px}
-.std th:first-child,.std td:first-child{padding-left:0}.std td.nm{max-width:34vw;overflow:hidden;text-overflow:ellipsis}.std .form i{width:14px;height:16px;font-size:9px;border-radius:3px}.std .tee{width:8px;height:8px;margin-left:3px}
+.std{--rkw:32px}.std .rkn{min-width:26px;height:26px}.std th:first-child,.std td:first-child{padding-left:0}.std td.nm{max-width:34vw;overflow:hidden;text-overflow:ellipsis}.std .form i{width:14px;height:16px;font-size:9px;border-radius:3px}.std .tee{width:8px;height:8px;margin-left:3px}
 .std td .small{font-size:10.5px}.two{grid-template-columns:minmax(0,1fr)}.hide-s{display:none}h2{font-size:22px}}
 .simbar{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-top:16px;background:var(--tiger);color:#1b1205;border-radius:14px;padding:10px 14px}.simbar span{font-size:14px}.simbar .btn{min-height:38px;padding:6px 12px;font-size:14px}.simbar .btn.acc{background:#1b1205;border-color:#1b1205;color:#fff}
 .edrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px}.edrow label{margin:0;color:#fff}.edrow select{width:auto;max-width:100%;min-height:38px}
@@ -159,10 +171,9 @@ footer{color:var(--mute);font-size:13px}
 </head>
 <body>
 <header class="top band"><div class="wrap">
-  <a class="back" id="backLink" href="https://claude.ai/artifact/Wxm95SPgHzjBx24Paidt7Y" aria-label="Retour au menu du club">← Menu</a><br id="backBr">
-  <small>Bigorre Ultimate et Discgolf · Match play &amp; Swiss Draw</small>
+  <a class="back" href="../" aria-label="Retour à BUD Central Park">← BUD Central Park</a><br>
   <h1 id="tname">Sailhet Crottes &amp; Birdies Safari</h1>
-  <div class="status" id="status">Chargement…</div>
+  <div class="status" id="status"></div>
   <div class="strip" id="strip"></div>
   <div id="edBar"></div>
 </div></header>
@@ -177,6 +188,8 @@ footer{color:var(--mute);font-size:13px}
 <footer class="band"><div class="wrap" id="foot">Classement : points de match → Buchholz → différence de trous (%) → trous gagnés (%).</div></footer>
 <div class="ov" id="ov"><div class="dlg" id="dlg" role="dialog" aria-modal="true"></div></div>
 <div class="toast" id="toast"></div>
+<script src="../lib/bud.js"></script>
+<script src="../lib/merges.js"></script>
 <script>
 {
 /*LOGIC*/
@@ -387,30 +400,43 @@ const fmtPct=x=>(x>0?'+':'')+(x*100).toFixed(1).replace('.',',')+' %';
 const fmtN=x=>Number.isInteger(x)?String(x):x.toFixed(1).replace('.',',');
 const fmtD=d=>{if(!d)return '';const t=new Date(d+'T12:00:00');return isNaN(t)?d:t.toLocaleDateString('fr-FR',{day:'numeric',month:'short'})};
 const ymd=t=>t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0');
+const fmtDT=d=>{const t=new Date(d);return isNaN(t)?'':t.toLocaleDateString('fr-FR',{day:'numeric',month:'short'})+' à '+t.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})};
 const today=()=>ymd(new Date());
 const addDays=(d,n)=>{const t=new Date(d+'T12:00:00');t.setDate(t.getDate()+n);return ymd(t)};
 const empty=()=>({name:'Sailhet Crottes & Birdies Safari',players:[],matches:[],byes:[],absences:[],tours:[],finals:null});
 
-let S=empty(),ref=null,canWrite=true,admin=true,sim=false,realS=null,IDX=null,edPath=null,BUNDLE=null,DB=null,unsubEd=null,mode='loading',view='classement',selRound=null,upto=0,proposal=null,swapSel=null,undoStack=[];
+/* Stockage : en mode admin, le tournoi est enregistré sur cet appareil (BUD.set('tournoi')) et publié en déposant
+   data/tournoi.json sur le site. Pour les joueurs, l'app lit data/tournoi.json en lecture seule.
+   Les éditions précédentes sont rangées dans S.archives (consultables, non modifiables). */
+const PUBPATH='../data/tournoi.json',EXPK='tournoi-export';
+let PUBV=null,pubOK=false,LIVE=null,ARCH=-1;
+let S=empty(),canWrite=false,admin=false,sim=false,realS=null,mode='loading',view='classement',selRound=null,upto=0,proposal=null,swapSel=null,undoStack=[];
 const nm=id=>{const p=S.players.find(x=>x.id===id);return p?p.name:'?'};
 const pl=id=>S.players.find(x=>x.id===id);
 function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2400)}
 function normalize(d){const s=Object.assign(empty(),clone(d||{}));for(const k of['players','matches','byes','absences','tours'])if(!Array.isArray(s[k]))s[k]=[];return s}
-const lsKey=path=>path==='scbs/state'?'scbs':'scbs:'+path;
-const isCurrent=()=>!IDX||!edPath||edPath===IDX.current;
-function refreshRights(){canWrite=admin&&mode!=='public'&&(sim||isCurrent())}
+const curS=()=>ARCH>=0?LIVE:S;
+function refreshRights(){canWrite=admin&&mode==='admin'&&(sim||ARCH<0)}
 async function save(next,msg){
   undoStack.push(clone(S));if(undoStack.length>30)undoStack.shift();
   next.updatedAt=new Date().toISOString();S=next;
   if(sim){render();if(msg)toast(msg+' (simulation)');return}
-  render();
-  try{
-    if(ref)await ref.set(clone(S));else localStorage.setItem(lsKey(edPath||'scbs/state'),JSON.stringify(S));
-    if(msg)toast(msg);
-  }catch(e){
-    if(e&&e.code==='invalid_argument'&&ref){admin=false;canWrite=false;toast('Enregistrement refusé : lecture seule');S=undoStack.pop();render()}
-    else toast('Erreur d’enregistrement, réessaie');
-  }
+  if(!BUD.set('tournoi',clone(S))){S=undoStack.pop();render();return}
+  render();if(msg)toast(msg);
+}
+function pubState(){
+  const C=curS(),exp=BUD.read(EXPK,null);
+  if(!C.updatedAt&&!PUBV)return{k:'ok',t:'Rien à publier pour l’instant.'};
+  if(PUBV&&C.updatedAt===PUBV)return{k:'ok',t:'À jour : les joueurs voient la même chose que toi.'};
+  if(exp&&exp===C.updatedAt)return{k:'warn',t:'Fichier tournoi.json téléchargé, mais pas encore en ligne : dépose-le dans le dossier data/ du site.'};
+  return{k:'warn',t:'Modifications pas encore publiées : les joueurs voient la version du '+(PUBV?fmtDT(PUBV):'– (rien publié)')+'.'};
+}
+function edList(){const base=curS();return [{i:-1,name:(base.edition||'Édition 2026')+' (en cours)'}].concat((base.archives||[]).map((a,i)=>({i,name:a.name+' (archive)'})))}
+function switchArch(i){
+  if(sim){sim=false;S=realS||S;realS=null}
+  if(i<0){if(ARCH>=0){S=LIVE;LIVE=null}ARCH=-1}
+  else{if(ARCH<0)LIVE=S;const a=(LIVE.archives||[])[i];if(!a)return;ARCH=i;S=normalize(a.data)}
+  undoStack=[];proposal=null;selRound=null;upto=0;refreshRights();render();
 }
 const curRound=()=>Math.max(0,...S.matches.map(m=>m.round),...S.byes.map(b=>b.round),...S.absences.map(b=>b.round));
 const tourInfo=n=>S.tours.find(t=>t.n===n)||{n};
@@ -429,20 +455,12 @@ function renderTop(){
   const fd=fm.filter(m=>winnerOf(m)).length;
   strip.push(`<div class="hole"><b>Finale</b><span>${S.finals?fd+'/'+fm.length+' joués':'après le tour 5'}</span><div class="bar"><i style="width:${fm.length?Math.round(fd/fm.length*100):0}%"></i></div></div>`);
   $('#strip').innerHTML=strip.join('');
-  let st;
-  if(mode==='loading')st='Chargement des données…';
-  else if(!S.players.length)st='Aucun tournoi enregistré pour l’instant.';
-  else if(S.finals){const P=finalPlaces(S.finals);const w=P.find(p=>p[0]===1);st=w?'Vainqueur du SCBS : '+nm(w[1]):'Phase finale en cours'}
-  else if(!cr)st=`${S.players.length} joueurs inscrits · tour 1 à tirer au sort`;
-  else{const ms=S.matches.filter(m=>m.round===cr),left=ms.filter(m=>!m.sit).length,t=tourInfo(cr);
-    st=`Tour ${cr} sur ${ROUNDS} · ${left?left+' match'+(left>1?'s':'')+' à jouer':'tour terminé'}${t.deadline&&left?' · échéance le '+fmtD(t.deadline):''}`}
-  const upd=S.updatedAt?new Date(S.updatedAt):null;
-  $('#status').textContent=(sim?'Simulation · ':'')+st+(mode==='local'?' · mode local (ce navigateur seulement)':mode==='public'&&upd&&!isNaN(upd)?' · mis à jour le '+upd.toLocaleDateString('fr-FR',{day:'numeric',month:'short'})+' à '+upd.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}):'');
-  $('#tabG').style.display=admin&&mode!=='public'?'':'none';
-  const eds=IDX?IDX.editions:[];
+  const st=sim?'Simulation':ARCH>=0?'Archive · consultation':mode==='admin'?'Mode admin'+(pubState().k==='warn'?' · non publié':''):'';
+  $('#status').textContent=st;
+  $('#tabG').style.display=admin&&mode==='admin'?'':'none';
+  const eds=edList();
   $('#edBar').innerHTML=(sim?`<div class="simbar"><b>Simulation</b><span>Rien n’est enregistré : saisis les résultats que tu veux, publie les tours, lance la phase finale.</span><span class="sp"></span><button class="btn" id="simFill">Compléter au hasard les matchs à jouer</button><button class="btn" id="simReset">Repartir de la situation réelle</button><button class="btn acc" id="simExit">Quitter la simulation</button></div>`:'')
-    +(eds.length>1?`<div class="edrow"><label for="edSel">Édition</label><select id="edSel">${eds.slice().reverse().map(e=>`<option value="${esc(e.path)}" ${e.path===edPath?'selected':''}>${esc(e.name)}${e.path===IDX.current?' (en cours)':' (archive)'}</option>`).join('')}</select>${!isCurrent()?'<span class="pill">Édition archivée · consultation</span>':''}</div>`:'');
-  if(mode==='public'){$('#backLink').hidden=true;$('#backBr').hidden=true}
+    +(eds.length>1?`<div class="edrow"><label for="edSel">Édition</label><select id="edSel">${eds.map(e=>`<option value="${e.i}" ${e.i===ARCH?'selected':''}>${esc(e.name)}</option>`).join('')}</select></div>`:'');
 }
 
 function standingsTable(rows,opts){
@@ -460,7 +478,7 @@ function vClassement(){
   if(!S.players.length)return emptyState();
   const cr=curRound();if(!upto||upto>cr)upto=cr;
   const rows=standings(S,upto);
-  const chips=Array.from({length:cr},(_,i)=>`<button class="chip" data-upto="${i+1}" aria-pressed="${upto===i+1}">${i+1===cr?'Actuel':'Après tour '+(i+1)}</button>`).reverse().join('');
+  const chips=Array.from({length:cr},(_,i)=>`<button class="chip" data-upto="${i+1}" aria-pressed="${upto===i+1}">${i+1===cr?'Actuel':'Après T'+(i+1)}</button>`).join('');
   return `<div class="row" style="margin-bottom:14px"><h2>Classement général</h2><span class="sp"></span><div class="chips">${chips}</div></div>
   ${(()=>{const q=S.finals&&upto===curRound()?{direct:S.finals.direct,barP:S.finals.bar}:qualify(rows);return `<div class="qleg"><span><span class="rkn qd">1</span> qualifié pour les demi‑finales</span>${q.barP.length?'<span><span class="rkn qb">5</span> barrage (égalité de points pour la dernière place qualificative)</span>':''}<span class="mute">${S.finals?'Situation de la phase finale.':'Selon le classement '+(upto===curRound()?'actuel':'après le tour '+upto)+'.'}</span></div>`+standingsTable(rows,{qual:q})})()}
   <p class="small mute">Les adultes au départ blanc ne sont pas éligibles aux demi‑finales. Pastille = départ : <span class="tee bleu"></span> bleu <span class="tee blanc"></span> blanc <span class="tee rouge"></span> rouge. Forme : V victoire, N nul, D défaite, F forfait, B bye, A absence. Points entre parenthèses : valeur retenue pour le Buchholz des adversaires d’un joueur absent, forfait ou retiré. Clique un joueur pour sa fiche.</p>`;
@@ -493,7 +511,7 @@ function vTours(){
     const t=tourInfo(selRound),ms=S.matches.filter(m=>m.round===selRound);
     const byes=S.byes.filter(b=>b.round===selRound),abs=S.absences.filter(b=>b.round===selRound);
     h+=`<div class="row small" style="margin-bottom:12px"><span>${t.published?'Publié le '+esc(fmtD(t.published)):''}${t.deadline?' · à jouer avant le <b>'+esc(fmtD(t.deadline))+'</b>':''}</span>${byes.length?`<span class="pill ok">Bye : ${byes.map(b=>esc(nm(b.p))).join(', ')}</span>`:''}${abs.length?`<span class="pill">Absent${abs.length>1?'s':''} : ${abs.map(b=>esc(nm(b.p))).join(', ')}</span>`:''}<span class="sp"></span>
-    <button class="btn" data-copy="${selRound}">Copier l’annonce</button>${canWrite?`<button class="btn" data-dates="${selRound}">Dates</button>${ms.every(m=>!m.sit)&&selRound===cr?`<button class="btn ghost" data-delround="${selRound}">Annuler ce tour</button>`:''}`:''}</div>
+    ${canWrite?`<button class="btn" data-copy="${selRound}">Copier l’annonce</button><button class="btn" data-dates="${selRound}">Dates</button>${ms.every(m=>!m.sit)&&selRound===cr?`<button class="btn ghost" data-delround="${selRound}">Annuler ce tour</button>`:''}`:''}</div>
     <div class="grid">${ms.map((m,i)=>matchCard(m,{deadline:t.deadline,title:'Match '+(i+1)})).join('')}</div>`;
   }
   if(cr<ROUNDS&&!S.finals)h+=prepPanel(cr);
@@ -621,51 +639,57 @@ function vFinale(){
   return h;
 }
 function vGestion(){
-  if(!admin||mode==='public')return '<p>Gestion réservée à l’organisation.</p>';
-  const eds=IDX?IDX.editions:[];
-  const simBox=`<div class="panel"><h2>Simulation</h2><p class="small">Joue la suite du tournoi « pour voir » à partir de la situation actuelle : saisis les scores que tu veux, publie les tours suivants, lance la phase finale. Rien n’est enregistré ni visible par les joueurs.</p>
+  if(!admin||mode!=='admin')return '<p>Gestion réservée à l’organisation.</p>';
+  const eds=edList(),ps=pubState(),C=curS();
+  const pub=`<div class="sec panel"><h2>Publication pour les joueurs</h2>
+  <p class="pubst ${ps.k}">${esc(ps.t)}</p>
+  <p class="small">1. Télécharge <b>tournoi.json</b>. 2. Dépose-le dans le dossier <b>data</b> du site sur GitHub, puis <b>Commit changes</b>. Les joueurs voient la nouvelle version 1 à 2 minutes plus tard (éditions archivées comprises).</p>
+  <div class="row"><button class="btn acc" id="expPub" ${C.updatedAt?'':'disabled'}>Télécharger tournoi.json</button><a class="btn" href="${esc(BUD.UPLOAD_URL)}" target="_blank" rel="noopener noreferrer">Ouvrir GitHub (dossier data) ↗</a></div>
+  <p class="small mute">Dernière modification : ${C.updatedAt?esc(fmtDT(C.updatedAt)):'–'}${PUBV?' · en ligne : version du '+esc(fmtDT(PUBV)):''}</p></div>`;
+  const simBox=`<div class="sec panel"><h2>Simulation</h2><p class="small">Joue la suite du tournoi « pour voir » à partir de la situation actuelle : saisis les scores que tu veux, publie les tours suivants, lance la phase finale. Rien n’est enregistré ni publié.</p>
    <div class="row">${sim?'<button class="btn acc" id="simExit">Quitter la simulation</button>':'<button class="btn acc" id="simStart">Lancer une simulation</button>'}</div></div>`;
-  const edBox=`<div class="sec panel"><h2>Éditions du tournoi</h2><p class="small">Crée une nouvelle édition avec les mêmes règles et une nouvelle liste de joueurs. L’édition actuelle reste consultable en archive (menu « Édition » en haut de page).</p>
-   ${eds.length?`<ul class="small">${eds.map(e=>`<li>${esc(e.name)}${e.path===IDX.current?' <b>(en cours)</b>':''}</li>`).join('')}</ul>`:''}
+  const edBox=`<div class="sec panel"><h2>Éditions du tournoi</h2><p class="small">Crée une nouvelle édition avec les mêmes règles et une nouvelle liste de joueurs. L’édition actuelle reste consultable en archive (menu « Édition » en haut de page), sur cet appareil comme sur le site après publication.</p>
+   <ul class="small">${eds.map(e=>`<li>${esc(e.name)}</li>`).join('')}</ul>
    <div class="row"><button class="btn pri" id="newEd">Nouvelle édition…</button></div></div>`;
-  const pub=`<div class="sec panel"><h2>Site public (sans Claude)</h2><p class="small">Après chaque saisie : copie les données (toutes les éditions), puis colle‑les à la place du contenu du fichier <b>data.json</b> sur GitHub et valide. Le site des joueurs se met à jour en quelques minutes.</p>
-  <div class="row"><button class="btn acc" id="expPub">Copier les données pour le site</button><span class="small mute">Dernière modification : ${S.updatedAt?esc(new Date(S.updatedAt).toLocaleString('fr-FR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})):'–'}</span></div></div>`;
-  if(!isCurrent()&&!sim)return `<h2>Gestion</h2><p>Cette édition est archivée : elle reste consultable mais n’est plus modifiable. Choisis l’édition en cours dans le menu en haut de page pour la gérer.</p>${edBox}${pub}`;
-  return `<h2>Gestion du tournoi</h2>${simBox}
+  if(ARCH>=0)return `<h2>Gestion</h2><p>Cette édition est archivée : elle reste consultable mais n’est plus modifiable. Choisis l’édition en cours dans le menu en haut de page pour la gérer.</p>`;
+  return `<h2>Gestion du tournoi</h2>${sim?'':pub}${simBox}
   <div class="sec"><label for="gName">Nom du tournoi</label><div class="row"><input id="gName" value="${esc(S.name)}" style="flex:1"><button class="btn" id="saveName">Enregistrer</button></div></div>
   <div class="sec"><div class="row"><h2>Joueurs</h2><span class="sp"></span><button class="btn pri" id="addP">Ajouter un joueur</button></div>
   <div class="scroll"><table><thead><tr><th>Nom</th><th>Départ</th><th>Statut</th><th>Notes</th><th></th></tr></thead><tbody>${S.players.map(p=>`<tr><td><b>${esc(p.name)}</b></td><td>${esc(TEES[p.tee]||'')}</td><td>${p.status==='retire'?'Retiré après T'+esc(p.retiredAfter??'?'):'Actif'}</td><td class="mute">${esc(p.notes||'')}</td><td><button class="btn ghost" data-editp="${esc(p.id)}">Modifier</button></td></tr>`).join('')}</tbody></table></div></div>
-  ${sim?'':edBox+pub}
-  <div class="sec"><h2>Sauvegarde</h2><p class="small mute">Copie des données de cette édition (format JSON) à garder de côté, ou à recoller ici pour restaurer.</p>
-  <div class="row"><button class="btn" id="expJ">Copier les données</button><button class="btn" id="expC">Copier le classement (tableur)</button><button class="btn" id="undo" ${undoStack.length?'':'disabled'}>Annuler la dernière action</button></div>
-  <label for="impJ">Restaurer depuis une copie</label><textarea id="impJ" placeholder="Colle ici les données copiées"></textarea>
+  ${sim?'':edBox}
+  <div class="sec"><h2>Sauvegarde et reprise</h2><p class="small mute">Le tournoi est enregistré sur cet appareil et inclus dans la sauvegarde générale (BUD Central Park → Mes données). Ici, une copie du tournoi seul.</p>
+  <div class="row"><button class="btn" id="expJ">Copier les données</button><button class="btn" id="expC">Copier le classement (tableur)</button><button class="btn" id="undo" ${undoStack.length?'':'disabled'}>Annuler la dernière action</button>${!sim&&PUBV&&S.updatedAt!==PUBV?'<button class="btn" id="takePub">Reprendre la version en ligne</button>':''}</div>
+  <label for="impJ">Reprendre des données copiées (par exemple depuis la version Claude : Gestion → Copier les données)</label><textarea id="impJ" placeholder="Colle ici les données copiées"></textarea>
   <div class="row" style="margin-top:8px"><button class="btn" id="doImp">Remplacer les données</button></div></div>`;
 }
 function newEditionDlg(){
   openDlg(`<h3>Nouvelle édition</h3>
-  <label for="neName">Nom de la nouvelle édition</label><input id="neName" value="${esc(S.name)} ${new Date().getFullYear()+1}">
+  <label for="neName">Nom de la nouvelle édition</label><input id="neName" value="Édition ${new Date().getFullYear()+1}">
+  <label for="neOld">Nom sous lequel archiver l’édition actuelle</label><input id="neOld" value="${esc(S.edition||'Édition 2026')}">
   <label for="nePl">Joueurs (un par ligne)</label><textarea id="nePl" style="font:15px Inter;min-height:200px" placeholder="Francis&#10;Zinzin&#10;Zoé">${esc(S.players.map(p=>p.name).join('\n'))}</textarea>
   <p class="small mute">La liste est pré‑remplie avec les joueurs actuels : retire ou ajoute des noms. Le départ de chacun se choisit à l’étape suivante.</p>
   <div class="note" id="neErr" hidden></div>
   <div class="row" style="margin-top:12px"><span class="sp"></span><button class="btn ghost" data-close>Annuler</button><button class="btn pri" id="neNext">Choisir les départs</button></div>`);
-  $('#neNext').onclick=()=>{const name=$('#neName').value.trim();const names=[...new Set($('#nePl').value.split('\n').map(x=>x.trim()).filter(Boolean))];
+  $('#neNext').onclick=()=>{const name=$('#neName').value.trim();const oldName0=$('#neOld').value.trim();const names=[...new Set($('#nePl').value.split('\n').map(x=>x.trim()).filter(Boolean))];
     if(!name||names.length<4){$('#neErr').hidden=false;$('#neErr').textContent='Indique un nom et au moins 4 joueurs.';return}
     const prev={};S.players.forEach(p=>prev[p.name.toLowerCase()]=p.tee);
     openDlg(`<h3>${esc(name)} · ${names.length} joueurs</h3><p class="small mute">Départ choisi à l’inscription, définitif pour toute la compétition.</p>
     <div class="scroll"><table><tbody>${names.map((n,i)=>`<tr><td><b>${esc(n)}</b></td><td><select data-tee="${i}" aria-label="Départ de ${esc(n)}">${Object.entries(TEES).map(([k,v])=>`<option value="${k}" ${(prev[n.toLowerCase()]||'bleu')===k?'selected':''}>${v}</option>`).join('')}</select></td></tr>`).join('')}</tbody></table></div>
     <p class="small">L’édition actuelle sera archivée (consultable, plus modifiable) et la nouvelle deviendra l’édition en cours, prête pour le tirage du tour 1.</p>
     <div class="row" style="margin-top:12px"><span class="sp"></span><button class="btn ghost" data-close>Annuler</button><button class="btn acc" id="neGo">Créer l’édition</button></div>`);
-    $('#neGo').onclick=async()=>{const players=names.map((n,i)=>({id:'p'+(i+1),name:n,tee:$('#dlg').querySelector(`[data-tee="${i}"]`).value,status:'actif',notes:'',retiredAfter:null}));
-      const data=Object.assign(empty(),{name,players,updatedAt:new Date().toISOString()});
-      const path='tournois/t'+Date.now().toString(36);
-      const idx=clone(IDX||{current:'scbs/state',editions:[{path:'scbs/state',name:S.name}]});
-      idx.editions.push({path,name,created:today()});idx.current=path;
-      try{await storeSet(path,data);await storeSet('scbs/index',idx);closeDlg();IDX=idx;switchEdition(path);toast('Nouvelle édition créée')}
-      catch(e){toast('Création impossible, réessaie')}};
+    const oldName=oldName0;
+    $('#neGo').onclick=()=>{const players=names.map((n,i)=>({id:'p'+(i+1),name:n,tee:$('#dlg').querySelector(`[data-tee="${i}"]`).value,status:'actif',notes:'',retiredAfter:null}));
+      const old=clone(S),arch=old.archives||[];delete old.archives;
+      const n=Object.assign(empty(),{name:old.name,edition:name,players,archives:arch.concat([{name:oldName||old.edition||'Édition 2026',data:old}])});
+      closeDlg();save(n,'Nouvelle édition créée (pense à publier pour les joueurs)')};
   };
 }
 function emptyState(){
-  return `<div class="panel"><h2>Bienvenue</h2><p>${mode==='loading'?'Chargement…':'Aucune donnée pour l’instant.'}</p>${canWrite&&mode!=='loading'?'<p class="small">Ajoute les joueurs dans l’onglet Gestion, ou restaure une sauvegarde.</p>':''}</div>`;
+  let t;
+  if(mode==='loading')t='Chargement…';
+  else if(mode==='public')t='Le tournoi n’est pas encore publié : reviens bientôt !';
+  else t='Aucune donnée pour l’instant.';
+  return `<div class="panel"><h2>Bienvenue</h2><p>${t}</p>${canWrite&&mode!=='loading'?'<p class="small">Ajoute les joueurs dans l’onglet Gestion, ou reprends les données de la version Claude (Gestion → Sauvegarde et reprise).</p>':''}</div>`;
 }
 
 function render(){
@@ -710,16 +734,16 @@ function matchDlg(id){
       <span>${esc(nm($('#mB').value).slice(0,6))}</span>${idx.map(i=>`<input data-cb="${i}" inputmode="numeric" value="${esc(card.b[i])}" aria-label="B trou ${i+1}">`).join('')}${pad(idx.length)}</div>`}
     $('#cardBox').innerHTML=h+'<p class="small mute">Nombre de lancers par trou : les trous gagnés se calculent tout seuls.</p>'};
   const fromCard=()=>{let a=0,b=0;card.a.forEach((x,i)=>{const p=+x,q=+card.b[i];if(x!==''&&card.b[i]!==''){if(p<q)a++;else if(q<p)b++}});$('#mHA').value=a;$('#mHB').value=b};
-  const sync=()=>{const s=$('#mSit').value;const play=s==='joue'||s.startsWith('abandon');
+  const sync=()=>{if(!$('#mSit'))return;const s=$('#mSit').value;const play=s==='joue'||s.startsWith('abandon');
     $('#mPlay').hidden=!play;$('#abBox').hidden=!s.startsWith('abandon');
     const cardOn=!!card&&!$('#cardBox').hidden;$('#quick').style.display=cardOn?'none':'';
     const a=+$('#mHA').value||0,b=+$('#mHB').value||0,h=s.startsWith('abandon')?(+$('#mHP').value||0):holes();
     $('#mSum').textContent=play?`${a} – ${b} · ${Math.max(0,h-a-b)} trou${h-a-b>1?'s':''} partagé${h-a-b>1?'s':''} sur ${h}`:'';
     const sdb=D.querySelector('#sdBox');if(sdb)sdb.hidden=!(s==='joue'&&a===b&&$('#mHA').value!=='')&&s!=='double'};
-  D.addEventListener('click',e=>{const c=e.target.closest('[data-course]');if(c){course=c.dataset.course;D.querySelectorAll('[data-course]').forEach(x=>x.setAttribute('aria-pressed',x===c));if(card){buildCard();fromCard()}sync()}
+  D.onclick=(e=>{if(!$('#mSit'))return;const c=e.target.closest('[data-course]');if(c){course=c.dataset.course;D.querySelectorAll('[data-course]').forEach(x=>x.setAttribute('aria-pressed',x===c));if(card){buildCard();fromCard()}sync()}
     const z=e.target.closest('[data-sd]');if(z){sd=z.dataset.sd;D.querySelectorAll('[data-sd]').forEach(x=>x.setAttribute('aria-pressed',x===z))}});
   $('#cardT').onclick=()=>{const box=$('#cardBox');if(box.hidden){box.hidden=false;buildCard();$('#cardT').textContent='Saisie rapide';$('#modeLbl').textContent='Carte de score trou par trou'}else{box.hidden=true;card=null;$('#cardT').textContent='Saisir la carte trou par trou';$('#modeLbl').textContent='Saisie rapide des trous gagnés'}sync()};
-  D.addEventListener('input',e=>{const t=e.target;if(t.dataset.ca!=null){card.a[+t.dataset.ca]=t.value;fromCard()}if(t.dataset.cb!=null){card.b[+t.dataset.cb]=t.value;fromCard()}sync()});
+  D.oninput=(e=>{if(!$('#mSit'))return;const t=e.target;if(t.dataset.ca!=null){card.a[+t.dataset.ca]=t.value;fromCard()}if(t.dataset.cb!=null){card.b[+t.dataset.cb]=t.value;fromCard()}sync()});
   $('#mSit').onchange=sync;
   if(m.card){$('#cardBox').hidden=false;buildCard();$('#cardT').textContent='Saisie rapide';$('#modeLbl').textContent='Carte de score trou par trou'}
   sync();
@@ -774,9 +798,14 @@ function announce(r){
   let s=`🥏 ${S.name} – Tour ${r}${t.deadline?' (à jouer avant le '+fmtD(t.deadline)+')':''}\n`;
   s+=ms.map(m=>`• ${nm(m.a)} – ${nm(m.b)}${m.sit==='joue'?'  ✅ '+m.ha+'-'+m.hb:''}`).join('\n');
   const b=S.byes.filter(x=>x.round===r);if(b.length)s+=`\nBye : ${b.map(x=>nm(x.p)).join(', ')}`;
-  return s+'\nParcours Chaton par défaut, Tigrou ou Tigre si accord des deux joueurs. Bon match !';
+  return s+'\nParcours Chaton par défaut, Tigrou ou Tigre si accord des deux joueurs. Bon match !\n'+new URL('./',location.href).href;
 }
 
+async function publishFile(){
+  const C=curS();if(!C.updatedAt)return;
+  await BUD.saveFile(clone(C),'tournoi.json',{pretty:true});
+  BUD.write(EXPK,C.updatedAt);render();toast('tournoi.json téléchargé : dépose-le dans data/ sur GitHub');
+}
 /* events */
 document.addEventListener('click',e=>{
   const t=e.target;
@@ -799,16 +828,18 @@ document.addEventListener('click',e=>{
     if(pr.bye)n.byes.push({round:pr.round,p:pr.bye});
     pr.absent.forEach(p=>n.absences.push({round:pr.round,p}));
     n.tours=n.tours.filter(x=>x.n!==pr.round);n.tours.push({n:pr.round,published:d,deadline:addDays(d,pr.days||21)});
-    selRound=pr.round;proposal=null;save(n,'Tour '+pr.round+' publié');return}
+    selRound=pr.round;proposal=null;save(n,'Tour '+pr.round+' créé (pense à publier pour les joueurs)');return}
   if(t.id==='launchF'){const n=clone(S);n.finals=finalsInit(n);save(n,'Phase finale lancée');return}
   if(t.id==='resetF'){openDlg(`<h3>Annuler la phase finale ?</h3><p>Tous les résultats de la phase finale seront effacés.</p><div class="row"><span class="sp"></span><button class="btn ghost" data-close>Non</button><button class="btn acc" id="yesF">Oui</button></div>`);$('#yesF').onclick=()=>{const n=clone(S);n.finals=null;closeDlg();save(n,'Phase finale annulée')};return}
   if(t.id==='addP'){playerDlg(null);return}
   if(t.id==='saveName'){const n=clone(S);n.name=$('#gName').value.trim()||n.name;save(n,'Nom enregistré');return}
   if(t.id==='expJ'){copyText(JSON.stringify(S));return}
-  if(t.id==='expPub'){buildBundle().then(b=>copyText(JSON.stringify(b,null,1)));return}
+  if(t.id==='expPub'){publishFile();return}
+  if(t.id==='takePub'){openDlg(`<h3>Reprendre la version en ligne ?</h3><p>Le tournoi de cet appareil sera remplacé par la version publiée du ${esc(fmtDT(PUBV))}. Tes modifications non publiées seront perdues.</p><div class="row"><span class="sp"></span><button class="btn ghost" data-close>Non</button><button class="btn acc" id="yesTake">Oui, reprendre</button></div>`);
+    $('#yesTake').onclick=async()=>{try{const p=await pull();undoStack.push(clone(S));S=p;BUD.set('tournoi',clone(S));proposal=null;closeDlg();render();toast('Version en ligne reprise')}catch(_){closeDlg();toast('Version en ligne introuvable')}};return}
   if(t.id==='expC'){const rows=standings(S);copyText(['Rang\tJoueur\tPoints\tBuchholz\tDiff trous %\tTrous gagnés %\tJ\tV\tN\tD'].concat(rows.map(r=>[r.rank,r.p.name,r.pts,fmtN(r.buch),(r.diffPct*100).toFixed(1).replace('.',','),(r.winPct*100).toFixed(1).replace('.',','),r.J,r.V,r.N,r.D].join('\t'))).join('\n'));return}
   if(t.id==='undo'){if(!undoStack.length)return;const prev=undoStack.pop();const keep=undoStack.slice();save(prev,'Action annulée').then(()=>{undoStack=keep;render()});return}
-  if(t.id==='doImp'){try{const d=JSON.parse($('#impJ').value);if(!Array.isArray(d.players))throw 0;proposal=null;save(normalize(d),'Données restaurées')}catch(_){toast('Données illisibles')}return}
+  if(t.id==='doImp'){try{const d=JSON.parse($('#impJ').value);if(!Array.isArray(d.players))throw 0;proposal=null;save(normalize(d),'Données reprises')}catch(_){toast('Données illisibles')}return}
   if(t.closest('details.bz'))return;
   const qk=t.closest('[data-quick]');if(qk){const [mid,who]=qk.dataset.quick.split('|');const n=clone(S);const m=n.matches.find(x=>x.id===mid)||(n.finals&&n.finals.matches.find(x=>x.id===mid));
     if(m){const h=m.holes||COURSES[m.course]||12;Object.assign(m,{sit:'joue',holes:h,ha:who==='a'?5:who==='d'?4:3,hb:who==='b'?5:who==='d'?4:3,sd:''});if(n.finals)finalsAdvance(n.finals);save(n)}return}
@@ -820,53 +851,35 @@ document.addEventListener('click',e=>{
   if(t.id==='newEd'){newEditionDlg();return}
   const pr=t.closest('[data-p]');if(pr){playerSheet(pr.dataset.p);return}
 });
-document.addEventListener('change',e=>{if(e.target.id==='edSel'){switchEdition(e.target.value);return}const a=e.target.closest('[data-abs]');if(a&&proposal){const id=a.dataset.abs;const ab=proposal.absent.filter(x=>x!==id);if(a.checked)ab.push(id);const dd=proposal.days;proposal=proposeRound(S,ab,curRound()+1);proposal.days=dd;render()}});
+document.addEventListener('change',e=>{if(e.target.id==='edSel'){switchArch(+e.target.value);return}const a=e.target.closest('[data-abs]');if(a&&proposal){const id=a.dataset.abs;const ab=proposal.absent.filter(x=>x!==id);if(a.checked)ab.push(id);const dd=proposal.days;proposal=proposeRound(S,ab,curRound()+1);proposal.days=dd;render()}});
 document.addEventListener('input',e=>{if(e.target.id==='pDays'&&proposal){const v=Math.round(+e.target.value);if(v>=1&&v<=90){proposal.days=v;$('#pEnd').textContent=fmtD(addDays(today(),v))}}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#ov').classList.contains('on'))closeDlg()});
 
-/* storage */
-async function storeSet(path,data){if(DB)return DB.doc(path).set(clone(data));localStorage.setItem(lsKey(path),JSON.stringify(data))}
-async function storeGet(path){if(DB){const sn=await DB.doc(path).get();return sn.exists?sn.data():null}
-  if(BUNDLE){const e=BUNDLE.editions.find(x=>x.path===path);return e?e.data:null}
-  try{const d=localStorage.getItem(lsKey(path));return d?JSON.parse(d):null}catch(_){return null}}
-async function buildBundle(){const idx=IDX||{current:edPath||'scbs/state',editions:[{path:edPath||'scbs/state',name:S.name}]};
-  const eds=[];for(const e of idx.editions){const d=e.path===edPath&&!sim?S:await storeGet(e.path);if(d)eds.push({path:e.path,name:e.name,data:d})}
-  return {bundle:1,current:idx.current,editions:eds,updatedAt:new Date().toISOString()}}
-function defaultIdx(){return {current:'scbs/state',editions:[{path:'scbs/state',name:'Édition 2026'}]}}
-function switchEdition(path){
-  if(sim){sim=false;realS=null}
-  edPath=path;undoStack=[];proposal=null;selRound=null;upto=0;refreshRights();
-  if(unsubEd){unsubEd();unsubEd=null}
-  if(BUNDLE){const e=BUNDLE.editions.find(x=>x.path===path);S=normalize(e?e.data:null);render();return}
-  if(!DB){try{const d=localStorage.getItem(lsKey(path));S=d?normalize(JSON.parse(d)):empty()}catch(_){S=empty()}render();return}
-  ref=DB.doc(path);mode=mode==='db'?'db':'loading';render();
-  const timer=setTimeout(()=>{if(mode==='loading')$('#status').textContent='Les données ne sont pas encore joignables…'},10000);
-  unsubEd=ref.onSnapshot(snap=>{if(!snap.metadata.fromCache)clearTimeout(timer);mode='db';const d=snap.exists?normalize(snap.data()):empty();
-      if(sim)realS=d;else{S=d;proposal=null}render()},
-    err=>{clearTimeout(timer);mode='db';$('#status').textContent='Données indisponibles pour le moment.'});
-}
+/* ---------- démarrage ---------- */
+async function pull(){const d=await BUD.published(PUBPATH);pubOK=true;return normalize(d)}
 render();
+BUD.persist();
+BUD.initUpdates('../sw.js');
 (async()=>{
-  const C=window.claude;
-  const db=C&&C.use?await C.use('db').catch(()=>null):null;
-  const user=C&&C.use?await C.use('user').catch(()=>null):null;
-  if(user){try{const c=await user.canEdit();if(c===false)admin=false}catch(_){}}
-  if(!db){
-    const pull=async()=>{const r=await fetch('data.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;return r.json()};
-    const apply=d=>{if(d&&d.bundle){BUNDLE=d;IDX={current:d.current,editions:d.editions.map(e=>({path:e.path,name:e.name}))};
-        const keep=edPath&&d.editions.some(e=>e.path===edPath)?edPath:d.current;const e=d.editions.find(x=>x.path===keep);edPath=keep;S=normalize(e?e.data:null)}
-      else{BUNDLE=null;IDX=null;edPath='scbs/state';S=normalize(d)}};
-    try{const d=await pull();mode='public';admin=false;apply(d);refreshRights();render();
-      let last=JSON.stringify(d.updatedAt||'');
-      const refresh=()=>pull().then(d=>{const u=JSON.stringify(d.updatedAt||'');if(u!==last){last=u;apply(d);proposal=null;render()}}).catch(()=>{});
-      setInterval(refresh,180000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});return}catch(_){}
-    mode='local';try{const ix=localStorage.getItem(lsKey('scbs/index'));IDX=ix?JSON.parse(ix):null}catch(_){}
-    if(!IDX)IDX=defaultIdx();refreshRights();switchEdition(IDX.current);return}
-  DB=db;
-  let first=true;
-  db.doc('scbs/index').onSnapshot(snap=>{IDX=snap.exists?snap.data():defaultIdx();
-      if(first||!IDX.editions.some(e=>e.path===edPath)){first=false;switchEdition(IDX.current)}else{refreshRights();render()}},
-    err=>{if(first){first=false;IDX=defaultIdx();switchEdition(IDX.current)}});
+  if(BUD.isAdmin()){
+    admin=true;mode='admin';refreshRights();
+    const loc=BUD.get('tournoi');
+    if(loc)S=normalize(loc);
+    render();
+    const refreshPub=async()=>{try{const p=await pull();PUBV=p.updatedAt||null;
+        if(!BUD.get('tournoi')&&p.players.length){if(ARCH>=0)switchArch(-1);S=p;BUD.set('tournoi',clone(S))}
+        else if(PUBV&&curS().updatedAt&&PUBV>curS().updatedAt)BUD.bar('tournoi-plusrecent','Une version du tournoi <b>plus récente que celle de cet appareil</b> est en ligne (publiée depuis un autre appareil ?).',[{label:'La reprendre',primary:true,run:()=>{if(sim||ARCH>=0)switchArch(-1);S=p;BUD.set('tournoi',clone(S));proposal=null;render();toast('Version en ligne reprise')}},{label:'Garder celle-ci',run:()=>{}}]);
+      }catch(_){PUBV=null}
+      render()};
+    await refreshPub();
+    document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshPub()});
+    return;
+  }
+  mode='public';admin=false;refreshRights();
+  try{S=await pull()}catch(_){S=empty()}
+  render();
+  const refresh=()=>pull().then(d=>{if(d.updatedAt!==curS().updatedAt){if(ARCH>=0){LIVE=d;switchArch(-1)}else{S=d;proposal=null;render()}}}).catch(()=>{});
+  setInterval(refresh,180000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
 })();
 }
 </script>
