@@ -95,6 +95,8 @@ tr.cut td{border-bottom:2px dashed var(--tiger)}
 .pubst{font-weight:600;margin:6px 0}.pubst.warn{color:var(--tigerInk)}.pubst.ok{color:var(--win)}
 .rkn{display:inline-grid;place-items:center;min-width:30px;height:30px;border-radius:50%;padding:0 4px}
 .rkn.qd{background:var(--win);color:#fff}.rkn.qb{border:2.5px solid var(--tiger);color:var(--tigerInk)}
+.rkn.mini{min-width:20px;height:20px;font-size:11px;font-weight:700;vertical-align:middle}
+.pn{cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px}.prk{font-size:12px;color:var(--mute);margin-left:6px;font-weight:500}
 .qleg{display:flex;gap:14px;flex-wrap:wrap;align-items:center;font-size:14px;margin:0 0 10px}.qleg .rkn{min-width:22px;height:22px;font-size:12px;font-weight:700}
 .tee{display:inline-block;width:11px;height:11px;border-radius:50%;margin-left:6px;vertical-align:1px;border:1px solid var(--mute)}
 .tee.bleu{background:#2f6fd6;border-color:#2f6fd6}.tee.blanc,.tee.blancE{background:#fff}.tee.rouge{background:#d93b30;border-color:#d93b30}
@@ -169,7 +171,7 @@ footer{color:var(--mute);font-size:13px}
 .prs td,.prs th{padding:8px 4px}.prs td{white-space:normal}.prs .swap{display:inline-block;margin-left:-6px}.prs .rk2{display:block;line-height:1.2}
 .std{font-size:12.5px}.std th{font-size:11px;padding:6px 4px}.std td{padding:8px 4px}.std .rk{font-size:15px;width:24px}
 .std .form{gap:2px}.std .lg{display:none}.std .sm{display:inline}
-.chips{flex-wrap:nowrap;width:100%;gap:6px}.chips .chip{flex:1 1 0;font-size:13px;padding:6px 4px;min-height:36px}.chips .lg{display:none}.chips .sm{display:inline}
+
 nav{position:fixed;top:auto;left:0;right:0;bottom:0;z-index:40;background:var(--forest);border:0;box-shadow:0 -2px 10px rgba(0,0,0,.18);padding-bottom:env(safe-area-inset-bottom)}
 nav .wrap{padding:5px 4px;gap:2px;overflow:visible}
 nav button{flex:1 1 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:6px 1px;font-size:11px;min-height:52px;color:#cfe3d7;border:0;border-radius:10px;line-height:1.1}
@@ -681,10 +683,10 @@ function vClassement(){
   if(!S.players.length)return emptyState();
   const cr=curRound();if(!upto||upto>cr)upto=cr;
   const rows=standings(S,upto);
-  const chips=Array.from({length:cr},(_,i)=>`<button class="chip" data-upto="${i+1}" aria-pressed="${upto===i+1}">${i+1===cr?'Actuel':`<span class="lg">Après </span>T${i+1}`}</button>`).join('');
-  return `<div class="row" style="margin-bottom:14px"><h2>Classement général</h2><span class="sp"></span><div class="chips"><span class="mute small sm" style="align-self:center">Après :</span>${chips}</div></div>
-  ${(()=>{const q=S.finals&&upto===curRound()?{direct:S.finals.direct,barP:S.finals.bar}:qualify(rows);return `<div class="qleg"><span><span class="rkn qd">1</span> qualifié pour les demi‑finales</span>${q.barP.length?'<span><span class="rkn qb">5</span> barrage (égalité de points pour la dernière place qualificative)</span>':''}<span class="mute">${S.finals?'Situation de la phase finale.':'Selon le classement '+(upto===curRound()?'actuel':'après le tour '+upto)+'.'}</span></div>`+standingsTable(rows,{qual:q})})()}
-  <p class="small mute">Les adultes au départ blanc ne sont pas éligibles aux demi‑finales. Pastille = départ : <span class="tee bleu"></span> bleu <span class="tee blanc"></span> blanc <span class="tee rouge"></span> rouge. Forme : V victoire, N nul, D défaite, F forfait, B bye, A absence. Points entre parenthèses : valeur retenue pour le Buchholz des adversaires d’un joueur absent, forfait ou retiré. Clique un joueur pour sa fiche.</p>`;
+  const chips=Array.from({length:cr},(_,i)=>`<button class="chip" data-upto="${i+1}" aria-pressed="${upto===i+1}">${i+1===cr?'Actuel':'Après T'+(i+1)}</button>`).join('');
+  return `<div class="row" style="margin-bottom:14px"><h2>Classement général</h2><span class="sp"></span><div class="row">${chips}</div></div>
+  ${(()=>{const q=S.finals&&upto===curRound()?{direct:S.finals.direct,barP:S.finals.bar}:qualify(rows);return standingsTable(rows,{qual:q})})()}
+  <p class="small mute"><span class="rkn qd mini">1</span> qualifié pour les demi‑finales · <span class="rkn qb mini">5</span> barrage (égalité de points pour la dernière place qualificative), ${S.finals?'selon la phase finale':'selon le classement affiché'}. Les adultes au départ blanc ne sont pas éligibles aux demi‑finales. Pastille = départ : <span class="tee bleu"></span> bleu <span class="tee blanc"></span> blanc <span class="tee rouge"></span> rouge. Forme : V victoire, N nul, D défaite, F forfait, B bye, A absence. Points entre parenthèses : valeur retenue pour le Buchholz des adversaires d’un joueur absent, forfait ou retiré. Clique un joueur pour sa fiche.</p>`;
 }
 
 function matchCard(m,opts){
@@ -694,7 +696,8 @@ function matchCard(m,opts){
   const F=opts.f,ready=!!(m.a&&m.b);
   const side=(id,h,real,isA)=>{if(!id)return `<div class="pl mute"><span>${esc(F?srcLabel(F,isA?m.as:m.bs):'?')}</span></div>`;const cls=!m.sit?'':w===id?'w':w?'l':'';
     let sc='';if(m.sit==='joue'||m.sit==='abandonA'||m.sit==='abandonB')sc=h;else if(m.sit&&m.sit.startsWith('forfait'))sc=(m.sit==='forfaitA')===isA?'F':'';else if(m.sit==='double')sc='F';
-    return `<div class="pl ${cls}"><span>${esc(nm(id))}${real?`<span class="real">${esc(real)}</span>`:''}</span><b>${esc(sc)}</b></div>`};
+    const rk=(opts.rk&&opts.rk[id])||(F&&F.rank&&F.rank[id])||'';
+    return `<div class="pl ${cls}"><span><span class="pn" data-p="${esc(id)}" title="Voir la fiche">${esc(nm(id))}</span>${rk?`<span class="prk">${esc(rk)}e</span>`:''}${real?`<span class="real">${esc(real)}</span>`:''}</span><b>${esc(sc)}</b></div>`};
   const course=m.sit&&!m.sit.startsWith('forfait')&&m.sit!=='double'?`<span class="pill ${m.course==='Tigre'?'t':m.course==='Tigrou'?'t2':''}">${esc(m.course||'')} · ${+m.holes||0} trous</span>`:'';
   const tag=!m.sit?(late?'<span class="pill late">en retard</span>':'<span class="pill">à jouer</span>'):m.sit==='joue'?(o.res==='d'?'<span class="pill">nul</span>':''):`<span class="pill">${esc(SITS[m.sit])}</span>`;
   const sd=m.sd&&m.sit==='joue'&&+m.ha===+m.hb?'<span class="pill t">mort subite</span>':'';
@@ -712,10 +715,12 @@ function vTours(){
   let h=`<div class="row" style="margin-bottom:14px"><h2>Tours &amp; matchs</h2><span class="sp"></span><div class="row">${chips}</div></div>`;
   if(cr){
     const t=tourInfo(selRound),ms=S.matches.filter(m=>m.round===selRound);
+    const rkm=selRound>1?Object.fromEntries(standings(S,selRound-1).map(r=>[r.id,r.rank])):null;
     const byes=S.byes.filter(b=>b.round===selRound),abs=S.absences.filter(b=>b.round===selRound);
     h+=`<div class="row small" style="margin-bottom:12px"><span>${t.published?'Publié le '+esc(fmtD(t.published)):''}${t.deadline?' · à jouer avant le <b>'+esc(fmtD(t.deadline))+'</b>':''}</span>${byes.length?`<span class="pill ok">Bye : ${byes.map(b=>esc(nm(b.p))).join(', ')}</span>`:''}${abs.length?`<span class="pill">Absent${abs.length>1?'s':''} : ${abs.map(b=>esc(nm(b.p))).join(', ')}</span>`:''}<span class="sp"></span>
     ${canWrite?`<button class="btn" data-copy="${selRound}">Copier l’annonce</button><button class="btn" data-dates="${selRound}">Dates</button>${ms.every(m=>!m.sit)&&selRound===cr?`<button class="btn ghost" data-delround="${selRound}">Annuler ce tour</button>`:''}`:''}</div>
-    <div class="grid">${ms.map((m,i)=>matchCard(m,{deadline:t.deadline,title:'Match '+(i+1)})).join('')}</div>`;
+    <p class="small mute" style="margin:-4px 0 10px">${selRound>1?'À côté de chaque nom : son classement à l’annonce du tour (après le tour '+(selRound-1)+'). ':''}Clique un joueur pour sa fiche.</p>
+    <div class="grid">${ms.map((m,i)=>matchCard(m,{deadline:t.deadline,title:'Match '+(i+1),rk:rkm})).join('')}</div>`;
   }
   if(cr<ROUNDS&&!S.finals)h+=prepPanel(cr);
   h+=`<div class="sec"><h2>Grille des rencontres</h2><p class="small mute">Score du joueur en ligne contre le joueur en colonne (trous gagnés).</p>${crossGrid()}</div>`;
@@ -823,7 +828,7 @@ function vFinale(){
   const g=st=>f.matches.find(m=>m.stage===st);
   const bars=f.matches.filter(m=>m.stage==='BAR'),p56=f.matches.filter(m=>m.stage==='P56');
   let h=`<div class="row"><h2>Phase finale</h2><span class="sp"></span>${canWrite?(preview?`<button class="btn acc" id="launchF" ${cr>=ROUNDS?'':'disabled'}>Lancer la phase finale</button>`:'<button class="btn ghost" id="resetF">Annuler la phase finale</button>'):''}</div>
-  <p class="${preview?'mute':'small mute'}">${preview?(done?'Les 5 tours sont terminés : la phase finale peut être lancée.':cr>=ROUNDS?'Il reste des matchs du tour 5 à saisir.':'Projection si le Swiss Draw s’arrêtait aujourd’hui (après le tour '+cr+').')+' ':''}Compteurs remis à zéro, pas de match nul (mort subite). ${bars.length?'Étape 1 : barrages et 1er tour du bas de tableau · étape 2 : demi‑finales · étape 3 : finale et petite finale.':'Étape 1 : demi‑finales et 1er tour du bas de tableau · étape 2 : finale, petite finale et fin du bas de tableau.'}</p>`;
+  <p class="${preview?'mute':'small mute'}">${preview?(done?'Les 5 tours sont terminés : la phase finale peut être lancée.':cr>=ROUNDS?'Il reste des matchs du tour 5 à saisir.':'Projection si le Swiss Draw s’arrêtait aujourd’hui (après le tour '+cr+').')+' ':''}Compteurs remis à zéro, pas de match nul (mort subite). À côté de chaque nom : le classement final du Swiss Draw ; clique un joueur pour sa fiche. ${bars.length?'Étape 1 : barrages et 1er tour du bas de tableau · étape 2 : demi‑finales · étape 3 : finale et petite finale.':'Étape 1 : demi‑finales et 1er tour du bas de tableau · étape 2 : finale, petite finale et fin du bas de tableau.'}</p>`;
   h+=`<div class="sec"><h2>Qualification</h2><p>${f.direct.length?'Qualifié'+(f.direct.length>1?'s':'')+' directement : <b>'+f.direct.map(x=>esc(nm(x))).join(', ')+'</b>.':''} ${bars.length?`${f.bar.length} joueurs à égalité de points (${esc(String(standings(S).find(r=>r.id===f.bar[0])?.pts??''))} pts) se disputent ${bars.length} place${bars.length>1?'s':''} en barrage.`:'Pas de barrage.'}</p>
    ${bars.length?`<div class="grid">${bars.map(m=>card(m)).join('')}</div>`:''}</div>`;
   h+=`<div class="bk bkmain">
