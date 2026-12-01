@@ -1,0 +1,492 @@
+{
+ "bundle": 1,
+ "current": "scbs/state",
+ "editions": [
+  {
+   "path": "scbs/state",
+   "name": "Édition 2026",
+   "data": {
+    "name": "Sailhet Crottes & Birdies Safari",
+    "players": [
+     {
+      "id": "p1",
+      "name": "Adriano",
+      "tee": "bleu",
+      "status": "actif",
+      "notes": "",
+      "retiredAfter": null
+     },
+     {
+      "id": "p2",
+      "name": "Alexis",
+      "tee": "bleu",
+      "status": "actif",
+      "notes": "",
+      "retiredAfter": null
+     },
+     {
+      "id": "p3",
+      "name": "Denis D",
+      "tee": "bleu",
+      "status": "actif",
+      "notes": "",
+      "retiredAfter": null
+     },
+     {
+      "id": "p4",
+      "name": "Denis H",
+      "tee": "bleu",
+      "status": "actif",
+      "notes": "",
+      "retiredAfter": null
+     },
+     {
+      "id": "p5",
+      "name": "Evelyne",
+      "tee": "blanc",
+      "status": "actif",
+      "notes": "",
+      "retiredAfter": null
+     },
+     {
+      "id": "p6",
+      "name": "Francis",
+      "tee": "bleu",
+      "status": "actif",
+      "notes": "",
+      "retiredAfter": null
+     },
+     {
+      "id": "p7",
+      "name": "Gaël",
+      "tee": "bleu",
+      "status": "actif",
+      "notes": "",
+      "retiredAfter": null
+     },
+     {
+      "id": "p8",
+      "name": "Guillaume",
+      "tee": "bleu",
+      "status": "actif",
+      "notes": "",
+      "retiredAfter": null
+     },
+     {
+      "id": "p9",
+      "name": "Lorenzo",
+      "tee": "bleu",
+      "status": "actif",
+      "notes": "",
+      "retiredAfter": null
+     },
+     {
+      "id": "p10",
+      "name": "Marie",
+      "tee": "bleu",
+      "status": "actif",
+      "notes": "",
+      "retiredAfter": null
+     },
+     {
+      "id": "p11",
+      "name": "Nico",
+      "tee": "bleu",
+      "status": "actif",
+      "notes": "",
+      "retiredAfter": null
+     },
+     {
+      "id": "p12",
+      "name": "Soso",
+      "tee": "bleu",
+      "status": "actif",
+      "notes": "",
+      "retiredAfter": null
+     },
+     {
+      "id": "p13",
+      "name": "Zinzin",
+      "tee": "bleu",
+      "status": "actif",
+      "notes": "",
+      "retiredAfter": null
+     },
+     {
+      "id": "p14",
+      "name": "Zoé",
+      "tee": "rouge",
+      "status": "actif",
+      "notes": "",
+      "retiredAfter": null
+     }
+    ],
+    "matches": [
+     {
+      "id": "m1-1",
+      "round": 1,
+      "a": "p13",
+      "b": "p11",
+      "sit": "joue",
+      "course": "Tigre",
+      "holes": 18,
+      "ha": 7,
+      "hb": 5,
+      "sa": "+12",
+      "sb": "+16"
+     },
+     {
+      "id": "m1-2",
+      "round": 1,
+      "a": "p10",
+      "b": "p8",
+      "sit": "joue",
+      "course": "Chaton",
+      "holes": 12,
+      "ha": 8,
+      "hb": 0,
+      "sa": "+7",
+      "sb": "+21"
+     },
+     {
+      "id": "m1-3",
+      "round": 1,
+      "a": "p6",
+      "b": "p14",
+      "sit": "joue",
+      "course": "Chaton",
+      "holes": 12,
+      "ha": 11,
+      "hb": 0,
+      "sa": "-2",
+      "sb": "+15"
+     },
+     {
+      "id": "m1-4",
+      "round": 1,
+      "a": "p7",
+      "b": "p12",
+      "sit": "joue",
+      "course": "Chaton",
+      "holes": 12,
+      "ha": 5,
+      "hb": 2,
+      "sa": "-2",
+      "sb": "+1"
+     },
+     {
+      "id": "m1-5",
+      "round": 1,
+      "a": "p5",
+      "b": "p9",
+      "sit": "joue",
+      "course": "Chaton",
+      "holes": 12,
+      "ha": 4,
+      "hb": 3,
+      "sa": "+16",
+      "sb": "+19"
+     },
+     {
+      "id": "m1-6",
+      "round": 1,
+      "a": "p2",
+      "b": "p3",
+      "sit": "joue",
+      "course": "Chaton",
+      "holes": 12,
+      "ha": 4,
+      "hb": 2,
+      "sa": "+3",
+      "sb": "+7"
+     },
+     {
+      "id": "m1-7",
+      "round": 1,
+      "a": "p1",
+      "b": "p4",
+      "sit": "joue",
+      "course": "Chaton",
+      "holes": 12,
+      "ha": 5,
+      "hb": 3,
+      "sa": "+9",
+      "sb": "+12"
+     },
+     {
+      "id": "m2-1",
+      "round": 2,
+      "a": "p7",
+      "b": "p1",
+      "sit": "joue",
+      "course": "Tigrou",
+      "holes": 12,
+      "ha": 8,
+      "hb": 2,
+      "sa": "+3",
+      "sb": "+13"
+     },
+     {
+      "id": "m2-2",
+      "round": 2,
+      "a": "p11",
+      "b": "p5",
+      "sit": "joue",
+      "course": "Tigre",
+      "holes": 18,
+      "ha": 10,
+      "hb": 1,
+      "sa": "+11",
+      "sb": "+27"
+     },
+     {
+      "id": "m2-3",
+      "round": 2,
+      "a": "p13",
+      "b": "p2",
+      "sit": "joue",
+      "course": "Tigre",
+      "holes": 18,
+      "ha": 7,
+      "hb": 3,
+      "sa": "+3",
+      "sb": "+12"
+     },
+     {
+      "id": "m2-4",
+      "round": 2,
+      "a": "p12",
+      "b": "p3",
+      "sit": "joue",
+      "course": "Tigre",
+      "holes": 18,
+      "ha": 9,
+      "hb": 3,
+      "sa": "+10",
+      "sb": "+20"
+     },
+     {
+      "id": "m2-5",
+      "round": 2,
+      "a": "p6",
+      "b": "p10",
+      "sit": "joue",
+      "course": "Tigre",
+      "holes": 18,
+      "ha": 8,
+      "hb": 0,
+      "sa": "+3",
+      "sb": "+16"
+     },
+     {
+      "id": "m2-6",
+      "round": 2,
+      "a": "p14",
+      "b": "p8",
+      "sit": "joue",
+      "course": "Chaton",
+      "holes": 12,
+      "ha": 7,
+      "hb": 3,
+      "sa": "+12",
+      "sb": "+18"
+     },
+     {
+      "id": "m2-7",
+      "round": 2,
+      "a": "p4",
+      "b": "p9",
+      "sit": "joue",
+      "course": "Chaton",
+      "holes": 12,
+      "ha": 7,
+      "hb": 0,
+      "sa": "+10",
+      "sb": "+23"
+     },
+     {
+      "id": "m3-1",
+      "round": 3,
+      "a": "p6",
+      "b": "p7",
+      "sit": "joue",
+      "course": "Tigre",
+      "holes": 18,
+      "ha": 4,
+      "hb": 3,
+      "sa": "+2",
+      "sb": "+4"
+     },
+     {
+      "id": "m3-2",
+      "round": 3,
+      "a": "p2",
+      "b": "p10",
+      "sit": "joue",
+      "course": "Tigre",
+      "holes": 18,
+      "ha": 8,
+      "hb": 4,
+      "sa": "+12",
+      "sb": "+15"
+     },
+     {
+      "id": "m3-3",
+      "round": 3,
+      "a": "p5",
+      "b": "p3",
+      "sit": "joue",
+      "course": "Chaton",
+      "holes": 12,
+      "ha": 4,
+      "hb": 2,
+      "sa": "+10",
+      "sb": "+13"
+     },
+     {
+      "id": "m3-4",
+      "round": 3,
+      "a": "p8",
+      "b": "p9",
+      "sit": "joue",
+      "course": "Chaton",
+      "holes": 12,
+      "ha": 6,
+      "hb": 3,
+      "sa": "+18",
+      "sb": "+21"
+     },
+     {
+      "id": "m3-5",
+      "round": 3,
+      "a": "p13",
+      "b": "p1",
+      "sit": "joue",
+      "course": "Tigre",
+      "holes": 18,
+      "ha": 8,
+      "hb": 3,
+      "sa": "+10",
+      "sb": "+16"
+     },
+     {
+      "id": "m3-6",
+      "round": 3,
+      "a": "p14",
+      "b": "p4",
+      "sit": "joue",
+      "course": "Chaton",
+      "holes": 12,
+      "date": "2026-11-29",
+      "ha": 3,
+      "hb": 5,
+      "notes": "",
+      "sa": "+16",
+      "sb": "+11",
+      "sd": ""
+     },
+     {
+      "id": "m3-7",
+      "round": 3,
+      "a": "p11",
+      "b": "p12",
+      "sit": "joue",
+      "course": "Tigre",
+      "holes": 18,
+      "date": "2026-11-29",
+      "ha": 9,
+      "hb": 4,
+      "sa": "+7",
+      "sb": "+14",
+      "sd": ""
+     },
+     {
+      "a": "p13",
+      "b": "p6",
+      "course": "Chaton",
+      "holes": 12,
+      "id": "m4-1",
+      "round": 4,
+      "sit": ""
+     },
+     {
+      "a": "p11",
+      "b": "p7",
+      "course": "Chaton",
+      "holes": 12,
+      "id": "m4-2",
+      "round": 4,
+      "sit": ""
+     },
+     {
+      "a": "p2",
+      "b": "p4",
+      "course": "Chaton",
+      "holes": 12,
+      "id": "m4-3",
+      "round": 4,
+      "sit": ""
+     },
+     {
+      "a": "p5",
+      "b": "p1",
+      "course": "Chaton",
+      "holes": 12,
+      "id": "m4-4",
+      "round": 4,
+      "sit": ""
+     },
+     {
+      "a": "p10",
+      "b": "p14",
+      "course": "Chaton",
+      "holes": 12,
+      "id": "m4-5",
+      "round": 4,
+      "sit": ""
+     },
+     {
+      "a": "p8",
+      "b": "p3",
+      "course": "Chaton",
+      "holes": 12,
+      "id": "m4-6",
+      "round": 4,
+      "sit": ""
+     }
+    ],
+    "byes": [
+     {
+      "p": "p9",
+      "round": 4
+     }
+    ],
+    "absences": [
+     {
+      "p": "p12",
+      "round": 4
+     }
+    ],
+    "tours": [
+     {
+      "n": 1
+     },
+     {
+      "n": 2
+     },
+     {
+      "n": 3
+     },
+     {
+      "n": 4,
+      "published": "2026-11-30",
+      "deadline": "2026-12-31"
+     }
+    ],
+    "finals": null,
+    "updatedAt": "2026-11-30T08:44:12.462Z"
+   }
+  }
+ ],
+ "updatedAt": "2026-12-01T10:45:00Z"
+}
