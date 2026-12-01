@@ -67,11 +67,6 @@ main .band{padding-top:26px}
 .stdw{overflow:auto;max-height:calc(100dvh - 60px);border-radius:4px}
 .std thead th{position:sticky;top:0;z-index:2;background:var(--bg)}
 @media(min-width:760px){.stdw{overflow:visible;max-height:none}.std thead th{top:49px}}
-/* rang et nom restent visibles quand on fait glisser le tableau */
-.std th:nth-child(1),.std td:nth-child(1){position:sticky;left:0;z-index:1;background:var(--bg);width:var(--rkw,44px);min-width:var(--rkw,44px);max-width:var(--rkw,44px)}
-.std th:nth-child(2),.std td:nth-child(2){position:sticky;left:var(--rkw,44px);z-index:1;background:var(--bg);box-shadow:6px 0 6px -6px rgba(0,0,0,.3)}
-.std thead th:nth-child(1),.std thead th:nth-child(2){z-index:3}
-.std tbody tr:hover td{background:var(--leaf)}
 details.bz{margin-top:10px;font-size:14px}
 details.bz summary{cursor:pointer;min-height:32px;color:var(--tigerInk);font-weight:600}
 .bz table td{padding:5px 6px;font-size:14px;white-space:normal}.bz table td.num{white-space:nowrap}.bz table td:first-child{white-space:nowrap}
@@ -92,6 +87,14 @@ td{padding:10px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
 .std .rk{font-family:Fredoka;font-size:20px;width:44px}
 .std .nm{font-weight:600}
 tr.cut td{border-bottom:2px dashed var(--tiger)}
+.std th:nth-child(1),.std td:nth-child(1){position:sticky;left:0;z-index:1;background:var(--bg);width:var(--rkw,44px);min-width:var(--rkw,44px);max-width:var(--rkw,44px)}
+.std th:nth-child(2),.std td:nth-child(2){position:sticky;left:var(--rkw,44px);z-index:1;background:var(--bg);box-shadow:6px 0 6px -6px rgba(0,0,0,.3)}
+.std thead th:nth-child(1),.std thead th:nth-child(2){z-index:3}
+.std tbody tr:hover td{background:var(--leaf)}
+.pubst{font-weight:600;margin:6px 0}.pubst.warn{color:var(--tigerInk)}.pubst.ok{color:var(--win)}
+.rkn{display:inline-grid;place-items:center;min-width:30px;height:30px;border-radius:50%;padding:0 4px}
+.rkn.qd{background:var(--win);color:#fff}.rkn.qb{border:2.5px solid var(--tiger);color:var(--tigerInk)}
+.qleg{display:flex;gap:14px;flex-wrap:wrap;align-items:center;font-size:14px;margin:0 0 10px}.qleg .rkn{min-width:22px;height:22px;font-size:12px;font-weight:700}
 .tee{display:inline-block;width:11px;height:11px;border-radius:50%;margin-left:6px;vertical-align:1px;border:1px solid var(--mute)}
 .tee.bleu{background:#2f6fd6;border-color:#2f6fd6}.tee.blanc,.tee.blancE{background:#fff}.tee.rouge{background:#d93b30;border-color:#d93b30}
 .form{display:inline-flex;gap:3px}
@@ -147,7 +150,6 @@ textarea{min-height:120px;font:13px ui-monospace,monospace}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;z-index:30;font-weight:600;opacity:0;transition:opacity .2s;pointer-events:none}
 .toast.on{opacity:1}
 .note{font-size:14px;background:color-mix(in srgb,var(--tiger) 14%,transparent);border-radius:12px;padding:10px 12px;margin:10px 0}
-.pubst{font-weight:600;margin:6px 0}.pubst.warn{color:var(--tigerInk)}.pubst.ok{color:var(--win)}
 .x td,.x th{padding:6px;font-size:13px;text-align:center}
 .x tr>th:first-child{position:sticky;left:0;z-index:1;background:var(--bg);box-shadow:inset -1.5px 0 0 var(--line);white-space:nowrap;padding-right:10px}
 .x td.w{color:var(--win);font-weight:700}.x td.l{color:var(--loss)}.x td.d{color:var(--draw);font-weight:700}.x td.self{background:var(--leaf)}
@@ -159,8 +161,11 @@ footer{color:var(--mute);font-size:13px}
 .std{font-size:12.5px}.std th{font-size:11px;padding:6px 4px}.std td{padding:8px 4px}.std .rk{font-size:15px;width:24px}
 .std .form{gap:2px}.std .lg{display:none}.std .sm{display:inline}
 .chips{flex-wrap:nowrap;overflow-x:auto;width:100%}.chips .chip{flex:none;font-size:13px;padding:6px 12px;min-height:36px}
-.std{--rkw:26px}.std th:first-child,.std td:first-child{padding-left:0}.std td.nm{max-width:34vw;overflow:hidden;text-overflow:ellipsis}.std .form i{width:14px;height:16px;font-size:9px;border-radius:3px}.std .tee{width:8px;height:8px;margin-left:3px}
+.std{--rkw:32px}.std .rkn{min-width:26px;height:26px}.std th:first-child,.std td:first-child{padding-left:0}.std td.nm{max-width:34vw;overflow:hidden;text-overflow:ellipsis}.std .form i{width:14px;height:16px;font-size:9px;border-radius:3px}.std .tee{width:8px;height:8px;margin-left:3px}
 .std td .small{font-size:10.5px}.two{grid-template-columns:minmax(0,1fr)}.hide-s{display:none}h2{font-size:22px}}
+.simbar{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-top:16px;background:var(--tiger);color:#1b1205;border-radius:14px;padding:10px 14px}.simbar span{font-size:14px}.simbar .btn{min-height:38px;padding:6px 12px;font-size:14px}.simbar .btn.acc{background:#1b1205;border-color:#1b1205;color:#fff}
+.edrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px}.edrow label{margin:0;color:#fff}.edrow select{width:auto;max-width:100%;min-height:38px}
+.quick{display:flex;gap:6px;flex-wrap:wrap;padding:0 14px 12px}.quick .btn{min-height:36px;padding:4px 10px;font-size:13px}
 .back{display:inline-flex;align-items:center;min-height:44px;margin:-8px 0 4px -10px;padding:0 10px;color:#fff;opacity:.9;text-decoration:none;font-weight:600;font-size:15px;border-radius:8px}.back:hover{opacity:1}.back:focus-visible{outline:3px solid var(--tiger);outline-offset:-2px}
 </style>
 </head>
@@ -170,6 +175,7 @@ footer{color:var(--mute);font-size:13px}
   <h1 id="tname">Sailhet Crottes &amp; Birdies Safari</h1>
   <div class="status" id="status"></div>
   <div class="strip" id="strip"></div>
+  <div id="edBar"></div>
 </div></header>
 <nav><div class="wrap" role="tablist" id="tabs">
   <button data-v="classement" aria-selected="true">Classement</button>
@@ -216,7 +222,7 @@ function standings(s,upto){
     const A=P[m.a],B=P[m.b];if(!A||!B)continue;
     const o=outcome(m);
     if(!o){A.form[m.round]='·';B.form[m.round]='·';continue}
-    A.pts+=o.pa;B.pts+=o.pb;A.opps.push(m.b);B.opps.push(m.a);A.oppR.push(m.round);B.oppR.push(m.round);A.F+=o.fa;B.F+=o.fb;
+    A.pts+=o.pa;B.pts+=o.pb;A.opps.push(m.b);B.opps.push(m.a);A.oppR.push(m.round);B.oppR.push(m.round);A.F+=o.fa;B.F+=o.fb;if(o.fa)(A.forfR=A.forfR||[]).push(m.round);if(o.fb)(B.forfR=B.forfR||[]).push(m.round);
     if(o.played){A.J++;B.J++;A.playedPts+=o.pa;B.playedPts+=o.pb;A.hw+=o.wa;A.hl+=o.wb;B.hw+=o.wb;B.hl+=o.wa;A.hp+=o.hp;B.hp+=o.hp}
     const L=(me,forf,r)=>forf?'F':r;
     if(o.res==='a'){A.V++;if(o.played)B.D++;A.form[m.round]='V';B.form[m.round]=L(B,o.fb,'D')}
@@ -230,7 +236,7 @@ function standings(s,upto){
   const avg=r=>r.J>0?r.playedPts/r.J:0;
   const fictR=id=>{const r=P[id];if(!r)return 0;const k=r.p.retiredAfter;
     return r.p.status==='retire'&&k!=null?avg(r)*Math.max(0,nR-k):0};
-  const fictA=id=>{const r=P[id];return r&&r.abs?avg(r)*r.abs:0};
+  const fictA=id=>{const r=P[id];const k=r?(r.abs||0)+(r.F||0):0;return k?avg(r)*k:0};
   const fict=id=>fictR(id)+fictA(id);
   const val=id=>P[id]?P[id].pts+fict(id):0;
   const rows=Object.values(P);
@@ -240,7 +246,7 @@ function standings(s,upto){
     r.buch=sum+r.byes*byeV;
     r.bval=val(r.id);
     r.buchDetail=r.opps.map((o,i)=>{const q=P[o];const fa=fictA(o),fr=fictR(o);
-      return {id:o,round:r.oppR[i],pts:q?q.pts:0,v:val(o),absR:fa?(q.absR||[]):[],ret:fr?q.p.retiredAfter:null}}).sort((a,b)=>a.round-b.round);
+      return {id:o,round:r.oppR[i],pts:q?q.pts:0,v:val(o),absR:fa?(q.absR||[]):[],forfR:fa?(q.forfR||[]):[],ret:fr?q.p.retiredAfter:null}}).sort((a,b)=>a.round-b.round);
     r.byeDetail=Object.keys(r.form).filter(k=>r.form[k]==='B').map(k=>({round:+k,v:byeV}));
     r.diff=r.hw-r.hl;r.diffPct=r.hp?r.diff/r.hp:0;r.winPct=r.hp?r.hw/r.hp:0;
   }
@@ -290,51 +296,99 @@ function winnerOf(m){
   return m.sd==='a'?m.a:m.sd==='b'?m.b:null;
 }
 const loserOf=m=>{const w=winnerOf(m);return w?(w===m.a?m.b:m.a):null};
+function partition(m){if(m<0)return null;for(let k4=Math.floor(m/4);k4>=0;k4--){const r=m-4*k4;if(r%3===0)return Array(k4).fill(4).concat(Array(r/3).fill(3))}return null}
+function qualify(st){
+  const E=st.filter(r=>r.p.tee!=='blanc'&&r.p.status!=='retire');
+  let direct=[],barP=[];
+  if(E.length>=4){const pts4=E[3].pts;direct=E.filter(r=>r.pts>pts4).map(r=>r.id);
+    const T=E.filter(r=>r.pts===pts4).map(r=>r.id),q=4-direct.length;
+    if(T.length===q)direct=direct.concat(T);
+    else if(T.length<=2*q){const nd=2*q-T.length;direct=direct.concat(T.slice(0,nd));barP=T.slice(nd)}
+    else barP=T.slice(0,2*q);
+  }else direct=E.map(r=>r.id);
+  return {direct,barP};
+}
 function finalsInit(s){
   const st=standings(s).filter(r=>r.p.status!=='retire');
-  const q=st.filter(r=>r.p.tee!=='blanc').slice(0,4).map(r=>r.id);
-  const rest=st.filter(r=>!q.includes(r.id)).map(r=>r.id);
-  const mk=(stage,a,b,extra)=>Object.assign({id:'f'+stage+Math.random().toString(36).slice(2,6),stage,a,b,sit:'',course:'Chaton',holes:12},extra||{});
-  const ms=[];
-  if(q.length===4){ms.push(mk('SF1',q[0],q[3]),mk('SF2',q[1],q[2]))}
-  const nPairs=rest.length%2&&rest.length>=3?rest.length-3:rest.length;
-  for(let i=0;i<nPairs;i+=2){const pl=5+i;
-    if(rest[i+1])ms.push(mk('C',rest[i],rest[i+1],{places:[pl,pl+1]}));else ms.push({id:'fS'+pl,stage:'S',a:rest[i],place:pl})}
-  if(nPairs<rest.length){const g=rest.slice(nPairs),pl=5+nPairs;
-    [[0,1],[0,2],[1,2]].forEach(([x,y],k)=>ms.push(mk('G',g[x],g[y],{gid:'G'+k,group:g,places:[pl,pl+2]})))}
-  return {matches:ms,q,rest};
+  const rank={};st.forEach((r,i)=>rank[r.id]=i+1);
+  const f={matches:[],blocks:[],direct:[],bar:[],rank};
+  let uid=0;const M=o=>{const m=Object.assign({id:'f'+(++uid)+'-'+Math.random().toString(36).slice(2,6),sit:'',course:'Chaton',holes:12,a:null,b:null},o);f.matches.push(m);return m};
+  const P=id=>({p:id});
+  const {direct,barP}=qualify(st);
+  f.direct=direct;f.bar=barP;const nb=barP.length/2;f.nbar=nb;
+  for(let i=0;i<nb;i++)M({stage:'BAR',etape:1,as:P(barP[i]),bs:P(barP[barP.length-1-i]),label:'Barrage '+(i+1)});
+  if(direct.length+nb>=4){
+    const sf1=M({stage:'SF1',etape:nb?2:1,as:{q:0},bs:{q:3},label:'Demi‑finale 1'}),sf2=M({stage:'SF2',etape:nb?2:1,as:{q:1},bs:{q:2},label:'Demi‑finale 2'});
+    M({stage:'F',etape:nb?3:2,as:{w:sf1.id},bs:{w:sf2.id},pw:1,pl:2,course:'Tigre',holes:18,label:'Finale'});
+    M({stage:'PF',etape:nb?3:2,as:{l:sf1.id},bs:{l:sf2.id},pw:3,pl:4,label:'Petite finale'});
+  }
+  const used=new Set(direct.concat(barP));
+  let pool=st.filter(r=>!used.has(r.id)).map(r=>P(r.id));
+  let place=5,pairs=Math.floor(nb/2),solo=nb%2===1;
+  const plan=(m,solo)=>{if(!solo)return partition(m);
+    const A=partition(m-4);if(m>=4&&A)return ['L5'].concat(A);
+    const B=partition(m-3);if(m>=3&&B)return ['L4'].concat(B);
+    const C=partition(m-2);if(m>=2&&C)return ['L3'].concat(C);return null};
+  let blocks=plan(pool.length,solo);
+  if(!blocks&&nb){pool=Array.from({length:nb},(_,k)=>({lb:k})).concat(pool);pairs=0;solo=false;blocks=partition(pool.length)}
+  for(let k=0;k<pairs;k++){M({stage:'P56',etape:2,as:{lb:2*k},bs:{lb:2*k+1},pw:place,pl:place+1,label:'Places '+place+' et '+(place+1)});place+=2}
+  if(!blocks){// cas extrêmes (1, 2 ou 5 joueurs) : groupes de 3 puis match simple / joueur seul
+    blocks=[];let m=pool.length;while(m>=3&&m!==4){blocks.push(3);m-=3}if(m===4)blocks.push(4);else if(m===2)blocks.push(2);else if(m===1)blocks.push(1)}
+  const L={lb:nb-1};let bi=0;
+  for(const t of blocks){const id='B'+(++bi);
+    if(t==='L5'){const b=pool.splice(0,4);f.blocks.push({id,type:'L5',from:place,to:place+4});
+      const x1=M({stage:'BLK',blk:id,etape:1,as:b[0],bs:b[3],label:'1er tour'}),x2=M({stage:'BLK',blk:id,etape:1,as:b[1],bs:b[2],label:'1er tour'});
+      const x3=M({stage:'BLK',blk:id,etape:2,as:{w:x1.id},bs:{w:x2.id},pl:place+2,label:'Croisement'});
+      M({stage:'BLK',blk:id,etape:2,as:{l:x1.id},bs:{l:x2.id},pw:place+3,pl:place+4,label:'Places '+(place+3)+' et '+(place+4)});
+      M({stage:'BLK',blk:id,etape:3,as:L,bs:{w:x3.id},pw:place,pl:place+1,label:'Places '+place+' et '+(place+1)});place+=5}
+    else if(t===4||t==='L4'){const b=t==='L4'?[L].concat(pool.splice(0,3)):pool.splice(0,4);f.blocks.push({id,type:t==='L4'?'L4':'M4',from:place,to:place+3});
+      const r1=M({stage:'BLK',blk:id,etape:t==='L4'?2:1,as:b[0],bs:b[3],label:'1er tour'}),r2=M({stage:'BLK',blk:id,etape:1,as:b[1],bs:b[2],label:'1er tour'});
+      M({stage:'BLK',blk:id,etape:t==='L4'?3:2,as:{w:r1.id},bs:{w:r2.id},pw:place,pl:place+1,label:'Places '+place+' et '+(place+1)});
+      M({stage:'BLK',blk:id,etape:t==='L4'?3:2,as:{l:r1.id},bs:{l:r2.id},pw:place+2,pl:place+3,label:'Places '+(place+2)+' et '+(place+3)});place+=4}
+    else if(t===3||t==='L3'){const b=t==='L3'?[L].concat(pool.splice(0,2)):pool.splice(0,3);f.blocks.push({id,type:'G3',from:place,to:place+2,members:b});
+      [[0,1],[0,2],[1,2]].forEach(([x,y],k)=>M({stage:'G',blk:id,gid:id,etape:'1‑3',as:b[x],bs:b[y],label:'Groupe · match '+(k+1)}));place+=3}
+    else if(t===2){const b=pool.splice(0,2);f.blocks.push({id,type:'M2',from:place,to:place+1});M({stage:'BLK',blk:id,etape:1,as:b[0],bs:b[1],pw:place,pl:place+1,label:'Places '+place+' et '+(place+1)});place+=2}
+    else if(t===1){const b=pool.splice(0,1);f.blocks.push({id,type:'S',from:place,to:place,members:b});place+=1}
+  }
+  return finalsAdvance(f);
+}
+function finalsResolve(f,src){
+  if(!src)return null;if(src.p)return src.p;
+  const byId=id=>f.matches.find(m=>m.id===id);
+  if(src.w)return winnerOf(byId(src.w));if(src.l)return loserOf(byId(src.l));
+  const bars=f.matches.filter(m=>m.stage==='BAR'),done=bars.every(m=>winnerOf(m)),rk=id=>f.rank[id]||99;
+  if(src.q!=null){if(src.q<f.direct.length)return f.direct.slice().sort((a,b)=>rk(a)-rk(b))[src.q];if(!done)return null;
+    const all=f.direct.concat(bars.map(winnerOf)).sort((a,b)=>rk(a)-rk(b));return all[src.q]||null}
+  if(src.lb!=null){if(!done)return null;return bars.map(loserOf).sort((a,b)=>rk(a)-rk(b))[src.lb]||null}
+  return null;
 }
 function finalsAdvance(f){
-  const g=st=>f.matches.find(m=>m.stage===st);
-  const s1=g('SF1'),s2=g('SF2');
-  if(s1&&s2&&winnerOf(s1)&&winnerOf(s2)&&!g('F')){
-    f.matches.push({id:'fF',stage:'F',a:winnerOf(s1),b:winnerOf(s2),sit:'',course:'Tigre',holes:18});
-    f.matches.push({id:'fPF',stage:'PF',a:loserOf(s1),b:loserOf(s2),sit:'',course:'Chaton',holes:12});
-  }
+  for(let pass=0;pass<8;pass++){let ch=false;
+    for(const m of f.matches){for(const k of ['a','b']){const v=finalsResolve(f,m[k+'s']);if(v!==m[k]){m[k]=v;ch=true;if(m.sit){m.sit='';delete m.ha;delete m.hb;m.sd=''}}}}
+    if(!ch)break}
   return f;
 }
-function groupRank(f){
-  const gm=f.matches.filter(m=>m.stage==='G');if(!gm.length)return null;
-  const ids=gm[0].group,R={};ids.forEach((id,i)=>R[id]={id,seed:i,w:0,diff:0,hw:0,beat:new Set()});
+function groupRank(f,gid){
+  const gm=f.matches.filter(m=>m.gid===gid);if(!gm.length)return null;
+  const blk=(f.blocks||[]).find(b=>b.id===gid);
+  const ids=(blk?blk.members:[]).map(s=>finalsResolve(f,s));
+  if(ids.some(x=>!x))return {rows:[],done:false,first:blk?blk.from:0,pending:true};
+  const R={};ids.forEach((id,i)=>R[id]={id,seed:i,w:0,diff:0,beat:new Set()});
   let done=true;
-  for(const m of gm){const w=winnerOf(m);if(!w){done=false;continue}
+  for(const m of gm){const w=winnerOf(m);if(!w||!R[m.a]||!R[m.b]){done=false;continue}
     const l=w===m.a?m.b:m.a;R[w].w++;R[w].beat.add(l);
-    if(m.sit==='joue'||m.sit.startsWith('abandon')){R[m.a].diff+=m.ha-m.hb;R[m.b].diff+=m.hb-m.ha;R[m.a].hw+=+m.ha;R[m.b].hw+=+m.hb}}
+    if(m.sit==='joue'||m.sit.startsWith('abandon')){R[m.a].diff+=m.ha-m.hb;R[m.b].diff+=m.hb-m.ha}}
   const rows=Object.values(R);
-  rows.sort((a,b)=>{if(b.w!==a.w)return b.w-a.w;
-    const tied=rows.filter(r=>r.w===a.w);
+  rows.sort((a,b)=>{if(b.w!==a.w)return b.w-a.w;const tied=rows.filter(r=>r.w===a.w);
     if(tied.length===2){if(a.beat.has(b.id))return -1;if(b.beat.has(a.id))return 1}
     return (b.diff-a.diff)||(a.seed-b.seed)});
-  return {rows,done,first:gm[0].places[0]};
+  return {rows,done,first:blk?blk.from:0};
 }
 function finalPlaces(f){
   const out=[];if(!f)return out;
-  const g=st=>f.matches.find(m=>m.stage===st);
-  const F=g('F'),PF=g('PF');
-  if(F&&winnerOf(F)){out.push([1,winnerOf(F)],[2,loserOf(F)])}
-  if(PF&&winnerOf(PF)){out.push([3,winnerOf(PF)],[4,loserOf(PF)])}
-  const gr=groupRank(f);if(gr&&gr.done)gr.rows.forEach((r,i)=>out.push([gr.first+i,r.id]));
-  for(const m of f.matches){if(m.stage==='C'&&winnerOf(m))out.push([m.places[0],winnerOf(m)],[m.places[1],loserOf(m)]);if(m.stage==='S')out.push([m.place,m.a])}
+  for(const m of f.matches){const w=winnerOf(m);if(!w)continue;if(m.pw)out.push([m.pw,w]);if(m.pl)out.push([m.pl,loserOf(m)])}
+  for(const b of f.blocks||[]){if(b.type==='G3'){const g=groupRank(f,b.id);if(g&&g.done)g.rows.forEach((r,i)=>out.push([g.first+i,r.id]))}
+    if(b.type==='S'){const id=finalsResolve(f,b.members[0]);if(id)out.push([b.from,id])}}
   return out.sort((a,b)=>a[0]-b[0]);
 }
 /*ENDLOGIC*/
@@ -345,41 +399,49 @@ const clone=o=>JSON.parse(JSON.stringify(o));
 const fmtPct=x=>(x>0?'+':'')+(x*100).toFixed(1).replace('.',',')+' %';
 const fmtN=x=>Number.isInteger(x)?String(x):x.toFixed(1).replace('.',',');
 const fmtD=d=>{if(!d)return '';const t=new Date(d+'T12:00:00');return isNaN(t)?d:t.toLocaleDateString('fr-FR',{day:'numeric',month:'short'})};
-const fmtDT=d=>{const t=new Date(d);return isNaN(t)?'':t.toLocaleDateString('fr-FR',{day:'numeric',month:'short'})+' à '+t.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})};
 const ymd=t=>t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0');
+const fmtDT=d=>{const t=new Date(d);return isNaN(t)?'':t.toLocaleDateString('fr-FR',{day:'numeric',month:'short'})+' à '+t.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})};
 const today=()=>ymd(new Date());
 const addDays=(d,n)=>{const t=new Date(d+'T12:00:00');t.setDate(t.getDate()+n);return ymd(t)};
 const empty=()=>({name:'Sailhet Crottes & Birdies Safari',players:[],matches:[],byes:[],absences:[],tours:[],finals:null});
 
 /* Stockage : en mode admin, le tournoi est enregistré sur cet appareil (BUD.set('tournoi')) et publié en déposant
-   data/tournoi.json sur le site. Pour les joueurs, l'app lit data/tournoi.json en lecture seule. */
+   data/tournoi.json sur le site. Pour les joueurs, l'app lit data/tournoi.json en lecture seule.
+   Les éditions précédentes sont rangées dans S.archives (consultables, non modifiables). */
 const PUBPATH='../data/tournoi.json',EXPK='tournoi-export';
-let S=empty(),canWrite=false,mode='loading',view='classement',selRound=null,upto=0,proposal=null,swapSel=null,undoStack=[],PUBV=null,pubOK=false;
+let PUBV=null,pubOK=false,LIVE=null,ARCH=-1;
+let S=empty(),canWrite=false,admin=false,sim=false,realS=null,mode='loading',view='classement',selRound=null,upto=0,proposal=null,swapSel=null,undoStack=[];
 const nm=id=>{const p=S.players.find(x=>x.id===id);return p?p.name:'?'};
 const pl=id=>S.players.find(x=>x.id===id);
 function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2400)}
 function normalize(d){const s=Object.assign(empty(),clone(d||{}));for(const k of['players','matches','byes','absences','tours'])if(!Array.isArray(s[k]))s[k]=[];return s}
+const curS=()=>ARCH>=0?LIVE:S;
+function refreshRights(){canWrite=admin&&mode==='admin'&&(sim||ARCH<0)}
 async function save(next,msg){
   undoStack.push(clone(S));if(undoStack.length>30)undoStack.shift();
   next.updatedAt=new Date().toISOString();S=next;
+  if(sim){render();if(msg)toast(msg+' (simulation)');return}
   if(!BUD.set('tournoi',clone(S))){S=undoStack.pop();render();return}
   render();if(msg)toast(msg);
+}
+function pubState(){
+  const C=curS(),exp=BUD.read(EXPK,null);
+  if(!C.updatedAt&&!PUBV)return{k:'ok',t:'Rien à publier pour l’instant.'};
+  if(PUBV&&C.updatedAt===PUBV)return{k:'ok',t:'À jour : les joueurs voient la même chose que toi.'};
+  if(exp&&exp===C.updatedAt)return{k:'warn',t:'Fichier tournoi.json téléchargé, mais pas encore en ligne : dépose-le dans le dossier data/ du site.'};
+  return{k:'warn',t:'Modifications pas encore publiées : les joueurs voient la version du '+(PUBV?fmtDT(PUBV):'– (rien publié)')+'.'};
+}
+function edList(){const base=curS();return [{i:-1,name:(base.edition||'Édition 2026')+' (en cours)'}].concat((base.archives||[]).map((a,i)=>({i,name:a.name+' (archive)'})))}
+function switchArch(i){
+  if(sim){sim=false;S=realS||S;realS=null}
+  if(i<0){if(ARCH>=0){S=LIVE;LIVE=null}ARCH=-1}
+  else{if(ARCH<0)LIVE=S;const a=(LIVE.archives||[])[i];if(!a)return;ARCH=i;S=normalize(a.data)}
+  undoStack=[];proposal=null;selRound=null;upto=0;refreshRights();render();
 }
 const curRound=()=>Math.max(0,...S.matches.map(m=>m.round),...S.byes.map(b=>b.round),...S.absences.map(b=>b.round));
 const tourInfo=n=>S.tours.find(t=>t.n===n)||{n};
 
-function pubState(){
-  const exp=BUD.read(EXPK,null);
-  if(!S.updatedAt&&!PUBV)return{k:'ok',t:'Rien à publier pour l’instant.'};
-  if(PUBV&&S.updatedAt===PUBV)return{k:'ok',t:'À jour : les joueurs voient la même chose que toi.'};
-  if(exp&&exp===S.updatedAt)return{k:'warn',t:'Fichier tournoi.json téléchargé, mais pas encore en ligne : dépose-le dans le dossier data/ du site.'};
-  return{k:'warn',t:'Modifications pas encore publiées : les joueurs voient la version du '+(PUBV?fmtDT(PUBV):'– (rien publié)')+'.'};
-}
-
 function renderTop(){
-  /* Ligne d'état : seulement en mode admin (pastille « Mode admin », + « non publié » si besoin) */
-  const st=mode==='admin'?'Mode admin'+(pubState().k==='warn'?' · non publié':''):'';
-  $('#status').textContent=st;
   $('#tname').textContent=S.name||'Tournoi';
   const cr=curRound();
   const strip=[];
@@ -393,19 +455,23 @@ function renderTop(){
   const fd=fm.filter(m=>winnerOf(m)).length;
   strip.push(`<div class="hole"><b>Finale</b><span>${S.finals?fd+'/'+fm.length+' joués':'après le tour 5'}</span><div class="bar"><i style="width:${fm.length?Math.round(fd/fm.length*100):0}%"></i></div></div>`);
   $('#strip').innerHTML=strip.join('');
-  $('#tabG').style.display=canWrite?'':'none';
+  const st=sim?'Simulation':ARCH>=0?'Archive · consultation':mode==='admin'?'Mode admin'+(pubState().k==='warn'?' · non publié':''):'';
+  $('#status').textContent=st;
+  $('#tabG').style.display=admin&&mode==='admin'?'':'none';
+  const eds=edList();
+  $('#edBar').innerHTML=(sim?`<div class="simbar"><b>Simulation</b><span>Rien n’est enregistré : saisis les résultats que tu veux, publie les tours, lance la phase finale.</span><span class="sp"></span><button class="btn" id="simFill">Compléter au hasard les matchs à jouer</button><button class="btn" id="simReset">Repartir de la situation réelle</button><button class="btn acc" id="simExit">Quitter la simulation</button></div>`:'')
+    +(eds.length>1?`<div class="edrow"><label for="edSel">Édition</label><select id="edSel">${eds.map(e=>`<option value="${e.i}" ${e.i===ARCH?'selected':''}>${esc(e.name)}</option>`).join('')}</select></div>`:'');
 }
 
 function standingsTable(rows,opts){
   opts=opts||{};
   const nR=Math.max(ROUNDS,rows.nR);
-  let cutDone=false,elig=0;
+  const qz=opts.qual||qualify(rows),QD=new Set(qz.direct),QB=new Set(qz.barP);
   return `<div class="stdw"><table class="std"><thead><tr><th>#</th><th>Joueur</th><th>Forme</th><th class="c">Pts</th><th class="c"><span class="lg">Buchholz</span><span class="sm">Buch.</span></th><th class="c">Diff. trous</th><th class="c">Trous gagnés</th><th class="num hide-s">J</th><th class="num hide-s">V‑N‑D</th></tr></thead><tbody>${rows.map(r=>{
-    if(r.p.tee!=='blanc'&&r.p.status!=='retire')elig++;
-    const cut=!cutDone&&elig===4&&r.p.tee!=='blanc'&&r.p.status!=='retire';if(cut)cutDone=true;
+    const qc=QD.has(r.id)?' qd':QB.has(r.id)?' qb':'';
     const form=Array.from({length:ROUNDS},(_,i)=>{const f=r.form[i+1]||'';const fut=i+1>rows.nR;return `<i class="${fut?'fut':f==='·'?'pend':f}" title="Tour ${i+1}${fut?' (à venir)':''}">${f==='·'||fut?'':esc(f)}</i>`}).join('');
     const warn=r.F>=2&&r.p.status!=='retire'?' <span class="pill late">2 forfaits</span>':'';
-    return `<tr data-p="${esc(r.id)}"${cut?' class="cut"':''}><td class="rk">${r.rank}</td><td class="nm">${esc(r.p.name)}<span class="tee ${esc(r.p.tee)}" title="Départ ${esc(TEES[r.p.tee]||'')}"></span>${r.p.status==='retire'?' <span class="pill">retiré</span>':''}${warn}</td><td><span class="form">${form}</span></td><td class="c"><b>${r.pts}</b>${Math.abs(r.bval-r.pts)>1e-9?`<span class="abs" title="Valeur prise en compte dans le Buchholz de ses adversaires">(${fmtN(r.bval)})</span>`:''}</td><td class="c">${fmtN(r.buch)}</td><td class="c">${fmtPct(r.diffPct)}<span class="abs">(${r.diff>0?'+':''}${r.diff})</span></td><td class="c">${(r.winPct*100).toFixed(1).replace('.',',')} %<span class="abs">(${r.hw})</span></td><td class="num hide-s">${r.J}</td><td class="num hide-s">${r.V}‑${r.N}‑${r.D}</td></tr>`}).join('')}</tbody></table></div>`;
+    return `<tr data-p="${esc(r.id)}"><td class="rk"><span class="rkn${qc}" title="${qc===' qd'?'Qualifié pour les demi‑finales':qc===' qb'?'Barrage pour la qualification':''}">${r.rank}</span></td><td class="nm">${esc(r.p.name)}<span class="tee ${esc(r.p.tee)}" title="Départ ${esc(TEES[r.p.tee]||'')}"></span>${r.p.status==='retire'?' <span class="pill">retiré</span>':''}${warn}</td><td><span class="form">${form}</span></td><td class="c"><b>${r.pts}</b>${Math.abs(r.bval-r.pts)>1e-9?`<span class="abs" title="Valeur prise en compte dans le Buchholz de ses adversaires">(${fmtN(r.bval)})</span>`:''}</td><td class="c">${fmtN(r.buch)}</td><td class="c">${fmtPct(r.diffPct)}<span class="abs">(${r.diff>0?'+':''}${r.diff})</span></td><td class="c">${(r.winPct*100).toFixed(1).replace('.',',')} %<span class="abs">(${r.hw})</span></td><td class="num hide-s">${r.J}</td><td class="num hide-s">${r.V}‑${r.N}‑${r.D}</td></tr>`}).join('')}</tbody></table></div>`;
 }
 
 function vClassement(){
@@ -414,23 +480,26 @@ function vClassement(){
   const rows=standings(S,upto);
   const chips=Array.from({length:cr},(_,i)=>`<button class="chip" data-upto="${i+1}" aria-pressed="${upto===i+1}">${i+1===cr?'Actuel':'Après T'+(i+1)}</button>`).join('');
   return `<div class="row" style="margin-bottom:14px"><h2>Classement général</h2><span class="sp"></span><div class="chips">${chips}</div></div>
-  ${standingsTable(rows)}
-  <p class="small mute">Ligne orange : limite des 4 qualifiés pour les demi‑finales (les adultes au départ blanc ne sont pas éligibles). Pastille = départ : <span class="tee bleu"></span> bleu <span class="tee blanc"></span> blanc <span class="tee rouge"></span> rouge. Forme : V victoire, N nul, D défaite, F forfait, B bye, A absence. Points entre parenthèses : valeur retenue pour le Buchholz des adversaires d’un joueur absent ou retiré. Clique un joueur pour sa fiche.</p>`;
+  ${(()=>{const q=S.finals&&upto===curRound()?{direct:S.finals.direct,barP:S.finals.bar}:qualify(rows);return `<div class="qleg"><span><span class="rkn qd">1</span> qualifié pour les demi‑finales</span>${q.barP.length?'<span><span class="rkn qb">5</span> barrage (égalité de points pour la dernière place qualificative)</span>':''}<span class="mute">${S.finals?'Situation de la phase finale.':'Selon le classement '+(upto===curRound()?'actuel':'après le tour '+upto)+'.'}</span></div>`+standingsTable(rows,{qual:q})})()}
+  <p class="small mute">Les adultes au départ blanc ne sont pas éligibles aux demi‑finales. Pastille = départ : <span class="tee bleu"></span> bleu <span class="tee blanc"></span> blanc <span class="tee rouge"></span> rouge. Forme : V victoire, N nul, D défaite, F forfait, B bye, A absence. Points entre parenthèses : valeur retenue pour le Buchholz des adversaires d’un joueur absent, forfait ou retiré. Clique un joueur pour sa fiche.</p>`;
 }
 
 function matchCard(m,opts){
   opts=opts||{};
   const o=m.sit?outcome(m):null;const w=winnerOf(m);
   const late=!m.sit&&opts.deadline&&opts.deadline<today();
-  const side=(id,h,real,isA)=>{const cls=!m.sit?'':w===id?'w':w?'l':'';
+  const F=opts.f,ready=!!(m.a&&m.b);
+  const side=(id,h,real,isA)=>{if(!id)return `<div class="pl mute"><span>${esc(F?srcLabel(F,isA?m.as:m.bs):'?')}</span></div>`;const cls=!m.sit?'':w===id?'w':w?'l':'';
     let sc='';if(m.sit==='joue'||m.sit==='abandonA'||m.sit==='abandonB')sc=h;else if(m.sit&&m.sit.startsWith('forfait'))sc=(m.sit==='forfaitA')===isA?'F':'';else if(m.sit==='double')sc='F';
     return `<div class="pl ${cls}"><span>${esc(nm(id))}${real?`<span class="real">${esc(real)}</span>`:''}</span><b>${esc(sc)}</b></div>`};
   const course=m.sit&&!m.sit.startsWith('forfait')&&m.sit!=='double'?`<span class="pill ${m.course==='Tigre'?'t':m.course==='Tigrou'?'t2':''}">${esc(m.course||'')} · ${+m.holes||0} trous</span>`:'';
   const tag=!m.sit?(late?'<span class="pill late">en retard</span>':'<span class="pill">à jouer</span>'):m.sit==='joue'?(o.res==='d'?'<span class="pill">nul</span>':''):`<span class="pill">${esc(SITS[m.sit])}</span>`;
   const sd=m.sd&&m.sit==='joue'&&+m.ha===+m.hb?'<span class="pill t">mort subite</span>':'';
-  return `<div class="card match${!m.sit?' todo':''}${late?' lt':''}"><div class="hd"><b>${esc(opts.title||'')}</b><span class="sp"></span>${course}${tag}${sd}</div>
+  const et=m.etape!=null&&opts.f?`<span class="pill">Étape ${esc(m.etape)}</span>`:'';
+  const tag2=!ready?'<span class="pill">en attente</span>':tag;
+  return `<div class="card match${!m.sit?' todo':''}${late?' lt':''}"><div class="hd"><b>${esc(opts.title||m.label||'')}</b><span class="sp"></span>${et}${course}${tag2}${sd}</div>
    <div class="bd">${side(m.a,m.ha,m.sa,true)}${side(m.b,m.hb,m.sb,false)}</div>
-   <div class="meta">${m.date?`<span class="mute">Joué le ${esc(fmtD(m.date))}</span>`:''}<span class="sp"></span>${canWrite?`<button class="btn ghost" data-edit="${esc(m.id)}">${m.sit?'Modifier':'Saisir le score'}</button>`:''}</div>${m.notes?`<div class="small mute nt">${esc(m.notes)}</div>`:''}</div>`;
+   <div class="meta">${m.date?`<span class="mute">Joué le ${esc(fmtD(m.date))}</span>`:''}<span class="sp"></span>${canWrite&&ready&&!opts.preview?`<button class="btn ghost" data-edit="${esc(m.id)}">${m.sit?'Modifier':'Saisir le score'}</button>`:''}</div>${m.notes?`<div class="small mute nt">${esc(m.notes)}</div>`:''}${sim&&ready&&!m.sit&&!opts.preview?`<div class="quick"><button class="btn" data-quick="${esc(m.id)}|a">${esc(nm(m.a))} gagne</button>${m.stage?'':`<button class="btn" data-quick="${esc(m.id)}|d">Nul</button>`}<button class="btn" data-quick="${esc(m.id)}|b">${esc(nm(m.b))} gagne</button></div>`:''}</div>`;
 }
 
 function vTours(){
@@ -479,10 +548,10 @@ function crossGrid(){
 }
 
 function buchBox(r,open){
-  const rows=r.buchDetail.map(d=>{const why=[];if(d.absR.length)why.push('absent au tour'+(d.absR.length>1?'s ':' ')+d.absR.sort((a,b)=>a-b).join(', '));if(d.ret!=null)why.push('retiré après le tour '+d.ret);
+  const rows=r.buchDetail.map(d=>{const why=[];if(d.forfR.length)why.push('forfait au tour'+(d.forfR.length>1?'s ':' ')+d.forfR.sort((a,b)=>a-b).join(', '));if(d.absR.length)why.push('absent au tour'+(d.absR.length>1?'s ':' ')+d.absR.sort((a,b)=>a-b).join(', '));if(d.ret!=null)why.push('retiré après le tour '+d.ret);
     return `<tr><td>T${d.round}</td><td>${esc(nm(d.id))}${why.length?`<span class="abs" style="text-align:left">${esc(why.join(' · '))} : ${d.pts} pts + ${esc(fmtN(d.v-d.pts))} de moyenne</span>`:''}</td><td class="num">${fmtN(d.v)}</td></tr>`}).join('')
    +r.byeDetail.map(d=>`<tr><td>T${d.round}</td><td>Bye <span class="mute small">(moyenne des adversaires)</span></td><td class="num">${fmtN(d.v)}</td></tr>`).join('');
-  return `<details class="bz"${open?' open':''}><summary>Détail du Buchholz (${fmtN(r.buch)})</summary>${rows?`<table><tbody>${rows}<tr><td></td><td><b>Total</b></td><td class="num"><b>${fmtN(r.buch)}</b></td></tr></tbody></table><p class="small mute" style="margin:4px 0 0">Points de match actuels de chaque adversaire rencontré. Si un adversaire a été absent ou s’est retiré, sa valeur inclut sa moyenne par match joué pour chaque tour manqué (art. 11 et 14).</p>`:'<p class="small mute">Aucun adversaire rencontré pour l’instant.</p>'}</details>`;
+  return `<details class="bz"${open?' open':''}><summary>Détail du Buchholz (${fmtN(r.buch)})</summary>${rows?`<table><tbody>${rows}<tr><td></td><td><b>Total</b></td><td class="num"><b>${fmtN(r.buch)}</b></td></tr></tbody></table><p class="small mute" style="margin:4px 0 0">Points de match actuels de chaque adversaire rencontré. Si un adversaire a été absent, forfait ou s’est retiré, sa valeur inclut sa moyenne par match joué pour chaque tour manqué (art. 11, 12 et 14).</p>`:'<p class="small mute">Aucun adversaire rencontré pour l’instant.</p>'}</details>`;
 }
 function statusPills(r){
   const ps=[],cr=curRound();
@@ -529,62 +598,91 @@ function playerSheet(id){
     draw();const ro=new ResizeObserver(draw);ro.observe(s)}
 }
 
+function srcLabel(f,src){
+  if(!src)return '?';const v=finalsResolve(f,src);if(v)return nm(v);
+  const lab=id=>{const m=f.matches.find(x=>x.id===id);if(!m)return '?';return m.a&&m.b?nm(m.a)+' – '+nm(m.b):(m.label||'match')};
+  if(src.w)return 'Vainqueur '+lab(src.w);if(src.l)return 'Perdant '+lab(src.l);
+  const nb=f.nbar||0;
+  if(src.q!=null){if(nb===1)return 'Vainqueur du barrage';return src.q===3?'Vainqueur de barrage le moins bien classé':'Vainqueur de barrage le mieux classé'}
+  if(src.lb!=null){if(nb===1)return 'Perdant du barrage';return src.lb===0?'Perdant de barrage le mieux classé':'Perdant de barrage le moins bien classé'}
+  return '?';
+}
+const BLKTYPE={M4:['mini‑tableau','1er contre 4e et 2e contre 3e, puis les vainqueurs entre eux et les perdants entre eux.'],
+  L4:['mini‑tableau','Le perdant du barrage est tête de série : il commence contre le moins bien classé du bloc.'],
+  L5:['bloc de 5','Le perdant du barrage entre directement dans le match pour la meilleure place du bloc ; les quatre autres jouent un 1er tour puis un croisement.'],
+  G3:['groupe de 3','Chacun joue les deux autres (étapes 1 à 3). Classement : victoires, puis match direct entre deux ex æquo ; si les trois ont 1 victoire, différence de trous dans le groupe, puis rang au Swiss Draw.'],
+  M2:['match de classement',''],S:['sans adversaire','']};
 function vFinale(){
   if(!S.players.length)return emptyState();
-  if(!S.finals){
-    const f=finalsInit(S),cr=curRound();
-    const done=cr>=ROUNDS&&S.matches.filter(m=>m.round<=ROUNDS).every(m=>m.sit);
-    return `<div class="row"><h2>Phase finale</h2><span class="sp"></span>${canWrite?`<button class="btn acc" id="launchF" ${cr>=ROUNDS?'':'disabled'}>Lancer la phase finale</button>`:''}</div>
-    <p class="mute">${done?'Les 5 tours sont terminés : la phase finale peut être lancée.':cr>=ROUNDS?'Il reste des matchs du tour 5 à saisir.':'Projection si le Swiss Draw s’arrêtait aujourd’hui (après le tour '+cr+').'}</p>
-    <p class="note">Places 5 et suivantes : les joueurs non qualifiés se rencontrent deux par deux dans l’ordre du classement. Si leur nombre est impair, les 3 derniers jouent en <b>round robin</b> : chacun joue contre les deux autres.</p>
-    ${bracket(f.matches,true)}`;
-  }
-  const P=finalPlaces(S.finals);
-  return `<div class="row"><h2>Phase finale</h2><span class="sp"></span>${canWrite?'<button class="btn ghost" id="resetF">Annuler la phase finale</button>':''}</div>
-   <p class="small mute">Compteurs remis à zéro. Pas de match nul : en cas d’égalité, mort subite. Finale sur le Tigre (18 trous) sauf accord.</p>
-   <p class="note">Places 5 et suivantes : les joueurs non qualifiés se rencontrent deux par deux dans l’ordre du classement. Si leur nombre est impair, les 3 derniers jouent en <b>round robin</b> : chacun joue contre les deux autres.</p>
-   ${bracket(S.finals.matches,false)}
-   ${P.length?`<div class="sec"><h2>Classement final</h2><div class="scroll"><table><tbody>${P.map(([pl_,id])=>`<tr><td class="rk" style="font:600 20px Fredoka;width:50px">${pl_}</td><td><b>${esc(nm(id))}</b></td></tr>`).join('')}</tbody></table></div></div>`:''}`;
-}
-function bracket(ms,preview){
-  const g=st=>ms.find(m=>m.stage===st);
-  const card=(m,title)=>m?(preview?`<div class="card match"><div class="hd"><b>${esc(title)}</b></div><div class="bd"><div class="pl"><span>${esc(nm(m.a))}</span></div><div class="pl"><span>${esc(nm(m.b))}</span></div></div></div>`:matchCard(m,{title})):(()=>{const fin=title.startsWith('Finale'),f=fin?winnerOf:loserOf,lab=fin?'Vainqueur':'Perdant';
-    const slot=(st,k)=>{const who=f(g(st));return who?`<div class="pl"><span>${esc(nm(who))}</span></div>`:`<div class="pl mute"><span>${lab} demi‑finale ${k}</span></div>`};
-    return `<div class="card match"><div class="hd"><b>${esc(title)}</b></div><div class="bd">${slot('SF1',1)}${slot('SF2',2)}</div></div>`})();
-  const C=ms.filter(m=>m.stage==='C'||m.stage==='S');
-  const GM=ms.filter(m=>m.stage==='G');
-  let grp='';
-  if(GM.length){const gr=groupRank({matches:ms}),p0=GM[0].places[0];
-    grp=`<div class="sec"><h2>Groupe des places ${p0} à ${p0+2}</h2><p class="small mute">Chacun joue contre les deux autres. Classement : victoires, puis match direct entre deux ex æquo ; si les trois ont 1 victoire, différence de trous dans le groupe, puis rang au Swiss Draw.</p>
-    <div class="scroll" style="margin-bottom:14px"><table><thead><tr><th>Place</th><th>Joueur</th><th class="c">V</th><th class="c">Diff. trous</th></tr></thead><tbody>${gr.rows.map((r,i)=>`<tr><td>${gr.done?p0+i:'–'}</td><td><b>${esc(nm(r.id))}</b></td><td class="c">${r.w}</td><td class="c">${r.diff>0?'+':''}${r.diff}</td></tr>`).join('')}</tbody></table></div>
-    <div class="grid">${GM.map((m,k)=>card(m,'Groupe · match '+(k+1))).join('')}</div></div>`}
-  const F=g('F'),PF=g('PF');
-  return `<div class="bk">
-   <div class="bk-l bk-s1">${card(g('SF1'),'Demi‑finale 1 · 1er vs 4e')}</div>
-   <div class="bk-l bk-s2">${card(g('SF2'),'Demi‑finale 2 · 2e vs 3e')}</div>
+  const preview=!S.finals,f=preview?finalsInit(S):S.finals,cr=curRound();
+  const done=cr>=ROUNDS&&S.matches.filter(m=>m.round<=ROUNDS).every(m=>m.sit);
+  const card=(m,title)=>matchCard(m,{f,title,preview});
+  const g=st=>f.matches.find(m=>m.stage===st);
+  const bars=f.matches.filter(m=>m.stage==='BAR'),p56=f.matches.filter(m=>m.stage==='P56');
+  let h=`<div class="row"><h2>Phase finale</h2><span class="sp"></span>${canWrite?(preview?`<button class="btn acc" id="launchF" ${cr>=ROUNDS?'':'disabled'}>Lancer la phase finale</button>`:'<button class="btn ghost" id="resetF">Annuler la phase finale</button>'):''}</div>
+  <p class="${preview?'mute':'small mute'}">${preview?(done?'Les 5 tours sont terminés : la phase finale peut être lancée.':cr>=ROUNDS?'Il reste des matchs du tour 5 à saisir.':'Projection si le Swiss Draw s’arrêtait aujourd’hui (après le tour '+cr+').')+' ':''}Compteurs remis à zéro, pas de match nul (mort subite). ${bars.length?'Étape 1 : barrages et 1er tour du bas de tableau · étape 2 : demi‑finales · étape 3 : finale et petite finale.':'Étape 1 : demi‑finales et 1er tour du bas de tableau · étape 2 : finale, petite finale et fin du bas de tableau.'}</p>`;
+  h+=`<div class="sec"><h2>Qualification</h2><p>${f.direct.length?'Qualifié'+(f.direct.length>1?'s':'')+' directement : <b>'+f.direct.map(x=>esc(nm(x))).join(', ')+'</b>.':''} ${bars.length?`${f.bar.length} joueurs à égalité de points (${esc(String(standings(S).find(r=>r.id===f.bar[0])?.pts??''))} pts) se disputent ${bars.length} place${bars.length>1?'s':''} en barrage.`:'Pas de barrage.'}</p>
+   ${bars.length?`<div class="grid">${bars.map(m=>card(m)).join('')}</div>`:''}</div>`;
+  h+=`<div class="bk">
+   <div class="bk-l bk-s1">${card(g('SF1'),'Demi‑finale 1')}</div>
+   <div class="bk-l bk-s2">${card(g('SF2'),'Demi‑finale 2')}</div>
    <div class="bk-c" aria-hidden="true"><i></i></div>
-   <div class="bk-f">${card(F,'Finale · places 1 et 2')}</div>
-   <div class="bk-pf">${card(PF,'Petite finale · places 3 et 4')}</div>
-  </div>
-  ${C.length?`<div class="sec"><h2>Matchs de classement</h2><div class="grid">${C.map(m=>m.stage==='S'?`<div class="card match"><div class="hd"><b>Place ${m.place}</b></div><div class="bd"><b>${esc(nm(m.a))}</b> <span class="mute small">(sans adversaire)</span></div></div>`:card(m,'Places '+m.places[0]+' et '+m.places[1])).join('')}</div></div>`:''}${grp}`;
+   <div class="bk-f">${card(g('F'),'Finale · places 1 et 2')}</div>
+   <div class="bk-pf">${card(g('PF'),'Petite finale · places 3 et 4')}</div></div>`;
+  if(p56.length)h+=`<div class="sec"><h2>Perdants des barrages</h2><div class="grid">${p56.map(m=>card(m)).join('')}</div></div>`;
+  for(const b of f.blocks||[]){const t=BLKTYPE[b.type]||['',''];const ms=f.matches.filter(m=>m.blk===b.id);
+    let tbl='';if(b.type==='G3'){const gr=groupRank(f,b.id);if(gr&&gr.rows.length)tbl=`<div class="scroll" style="margin-bottom:12px"><table><thead><tr><th>Place</th><th>Joueur</th><th class="c">V</th><th class="c">Diff. trous</th></tr></thead><tbody>${gr.rows.map((r,i)=>`<tr><td>${gr.done?b.from+i:'–'}</td><td><b>${esc(nm(r.id))}</b></td><td class="c">${r.w}</td><td class="c">${r.diff>0?'+':''}${r.diff}</td></tr>`).join('')}</tbody></table></div>`}
+    const solo=b.type==='S'?`<div class="card"><b>${esc(srcLabel(f,b.members[0]))}</b> <span class="mute small">place ${b.from}</span></div>`:'';
+    h+=`<div class="sec"><h2>Places ${b.from}${b.to>b.from?' à '+b.to:''} · ${esc(t[0])}</h2>${t[1]?`<p class="small mute">${esc(t[1])}</p>`:''}${tbl}${solo}<div class="grid">${ms.map(m=>card(m)).join('')}</div></div>`}
+  const P=finalPlaces(f);
+  if(!preview&&P.length)h+=`<div class="sec"><h2>Classement final</h2><div class="scroll"><table><tbody>${P.map(([pl_,id])=>`<tr><td class="rk" style="font:600 20px Fredoka;width:50px">${pl_}</td><td><b>${esc(nm(id))}</b></td></tr>`).join('')}</tbody></table></div></div>`;
+  return h;
 }
-
 function vGestion(){
-  if(!canWrite)return '<p>Gestion réservée à l’organisation.</p>';
-  const ps=pubState();
-  return `<h2>Gestion du tournoi</h2>
-  <div class="sec panel" style="margin-top:14px"><h2>Publication pour les joueurs</h2>
+  if(!admin||mode!=='admin')return '<p>Gestion réservée à l’organisation.</p>';
+  const eds=edList(),ps=pubState(),C=curS();
+  const pub=`<div class="sec panel"><h2>Publication pour les joueurs</h2>
   <p class="pubst ${ps.k}">${esc(ps.t)}</p>
-  <p class="small">1. Télécharge <b>tournoi.json</b>. 2. Dépose-le dans le dossier <b>data</b> du site sur GitHub, puis <b>Commit changes</b>. Les joueurs voient la nouvelle version 1 à 2 minutes plus tard.</p>
-  <div class="row"><button class="btn acc" id="expPub" ${S.updatedAt?'':'disabled'}>Télécharger tournoi.json</button><a class="btn" href="${esc(BUD.UPLOAD_URL)}" target="_blank" rel="noopener noreferrer">Ouvrir GitHub (dossier data) ↗</a></div>
-  <p class="small mute">Dernière modification : ${S.updatedAt?esc(fmtDT(S.updatedAt)):'–'}${PUBV?' · en ligne : version du '+esc(fmtDT(PUBV)):''}</p></div>
+  <p class="small">1. Télécharge <b>tournoi.json</b>. 2. Dépose-le dans le dossier <b>data</b> du site sur GitHub, puis <b>Commit changes</b>. Les joueurs voient la nouvelle version 1 à 2 minutes plus tard (éditions archivées comprises).</p>
+  <div class="row"><button class="btn acc" id="expPub" ${C.updatedAt?'':'disabled'}>Télécharger tournoi.json</button><a class="btn" href="${esc(BUD.UPLOAD_URL)}" target="_blank" rel="noopener noreferrer">Ouvrir GitHub (dossier data) ↗</a></div>
+  <p class="small mute">Dernière modification : ${C.updatedAt?esc(fmtDT(C.updatedAt)):'–'}${PUBV?' · en ligne : version du '+esc(fmtDT(PUBV)):''}</p></div>`;
+  const simBox=`<div class="sec panel"><h2>Simulation</h2><p class="small">Joue la suite du tournoi « pour voir » à partir de la situation actuelle : saisis les scores que tu veux, publie les tours suivants, lance la phase finale. Rien n’est enregistré ni publié.</p>
+   <div class="row">${sim?'<button class="btn acc" id="simExit">Quitter la simulation</button>':'<button class="btn acc" id="simStart">Lancer une simulation</button>'}</div></div>`;
+  const edBox=`<div class="sec panel"><h2>Éditions du tournoi</h2><p class="small">Crée une nouvelle édition avec les mêmes règles et une nouvelle liste de joueurs. L’édition actuelle reste consultable en archive (menu « Édition » en haut de page), sur cet appareil comme sur le site après publication.</p>
+   <ul class="small">${eds.map(e=>`<li>${esc(e.name)}</li>`).join('')}</ul>
+   <div class="row"><button class="btn pri" id="newEd">Nouvelle édition…</button></div></div>`;
+  if(ARCH>=0)return `<h2>Gestion</h2><p>Cette édition est archivée : elle reste consultable mais n’est plus modifiable. Choisis l’édition en cours dans le menu en haut de page pour la gérer.</p>`;
+  return `<h2>Gestion du tournoi</h2>${sim?'':pub}${simBox}
   <div class="sec"><label for="gName">Nom du tournoi</label><div class="row"><input id="gName" value="${esc(S.name)}" style="flex:1"><button class="btn" id="saveName">Enregistrer</button></div></div>
   <div class="sec"><div class="row"><h2>Joueurs</h2><span class="sp"></span><button class="btn pri" id="addP">Ajouter un joueur</button></div>
   <div class="scroll"><table><thead><tr><th>Nom</th><th>Départ</th><th>Statut</th><th>Notes</th><th></th></tr></thead><tbody>${S.players.map(p=>`<tr><td><b>${esc(p.name)}</b></td><td>${esc(TEES[p.tee]||'')}</td><td>${p.status==='retire'?'Retiré après T'+esc(p.retiredAfter??'?'):'Actif'}</td><td class="mute">${esc(p.notes||'')}</td><td><button class="btn ghost" data-editp="${esc(p.id)}">Modifier</button></td></tr>`).join('')}</tbody></table></div></div>
+  ${sim?'':edBox}
   <div class="sec"><h2>Sauvegarde et reprise</h2><p class="small mute">Le tournoi est enregistré sur cet appareil et inclus dans la sauvegarde générale (BUD Central Park → Mes données). Ici, une copie du tournoi seul.</p>
-  <div class="row"><button class="btn" id="expJ">Copier les données</button><button class="btn" id="expC">Copier le classement (tableur)</button><button class="btn" id="undo" ${undoStack.length?'':'disabled'}>Annuler la dernière action</button>${PUBV&&S.updatedAt!==PUBV?'<button class="btn" id="takePub">Reprendre la version en ligne</button>':''}</div>
+  <div class="row"><button class="btn" id="expJ">Copier les données</button><button class="btn" id="expC">Copier le classement (tableur)</button><button class="btn" id="undo" ${undoStack.length?'':'disabled'}>Annuler la dernière action</button>${!sim&&PUBV&&S.updatedAt!==PUBV?'<button class="btn" id="takePub">Reprendre la version en ligne</button>':''}</div>
   <label for="impJ">Reprendre des données copiées (par exemple depuis la version Claude : Gestion → Copier les données)</label><textarea id="impJ" placeholder="Colle ici les données copiées"></textarea>
   <div class="row" style="margin-top:8px"><button class="btn" id="doImp">Remplacer les données</button></div></div>`;
+}
+function newEditionDlg(){
+  openDlg(`<h3>Nouvelle édition</h3>
+  <label for="neName">Nom de la nouvelle édition</label><input id="neName" value="Édition ${new Date().getFullYear()+1}">
+  <label for="neOld">Nom sous lequel archiver l’édition actuelle</label><input id="neOld" value="${esc(S.edition||'Édition 2026')}">
+  <label for="nePl">Joueurs (un par ligne)</label><textarea id="nePl" style="font:15px Inter;min-height:200px" placeholder="Francis&#10;Zinzin&#10;Zoé">${esc(S.players.map(p=>p.name).join('\n'))}</textarea>
+  <p class="small mute">La liste est pré‑remplie avec les joueurs actuels : retire ou ajoute des noms. Le départ de chacun se choisit à l’étape suivante.</p>
+  <div class="note" id="neErr" hidden></div>
+  <div class="row" style="margin-top:12px"><span class="sp"></span><button class="btn ghost" data-close>Annuler</button><button class="btn pri" id="neNext">Choisir les départs</button></div>`);
+  $('#neNext').onclick=()=>{const name=$('#neName').value.trim();const oldName0=$('#neOld').value.trim();const names=[...new Set($('#nePl').value.split('\n').map(x=>x.trim()).filter(Boolean))];
+    if(!name||names.length<4){$('#neErr').hidden=false;$('#neErr').textContent='Indique un nom et au moins 4 joueurs.';return}
+    const prev={};S.players.forEach(p=>prev[p.name.toLowerCase()]=p.tee);
+    openDlg(`<h3>${esc(name)} · ${names.length} joueurs</h3><p class="small mute">Départ choisi à l’inscription, définitif pour toute la compétition.</p>
+    <div class="scroll"><table><tbody>${names.map((n,i)=>`<tr><td><b>${esc(n)}</b></td><td><select data-tee="${i}" aria-label="Départ de ${esc(n)}">${Object.entries(TEES).map(([k,v])=>`<option value="${k}" ${(prev[n.toLowerCase()]||'bleu')===k?'selected':''}>${v}</option>`).join('')}</select></td></tr>`).join('')}</tbody></table></div>
+    <p class="small">L’édition actuelle sera archivée (consultable, plus modifiable) et la nouvelle deviendra l’édition en cours, prête pour le tirage du tour 1.</p>
+    <div class="row" style="margin-top:12px"><span class="sp"></span><button class="btn ghost" data-close>Annuler</button><button class="btn acc" id="neGo">Créer l’édition</button></div>`);
+    const oldName=oldName0;
+    $('#neGo').onclick=()=>{const players=names.map((n,i)=>({id:'p'+(i+1),name:n,tee:$('#dlg').querySelector(`[data-tee="${i}"]`).value,status:'actif',notes:'',retiredAfter:null}));
+      const old=clone(S),arch=old.archives||[];delete old.archives;
+      const n=Object.assign(empty(),{name:old.name,edition:name,players,archives:arch.concat([{name:oldName||old.edition||'Édition 2026',data:old}])});
+      closeDlg();save(n,'Nouvelle édition créée (pense à publier pour les joueurs)')};
+  };
 }
 function emptyState(){
   let t;
@@ -611,7 +709,7 @@ function matchDlg(id){
   const opts=sel=>S.players.map(p=>`<option value="${esc(p.id)}" ${p.id===sel?'selected':''}>${esc(p.name)}</option>`).join('');
   const sit=m.sit||'joue';
   openDlg(`<h3>${fin?'Phase finale':'Tour '+m.round} · ${esc(nm(m.a))} – ${esc(nm(m.b))}</h3>
-  <div class="two"><div><label>Joueur A</label><select id="mA">${opts(m.a)}</select></div><div><label>Joueur B</label><select id="mB">${opts(m.b)}</select></div></div>
+  <div class="two"><div><label>Joueur A</label><select id="mA" ${fin?"disabled":""}>${opts(m.a)}</select></div><div><label>Joueur B</label><select id="mB" ${fin?"disabled":""}>${opts(m.b)}</select></div></div>
   <label>Situation</label><select id="mSit">${Object.entries(SITS).map(([k,v])=>`<option value="${k}" ${k===sit?'selected':''}>${v}</option>`).join('')}<option value="">Pas encore joué (effacer le résultat)</option></select>
   <div id="mPlay">
    <label>Parcours</label><div class="seg">${Object.entries(COURSES).map(([c,h])=>`<button class="chip" data-course="${c}" aria-pressed="${(m.course||'Chaton')===c}">${c} · ${h} trous</button>`).join('')}</div>
@@ -636,16 +734,16 @@ function matchDlg(id){
       <span>${esc(nm($('#mB').value).slice(0,6))}</span>${idx.map(i=>`<input data-cb="${i}" inputmode="numeric" value="${esc(card.b[i])}" aria-label="B trou ${i+1}">`).join('')}${pad(idx.length)}</div>`}
     $('#cardBox').innerHTML=h+'<p class="small mute">Nombre de lancers par trou : les trous gagnés se calculent tout seuls.</p>'};
   const fromCard=()=>{let a=0,b=0;card.a.forEach((x,i)=>{const p=+x,q=+card.b[i];if(x!==''&&card.b[i]!==''){if(p<q)a++;else if(q<p)b++}});$('#mHA').value=a;$('#mHB').value=b};
-  const sync=()=>{const s=$('#mSit').value;const play=s==='joue'||s.startsWith('abandon');
+  const sync=()=>{if(!$('#mSit'))return;const s=$('#mSit').value;const play=s==='joue'||s.startsWith('abandon');
     $('#mPlay').hidden=!play;$('#abBox').hidden=!s.startsWith('abandon');
     const cardOn=!!card&&!$('#cardBox').hidden;$('#quick').style.display=cardOn?'none':'';
     const a=+$('#mHA').value||0,b=+$('#mHB').value||0,h=s.startsWith('abandon')?(+$('#mHP').value||0):holes();
     $('#mSum').textContent=play?`${a} – ${b} · ${Math.max(0,h-a-b)} trou${h-a-b>1?'s':''} partagé${h-a-b>1?'s':''} sur ${h}`:'';
     const sdb=D.querySelector('#sdBox');if(sdb)sdb.hidden=!(s==='joue'&&a===b&&$('#mHA').value!=='')&&s!=='double'};
-  D.addEventListener('click',e=>{const c=e.target.closest('[data-course]');if(c){course=c.dataset.course;D.querySelectorAll('[data-course]').forEach(x=>x.setAttribute('aria-pressed',x===c));if(card){buildCard();fromCard()}sync()}
+  D.onclick=(e=>{if(!$('#mSit'))return;const c=e.target.closest('[data-course]');if(c){course=c.dataset.course;D.querySelectorAll('[data-course]').forEach(x=>x.setAttribute('aria-pressed',x===c));if(card){buildCard();fromCard()}sync()}
     const z=e.target.closest('[data-sd]');if(z){sd=z.dataset.sd;D.querySelectorAll('[data-sd]').forEach(x=>x.setAttribute('aria-pressed',x===z))}});
   $('#cardT').onclick=()=>{const box=$('#cardBox');if(box.hidden){box.hidden=false;buildCard();$('#cardT').textContent='Saisie rapide';$('#modeLbl').textContent='Carte de score trou par trou'}else{box.hidden=true;card=null;$('#cardT').textContent='Saisir la carte trou par trou';$('#modeLbl').textContent='Saisie rapide des trous gagnés'}sync()};
-  D.addEventListener('input',e=>{const t=e.target;if(t.dataset.ca!=null){card.a[+t.dataset.ca]=t.value;fromCard()}if(t.dataset.cb!=null){card.b[+t.dataset.cb]=t.value;fromCard()}sync()});
+  D.oninput=(e=>{if(!$('#mSit'))return;const t=e.target;if(t.dataset.ca!=null){card.a[+t.dataset.ca]=t.value;fromCard()}if(t.dataset.cb!=null){card.b[+t.dataset.cb]=t.value;fromCard()}sync()});
   $('#mSit').onchange=sync;
   if(m.card){$('#cardBox').hidden=false;buildCard();$('#cardT').textContent='Saisie rapide';$('#modeLbl').textContent='Carte de score trou par trou'}
   sync();
@@ -694,7 +792,7 @@ function datesDlg(r){
   $('#d21').onclick=()=>{if($('#dP').value)$('#dD').value=addDays($('#dP').value,21)};
   $('#dS').onclick=()=>{const n=clone(S);let x=n.tours.find(z=>z.n===r);if(!x){x={n:r};n.tours.push(x)}x.published=$('#dP').value;x.deadline=$('#dD').value;closeDlg();save(n,'Dates enregistrées')};
 }
-async function copyText(t){try{await navigator.clipboard.writeText(t);toast('Copié dans le presse‑papiers')}catch(e){openDlg(`<h3>Copier</h3><textarea id="cpT" readonly>${esc(t)}</textarea><div class="row" style="margin-top:10px"><span class="sp"></span><button class="btn" data-close>Fermer</button></div>`);$('#cpT').select()}}
+async function copyText(t){try{await navigator.clipboard.writeText(t);toast('Copié dans le presse‑papiers')}catch(e){openDlg(`<h3>Copier</h3><textarea id="cpT" readonly>${esc(t)}</textarea><div class="row" style="margin-top:10px"><span class="sp"></span><button class="btn pri" id="cpGo">Copier</button><button class="btn" data-close>Fermer</button></div>`);$('#cpT').select();$('#cpGo').onclick=()=>navigator.clipboard.writeText(t).then(()=>{toast('Copié');closeDlg()}).catch(()=>{$('#cpT').select();toast('Sélectionne le texte et copie‑le')})}}
 function announce(r){
   const t=tourInfo(r),ms=S.matches.filter(m=>m.round===r);
   let s=`🥏 ${S.name} – Tour ${r}${t.deadline?' (à jouer avant le '+fmtD(t.deadline)+')':''}\n`;
@@ -702,12 +800,12 @@ function announce(r){
   const b=S.byes.filter(x=>x.round===r);if(b.length)s+=`\nBye : ${b.map(x=>nm(x.p)).join(', ')}`;
   return s+'\nParcours Chaton par défaut, Tigrou ou Tigre si accord des deux joueurs. Bon match !\n'+new URL('./',location.href).href;
 }
-async function publishFile(){
-  if(!S.updatedAt)return;
-  await BUD.saveFile(clone(S),'tournoi.json',{pretty:true});
-  BUD.write(EXPK,S.updatedAt);render();toast('tournoi.json téléchargé : dépose-le dans data/ sur GitHub');
-}
 
+async function publishFile(){
+  const C=curS();if(!C.updatedAt)return;
+  await BUD.saveFile(clone(C),'tournoi.json',{pretty:true});
+  BUD.write(EXPK,C.updatedAt);render();toast('tournoi.json téléchargé : dépose-le dans data/ sur GitHub');
+}
 /* events */
 document.addEventListener('click',e=>{
   const t=e.target;
@@ -731,7 +829,7 @@ document.addEventListener('click',e=>{
     pr.absent.forEach(p=>n.absences.push({round:pr.round,p}));
     n.tours=n.tours.filter(x=>x.n!==pr.round);n.tours.push({n:pr.round,published:d,deadline:addDays(d,pr.days||21)});
     selRound=pr.round;proposal=null;save(n,'Tour '+pr.round+' créé (pense à publier pour les joueurs)');return}
-  if(t.id==='launchF'){const n=clone(S);n.finals={matches:finalsInit(n).matches};save(n,'Phase finale lancée');return}
+  if(t.id==='launchF'){const n=clone(S);n.finals=finalsInit(n);save(n,'Phase finale lancée');return}
   if(t.id==='resetF'){openDlg(`<h3>Annuler la phase finale ?</h3><p>Tous les résultats de la phase finale seront effacés.</p><div class="row"><span class="sp"></span><button class="btn ghost" data-close>Non</button><button class="btn acc" id="yesF">Oui</button></div>`);$('#yesF').onclick=()=>{const n=clone(S);n.finals=null;closeDlg();save(n,'Phase finale annulée')};return}
   if(t.id==='addP'){playerDlg(null);return}
   if(t.id==='saveName'){const n=clone(S);n.name=$('#gName').value.trim()||n.name;save(n,'Nom enregistré');return}
@@ -743,9 +841,17 @@ document.addEventListener('click',e=>{
   if(t.id==='undo'){if(!undoStack.length)return;const prev=undoStack.pop();const keep=undoStack.slice();save(prev,'Action annulée').then(()=>{undoStack=keep;render()});return}
   if(t.id==='doImp'){try{const d=JSON.parse($('#impJ').value);if(!Array.isArray(d.players))throw 0;proposal=null;save(normalize(d),'Données reprises')}catch(_){toast('Données illisibles')}return}
   if(t.closest('details.bz'))return;
+  const qk=t.closest('[data-quick]');if(qk){const [mid,who]=qk.dataset.quick.split('|');const n=clone(S);const m=n.matches.find(x=>x.id===mid)||(n.finals&&n.finals.matches.find(x=>x.id===mid));
+    if(m){const h=m.holes||COURSES[m.course]||12;Object.assign(m,{sit:'joue',holes:h,ha:who==='a'?5:who==='d'?4:3,hb:who==='b'?5:who==='d'?4:3,sd:''});if(n.finals)finalsAdvance(n.finals);save(n)}return}
+  if(t.id==='simStart'){realS=clone(S);sim=true;undoStack=[];proposal=null;refreshRights();render();toast('Simulation lancée');return}
+  if(t.id==='simExit'){sim=false;S=realS||S;realS=null;undoStack=[];proposal=null;refreshRights();render();toast('Retour à la situation réelle');return}
+  if(t.id==='simReset'){S=clone(realS);undoStack=[];proposal=null;render();return}
+  if(t.id==='simFill'){const n=clone(S);const fill=m=>{if(m.a&&m.b&&!m.sit){const h=COURSES[m.course]||12;let a=0,b=0;for(let k=0;k<h;k++){const r=Math.random();if(r<.37)continue;Math.random()<.5?a++:b++}if(m.stage&&a===b){m.sd=Math.random()<.5?'a':'b'}Object.assign(m,{sit:'joue',holes:h,ha:a,hb:b})}};
+    n.matches.forEach(fill);if(n.finals){for(let k=0;k<6;k++){n.finals.matches.forEach(fill);finalsAdvance(n.finals)}}save(n,'Matchs complétés au hasard');return}
+  if(t.id==='newEd'){newEditionDlg();return}
   const pr=t.closest('[data-p]');if(pr){playerSheet(pr.dataset.p);return}
 });
-document.addEventListener('change',e=>{const a=e.target.closest('[data-abs]');if(a&&proposal){const id=a.dataset.abs;const ab=proposal.absent.filter(x=>x!==id);if(a.checked)ab.push(id);const dd=proposal.days;proposal=proposeRound(S,ab,curRound()+1);proposal.days=dd;render()}});
+document.addEventListener('change',e=>{if(e.target.id==='edSel'){switchArch(+e.target.value);return}const a=e.target.closest('[data-abs]');if(a&&proposal){const id=a.dataset.abs;const ab=proposal.absent.filter(x=>x!==id);if(a.checked)ab.push(id);const dd=proposal.days;proposal=proposeRound(S,ab,curRound()+1);proposal.days=dd;render()}});
 document.addEventListener('input',e=>{if(e.target.id==='pDays'&&proposal){const v=Math.round(+e.target.value);if(v>=1&&v<=90){proposal.days=v;$('#pEnd').textContent=fmtD(addDays(today(),v))}}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#ov').classList.contains('on'))closeDlg()});
 
@@ -756,23 +862,23 @@ BUD.persist();
 BUD.initUpdates('../sw.js');
 (async()=>{
   if(BUD.isAdmin()){
-    canWrite=true;mode='admin';
+    admin=true;mode='admin';refreshRights();
     const loc=BUD.get('tournoi');
     if(loc)S=normalize(loc);
     render();
     const refreshPub=async()=>{try{const p=await pull();PUBV=p.updatedAt||null;
-        if(!BUD.get('tournoi')&&p.players.length){S=p;BUD.set('tournoi',clone(S))}
-        else if(PUBV&&S.updatedAt&&PUBV>S.updatedAt)BUD.bar('tournoi-plusrecent','Une version du tournoi <b>plus récente que celle de cet appareil</b> est en ligne (publiée depuis un autre appareil ?).',[{label:'La reprendre',primary:true,run:()=>{S=p;BUD.set('tournoi',clone(S));proposal=null;render();toast('Version en ligne reprise')}},{label:'Garder celle-ci',run:()=>{}}]);
+        if(!BUD.get('tournoi')&&p.players.length){if(ARCH>=0)switchArch(-1);S=p;BUD.set('tournoi',clone(S))}
+        else if(PUBV&&curS().updatedAt&&PUBV>curS().updatedAt)BUD.bar('tournoi-plusrecent','Une version du tournoi <b>plus récente que celle de cet appareil</b> est en ligne (publiée depuis un autre appareil ?).',[{label:'La reprendre',primary:true,run:()=>{if(sim||ARCH>=0)switchArch(-1);S=p;BUD.set('tournoi',clone(S));proposal=null;render();toast('Version en ligne reprise')}},{label:'Garder celle-ci',run:()=>{}}]);
       }catch(_){PUBV=null}
       render()};
     await refreshPub();
     document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshPub()});
     return;
   }
-  mode='public';canWrite=false;
+  mode='public';admin=false;refreshRights();
   try{S=await pull()}catch(_){S=empty()}
   render();
-  const refresh=()=>pull().then(d=>{if(d.updatedAt!==S.updatedAt){S=d;proposal=null;render()}}).catch(()=>{});
+  const refresh=()=>pull().then(d=>{if(d.updatedAt!==curS().updatedAt){if(ARCH>=0){LIVE=d;switchArch(-1)}else{S=d;proposal=null;render()}}}).catch(()=>{});
   setInterval(refresh,180000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
 })();
 }

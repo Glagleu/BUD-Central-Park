@@ -3,885 +3,331 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>SCBS – Tournoi interne · BUD Central Park</title>
+<title>BUD Central Park</title>
+<meta name="description" content="Les apps du club Bigorre Ultimate et Discgolf">
 <meta name="theme-color" content="#1d4a33">
-<link rel="manifest" href="../manifest.webmanifest">
-<link rel="icon" href="../icons/icon-192.png">
-<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Central Park">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../lib/bud.css">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="lib/bud.css">
 <style>
-/* VOICE: friendly club noticeboard, playful but exact like a scorecard
-   IDEA: a disc-golf scorecard pinned in the Sailhet woods – tour chips like holes
-   PICTURE: the live standings table itself, under a forest band with the 5 tours + finale as a course strip
-   COLOUR and TYPE: forest green field, white paper, tiger orange accent (Tigre course) – Fredoka titles, Inter body
-   LAYOUT: band on top, sticky tabs, one working view per tab, dialogs for scoring and player sheets */
-:root{color-scheme:light dark;
---bg:light-dark(#ffffff,#0d1511);--ink:light-dark(#12231a,#e6eee8);--mute:light-dark(#5b6b62,#9aaba1);
---forest:light-dark(#1d4a33,#143524);--forest2:light-dark(#2a6447,#1d4a33);--leaf:light-dark(#eaf3e1,#17261d);
---tiger:#f08a24;--tigerInk:light-dark(#a24f00,#ffb066);--line:light-dark(#dfe6df,#26362c);--card:light-dark(#ffffff,#121d17);
---win:light-dark(#1f7a4a,#5fd39a);--loss:light-dark(#b23a2b,#ff8a7a);--draw:light-dark(#7a6a12,#e2cf62)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+/* Même univers que les apps du club : bande vert forêt, papier clair, accent orange « Tigre ».
+   Le menu est construit à partir de la liste MODULES dans le script. */
+:root{
+  --bg:#f6f8f3;--card:#ffffff;--ink:#12231a;--mute:#566a5e;--line:#dbe4da;
+  --forest:#1d4a33;--forest2:#2a6447;--forest-ink:#eaf4ee;--leaf:#e8f1e3;--tiger:#f08a24;--tiger-ink:#9a4a00;
+  --blue:#2f6fd6;--par:#e6eae2;--bogey:#f4ad95;--bad:#b23a2b;
+  --display:Fredoka,Inter,system-ui,sans-serif;--body:Inter,system-ui,sans-serif;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#0d1511;--card:#14201a;--ink:#e6eee8;--mute:#9aaba1;--line:#26362c;
+  --forest:#143524;--forest2:#1d4a33;--leaf:#17261d;--tiger-ink:#ffb066;--blue:#5b92ee;--par:#26332b;--bogey:#9a5341;--bad:#ff8a7a;color-scheme:dark}}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:Fredoka,Inter,sans-serif;font-weight:600;line-height:1.08;margin:0;text-wrap:balance}
-h2{font-size:26px}h3{font-size:19px}
-.band{padding:clamp(22px,3.5vw,48px) max(5vw,16px)}
-.wrap{max-width:1240px;margin:0 auto}
-.top{background:var(--forest);color:#fff;padding-top:calc(env(safe-area-inset-top,0px) + clamp(22px,3.5vw,48px))}
-.top small{opacity:.8;font-size:14px}
-.top h1{font-size:clamp(30px,5vw,48px);margin:.15em 0 .3em}
-.status{display:inline-block;font-size:13px;font-weight:600;background:var(--tiger);color:#1b1205;border-radius:999px;padding:3px 11px;margin-bottom:4px}.status:empty{display:none}
-.strip{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
-.hole{flex:1 1 90px;background:rgba(255,255,255,.1);border-radius:14px;padding:10px 12px;border:1px solid rgba(255,255,255,.15)}
-.hole b{display:block;font-family:Fredoka;font-size:18px}
-.hole span{font-size:13px;opacity:.85}
-.hole .bar{height:5px;background:rgba(255,255,255,.18);border-radius:3px;margin-top:6px;overflow:hidden}
-.hole .bar i{display:block;height:100%;background:var(--tiger)}
-.hole.now{background:#fff;color:var(--forest)}.hole.now .bar{background:#dfe9e2}
-nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
-nav .wrap{display:flex;gap:4px;overflow-x:auto;padding:0 max(5vw,16px)}
-nav button{flex:none;border:0;background:none;color:var(--mute);font:600 15px Inter;padding:14px 12px;min-height:48px;cursor:pointer;border-bottom:3px solid transparent}
-nav button[aria-selected=true]{color:var(--ink);border-color:var(--tiger)}
-main .band{padding-top:26px}
-.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-.sp{flex:1}
-.mute{color:var(--mute)}.small{font-size:14px}
-.btn{font:600 15px Inter;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:10px 14px;min-height:44px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--body);overflow-x:clip}
+h1,h2,h3{font-family:var(--display);font-weight:600;line-height:1.1;margin:0;text-wrap:balance}
+.band{background:var(--forest);color:var(--forest-ink);padding-block:calc(env(safe-area-inset-top,0px) + clamp(18px,4vw,44px)) clamp(22px,4vw,38px);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:980px;margin:0 auto}
+.topline{display:flex;align-items:center;gap:10px}
+.club{font-size:14px;opacity:.85;letter-spacing:.04em;text-transform:uppercase;flex:1}
+.mine{font:600 14px var(--body);color:var(--forest-ink);background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:8px 14px;min-height:40px;cursor:pointer;white-space:nowrap}
+.mine:hover{background:rgba(255,255,255,.2)}
+h1{font-size:clamp(34px,7vw,56px);margin:.2em 0 .25em}
+.lead{margin:0;max-width:52ch;opacity:.92;white-space:pre-line}
+.adminpill{display:inline-block;margin-top:12px;font-size:13px;font-weight:600;background:var(--tiger);color:#1b1205;border-radius:999px;padding:3px 11px}
+main{padding-block:26px 56px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px}
+.tile{position:relative;overflow:hidden;display:flex;flex-direction:column;gap:12px;background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:20px;color:inherit;text-decoration:none;box-shadow:0 2px 0 var(--line);min-height:220px}
+a.tile:hover{border-color:var(--accent)}
+a.tile:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--tiger);outline-offset:3px}
+.tag{align-self:flex-start;font-size:13px;font-weight:600;border-radius:999px;padding:3px 11px;background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--tagink,var(--ink))}
+.tile h2{font-size:26px}
+.tile p{margin:0;color:var(--mute)}
+.art{display:flex;gap:6px;flex-wrap:wrap;margin-top:auto}
+.sq{display:grid;place-items:center;width:32px;height:32px;border-radius:7px;font-weight:600;font-variant-numeric:tabular-nums;font-size:15px;background:var(--par)}
+.sq.b{background:var(--blue);color:#fff}.sq.o{background:var(--bogey)}
+.stop{font-family:var(--display);font-size:15px;font-weight:600;border-radius:10px;padding:5px 11px;background:var(--leaf)}
+.stop.f{background:var(--tiger);color:#1b1205}
+.go{display:flex;align-items:center;justify-content:space-between;gap:10px;font-weight:600;border-top:1px solid var(--line);padding-top:12px}
+.go span:last-child{color:var(--accent)}
+.tile.wait{opacity:.75}.tile.wait .go span:last-child{color:var(--mute)}
+.soon{border-style:dashed;box-shadow:none;background:transparent;min-height:0;justify-content:center}
+.soon h2{font-size:22px;color:var(--mute)}
+.sec{margin-top:42px}
+.sechead{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}.sechead h2{font-size:30px;flex:1}
+.news{display:grid;gap:14px}
+.info{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:16px 18px}
+.info .when{font-size:13px;color:var(--mute)}
+.info h3{font-size:21px;margin:2px 0 8px}
+.info .txt{margin:0;white-space:pre-line;overflow-wrap:anywhere}
+.info .txt a{color:var(--forest2);font-weight:600}
+.info .tools{display:flex;gap:8px;margin-top:12px}
+.empty{color:var(--mute)}
+.btn{text-decoration:none;display:inline-flex;align-items:center;font:600 15px var(--body);border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:10px 14px;min-height:44px;cursor:pointer}
 .btn.pri{background:var(--forest2);border-color:var(--forest2);color:#fff}
 .btn.acc{background:var(--tiger);border-color:var(--tiger);color:#1b1205}
 .btn.ghost{background:none}
-.btn:disabled{opacity:.45;cursor:not-allowed}
-.btn:focus-visible,nav button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,.chip:focus-visible{outline:3px solid var(--tiger);outline-offset:2px}
-.chip{font:600 14px Inter;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:8px 14px;min-height:40px;cursor:pointer}
-.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.pill{display:inline-block;font-size:13px;font-weight:600;border-radius:999px;padding:2px 9px;background:var(--leaf);color:var(--ink);white-space:nowrap}
-.pill.t{background:color-mix(in srgb,var(--tiger) 22%,transparent);color:var(--tigerInk)}
-.pill.t2{background:color-mix(in srgb,var(--tiger) 10%,transparent);color:var(--tigerInk);border:1px dashed var(--tiger)}
-.pill.late{background:color-mix(in srgb,var(--loss) 18%,transparent);color:var(--loss)}
-.pill.ok{background:color-mix(in srgb,var(--win) 16%,transparent);color:var(--win)}
-.scroll{overflow-x:auto}
-.stdw{overflow:auto;max-height:calc(100dvh - 60px);border-radius:4px}
-.std thead th{position:sticky;top:0;z-index:2;background:var(--bg)}
-@media(min-width:760px){.stdw{overflow:visible;max-height:none}.std thead th{top:49px}}
-details.bz{margin-top:10px;font-size:14px}
-details.bz summary{cursor:pointer;min-height:32px;color:var(--tigerInk);font-weight:600}
-.bz table td{padding:5px 6px;font-size:14px;white-space:normal}.bz table td.num{white-space:nowrap}.bz table td:first-child{white-space:nowrap}
-.kpi{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
-.kpi div{background:var(--leaf);border-radius:10px;padding:6px 8px}
-.kpi span{display:block;font-size:12px;color:var(--mute)}
-.kpi b{font-variant-numeric:tabular-nums;font-size:15px;white-space:nowrap}
-table{border-collapse:collapse;width:100%}
-th{font-size:13px;font-weight:600;color:var(--mute);text-align:left;padding:8px;border-bottom:2px solid var(--line);white-space:nowrap}
-td{padding:10px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
-.abs{display:block;font-size:12px;color:var(--mute);line-height:1.2}
-.dur{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;margin:12px 0}.dur label{margin:0}
-.dd{display:inline-flex;align-items:center;gap:8px;white-space:nowrap;font-weight:600}.dd input{width:76px;text-align:center}
-.prs th:first-child,.prs td:first-child{width:40px}.prs .mute.small{font-size:12px}
-.c{text-align:center;font-variant-numeric:tabular-nums}.sm{display:none}.chips{display:flex;gap:8px;flex-wrap:wrap}
-.num{text-align:right;font-variant-numeric:tabular-nums}
-.std tbody tr{cursor:pointer}.std tbody tr:hover{background:var(--leaf)}
-.std .rk{font-family:Fredoka;font-size:20px;width:44px}
-.std .nm{font-weight:600}
-tr.cut td{border-bottom:2px dashed var(--tiger)}
-.std th:nth-child(1),.std td:nth-child(1){position:sticky;left:0;z-index:1;background:var(--bg);width:var(--rkw,44px);min-width:var(--rkw,44px);max-width:var(--rkw,44px)}
-.std th:nth-child(2),.std td:nth-child(2){position:sticky;left:var(--rkw,44px);z-index:1;background:var(--bg);box-shadow:6px 0 6px -6px rgba(0,0,0,.3)}
-.std thead th:nth-child(1),.std thead th:nth-child(2){z-index:3}
-.std tbody tr:hover td{background:var(--leaf)}
-.pubst{font-weight:600;margin:6px 0}.pubst.warn{color:var(--tigerInk)}.pubst.ok{color:var(--win)}
-.rkn{display:inline-grid;place-items:center;min-width:30px;height:30px;border-radius:50%;padding:0 4px}
-.rkn.qd{background:var(--win);color:#fff}.rkn.qb{border:2.5px solid var(--tiger);color:var(--tigerInk)}
-.qleg{display:flex;gap:14px;flex-wrap:wrap;align-items:center;font-size:14px;margin:0 0 10px}.qleg .rkn{min-width:22px;height:22px;font-size:12px;font-weight:700}
-.tee{display:inline-block;width:11px;height:11px;border-radius:50%;margin-left:6px;vertical-align:1px;border:1px solid var(--mute)}
-.tee.bleu{background:#2f6fd6;border-color:#2f6fd6}.tee.blanc,.tee.blancE{background:#fff}.tee.rouge{background:#d93b30;border-color:#d93b30}
-.form{display:inline-flex;gap:3px}
-.form i{font-style:normal;font-size:11px;font-weight:700;width:20px;height:20px;border-radius:5px;display:grid;place-items:center;background:var(--leaf);color:var(--mute)}
-.form i.V{background:var(--win);color:#fff}.form i.D{background:var(--loss);color:#fff}.form i.N{background:var(--draw);color:#fff}.form i.fut{background:none;border:1.5px dashed var(--line)}.form i.pend{background:none;border:1.5px solid var(--mute);opacity:.6}
-.form i.B{background:var(--forest2);color:#fff}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:12px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
-.grid{gap:16px}
-.card.match,.card.pc{padding:0;overflow:hidden;border:1.5px solid var(--line);box-shadow:0 2px 0 var(--line),0 6px 18px rgba(10,40,25,.07)}
-.card.pc{cursor:pointer}.card.pc:hover{border-color:var(--forest2)}
-.card .hd{display:flex;gap:6px;align-items:center;flex-wrap:wrap;background:var(--leaf);padding:9px 14px;border-bottom:1.5px solid var(--line)}
-.card .hd b{font-family:Fredoka;font-size:16px}
-.card .bd{padding:10px 14px}
-.card.match .meta{padding:0 14px 12px;margin-top:0}.card.match .nt{padding:0 14px 12px}
-.card.match .pl+.pl{border-top:1px dashed var(--line)}
-.card.match.todo .hd{background:color-mix(in srgb,var(--leaf) 50%,var(--card))}
-.card.match.lt{border-color:color-mix(in srgb,var(--loss) 55%,var(--line))}
-.kpi .rkb{background:var(--forest2);color:#fff}.kpi .rkb span{color:#fff;opacity:.85}
-.match .pl{display:flex;justify-content:space-between;gap:10px;align-items:baseline;padding:3px 0}
-.match .pl{padding:6px 0}.match .pl b{font-family:Fredoka;font-size:22px;font-variant-numeric:tabular-nums}
-.match .pl.w span{font-weight:700}
-.match .pl.l{color:var(--mute)}
-.match .meta{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:8px;font-size:14px}
-.match .meta .sp{flex:1}
-.match .real{font-size:13px;color:var(--mute);margin-left:6px}
+.btn.danger{color:var(--bad)}
+.btn:disabled{opacity:.5;cursor:default}
 .panel{background:var(--leaf);border-radius:18px;padding:18px}
-.sec{margin-top:34px}
-.sec>h2{margin-bottom:12px}
-.swap{cursor:pointer;border-radius:8px;padding:2px 6px}
-.swap.sel{background:var(--tiger);color:#1b1205}
-.ov{position:fixed;inset:0;background:rgba(5,15,10,.55);display:none;align-items:flex-start;justify-content:center;padding:4vh 12px;z-index:20;overflow-y:auto}
+.panel h3{font-size:21px;margin-bottom:6px}
+.panel p{margin:6px 0}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.status{font-weight:600}
+.status.warn{color:var(--tiger-ink)}.status.ok{color:var(--forest2)}
+footer{color:var(--mute);font-size:13px;margin-top:40px}
+/* fenêtres */
+.ov{position:fixed;inset:0;background:rgba(5,15,10,.55);display:none;align-items:flex-start;justify-content:center;padding:max(4vh,env(safe-area-inset-top,0px)) 12px 24px;z-index:40;overflow-y:auto}
 .ov.on{display:flex}
-.dlg{background:var(--bg);color:var(--ink);border-radius:18px;width:min(640px,100%);padding:20px;box-shadow:0 20px 60px rgba(0,0,0,.35)}
-.dlg h3{margin-bottom:12px}
+.dlg{background:var(--bg);color:var(--ink);border-radius:18px;width:min(620px,100%);padding:20px;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.dlg h3{font-size:24px;margin-bottom:6px}
+.dlg h4{font:600 17px var(--display);margin:20px 0 6px}
+.dlg p{margin:6px 0}
+.dlg .small{font-size:14px;color:var(--mute)}
+.dlg hr{border:0;border-top:1px solid var(--line);margin:18px 0}
 label{display:block;font-size:14px;font-weight:600;margin:12px 0 4px}
-input,select,textarea{font:16px Inter;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px 10px;min-height:44px;width:100%}
-textarea{min-height:120px;font:13px ui-monospace,monospace}
-.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
-.seg{display:flex;flex-wrap:wrap;gap:6px}
-.card-in{display:grid;gap:4px;font-size:13px}
-.card-in input{min-height:36px;padding:4px;text-align:center;font-size:15px}
-.bk{display:grid;grid-template-columns:minmax(0,1fr) 56px minmax(0,1fr);grid-template-rows:1fr 1fr auto;row-gap:22px;margin-top:16px}
-.bk-s1{grid-column:1;grid-row:1}.bk-s2{grid-column:1;grid-row:2}
-.bk-c{grid-column:2;grid-row:1/3;position:relative}
-.bk-c::before{content:"";position:absolute;left:0;width:50%;top:25%;bottom:25%;border:3px solid var(--tiger);border-left:0;border-radius:0 10px 10px 0}
-.bk-c i{position:absolute;left:50%;right:0;top:50%;border-top:3px solid var(--tiger)}
-.bk-f{grid-column:3;grid-row:1/3;align-self:center}
-.bk-f .card{border-color:var(--tiger);box-shadow:0 0 0 3px color-mix(in srgb,var(--tiger) 25%,transparent),0 8px 22px rgba(10,40,25,.1)}
-.bk-pf{grid-column:3;grid-row:3}
-@media(max-width:640px){.bk{grid-template-columns:minmax(0,1fr);row-gap:12px}.bk>*{grid-column:1!important;grid-row:auto!important}.bk-c{height:28px}.bk-c::before{display:none}.bk-c i{left:50%;right:auto;top:0;bottom:0;border-top:0;border-left:3px solid var(--tiger)}}
-.br{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px;align-items:center}
-.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;z-index:30;font-weight:600;opacity:0;transition:opacity .2s;pointer-events:none}
-.toast.on{opacity:1}
-.note{font-size:14px;background:color-mix(in srgb,var(--tiger) 14%,transparent);border-radius:12px;padding:10px 12px;margin:10px 0}
-.x td,.x th{padding:6px;font-size:13px;text-align:center}
-.x tr>th:first-child{position:sticky;left:0;z-index:1;background:var(--bg);box-shadow:inset -1.5px 0 0 var(--line);white-space:nowrap;padding-right:10px}
-.x td.w{color:var(--win);font-weight:700}.x td.l{color:var(--loss)}.x td.d{color:var(--draw);font-weight:700}.x td.self{background:var(--leaf)}
-.fig{position:relative;height:170px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
-footer{color:var(--mute);font-size:13px}
-@media (prefers-reduced-motion:no-preference){.hole .bar i{transition:width .6s ease}}
-@media(max-width:600px){table{font-size:14px}
-.prs td,.prs th{padding:8px 4px}.prs td{white-space:normal}.prs .swap{display:inline-block;margin-left:-6px}.prs .rk2{display:block;line-height:1.2}
-.std{font-size:12.5px}.std th{font-size:11px;padding:6px 4px}.std td{padding:8px 4px}.std .rk{font-size:15px;width:24px}
-.std .form{gap:2px}.std .lg{display:none}.std .sm{display:inline}
-.chips{flex-wrap:nowrap;overflow-x:auto;width:100%}.chips .chip{flex:none;font-size:13px;padding:6px 12px;min-height:36px}
-.std{--rkw:32px}.std .rkn{min-width:26px;height:26px}.std th:first-child,.std td:first-child{padding-left:0}.std td.nm{max-width:34vw;overflow:hidden;text-overflow:ellipsis}.std .form i{width:14px;height:16px;font-size:9px;border-radius:3px}.std .tee{width:8px;height:8px;margin-left:3px}
-.std td .small{font-size:10.5px}.two{grid-template-columns:minmax(0,1fr)}.hide-s{display:none}h2{font-size:22px}}
-.simbar{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-top:16px;background:var(--tiger);color:#1b1205;border-radius:14px;padding:10px 14px}.simbar span{font-size:14px}.simbar .btn{min-height:38px;padding:6px 12px;font-size:14px}.simbar .btn.acc{background:#1b1205;border-color:#1b1205;color:#fff}
-.edrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px}.edrow label{margin:0;color:#fff}.edrow select{width:auto;max-width:100%;min-height:38px}
-.quick{display:flex;gap:6px;flex-wrap:wrap;padding:0 14px 12px}.quick .btn{min-height:36px;padding:4px 10px;font-size:13px}
-.back{display:inline-flex;align-items:center;min-height:44px;margin:-8px 0 4px -10px;padding:0 10px;color:#fff;opacity:.9;text-decoration:none;font-weight:600;font-size:15px;border-radius:8px}.back:hover{opacity:1}.back:focus-visible{outline:3px solid var(--tiger);outline-offset:-2px}
+input[type=text],input[type=date],textarea{font:16px var(--body);color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px 10px;min-height:44px;width:100%}
+textarea{min-height:150px;resize:vertical}
+.switch{display:flex;gap:10px;align-items:center;font-weight:600;cursor:pointer;margin:8px 0}
+.switch input{width:22px;height:22px;accent-color:var(--forest2)}
+.list{margin:6px 0;padding-left:20px}
+.err{color:var(--bad);font-weight:600}
+.tile>*{position:relative;z-index:1}
+.tile .head{display:grid;grid-template-columns:minmax(0,1fr) clamp(118px,34%,170px);gap:10px;align-items:center}
+.tile .headtxt{display:flex;flex-direction:column;gap:10px}
+.tile .pic{width:100%;height:auto;display:block}
+.go.solo{justify-content:flex-end}
+.sechead .mega{width:clamp(86px,22vw,120px);height:auto;flex:none}
+#infoTools:not(:empty){margin:-4px 0 14px}
+.pubmini{font-size:14px;color:var(--forest2);font-weight:600;margin:0 0 12px}
+.pubbox{background:color-mix(in srgb,var(--tiger) 14%,var(--card));border:1.5px solid color-mix(in srgb,var(--tiger) 45%,var(--line));border-radius:16px;padding:14px 16px;margin:0 0 14px}
+.pubbox p{margin:4px 0 10px}
+@media (max-width:600px){.tile{min-height:0}.tile h2{font-size:23px}.sechead h2{font-size:25px}}
+@media (prefers-reduced-motion:no-preference){.tile{transition:border-color .15s}}
 </style>
 </head>
 <body>
-<header class="top band"><div class="wrap">
-  <a class="back" href="../" aria-label="Retour à BUD Central Park">← BUD Central Park</a><br>
-  <h1 id="tname">Sailhet Crottes &amp; Birdies Safari</h1>
-  <div class="status" id="status"></div>
-  <div class="strip" id="strip"></div>
-  <div id="edBar"></div>
+<header class="band"><div class="wrap">
+  <div class="topline"><div class="club">Bigorre Ultimate et Discgolf</div><button class="mine" id="mine" type="button">Mes données</button></div>
+  <h1>BUD Central Park</h1>
+  <p class="lead" id="lead">Les apps du club, au même endroit.</p>
+  <span class="adminpill" id="adminpill" hidden>Mode admin</span>
 </div></header>
-<nav><div class="wrap" role="tablist" id="tabs">
-  <button data-v="classement" aria-selected="true">Classement</button>
-  <button data-v="tours">Tours &amp; matchs</button>
-  <button data-v="joueurs">Joueurs</button>
-  <button data-v="finale">Phase finale</button>
-  <button data-v="gestion" id="tabG">Gestion</button>
-</div></nav>
-<main><div class="band"><div class="wrap" id="view"></div></div></main>
-<footer class="band"><div class="wrap" id="foot">Classement : points de match → Buchholz → différence de trous (%) → trous gagnés (%).</div></footer>
-<div class="ov" id="ov"><div class="dlg" id="dlg" role="dialog" aria-modal="true"></div></div>
-<div class="toast" id="toast"></div>
-<script src="../lib/bud.js"></script>
-<script src="../lib/merges.js"></script>
+
+<main><div class="wrap">
+  <div class="grid" id="grid"></div>
+
+  <section class="sec" id="infos" aria-labelledby="infosT">
+    <div class="sechead"><h2 id="infosT">Infos du club</h2><svg class="mega" aria-hidden="true" viewBox="0 0 232 158" stroke="#2b1d12" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"> <g transform="rotate(-12 110 80)"> <path d="M70 92 l-8 34 q-1 6 5 7 l10 2 q6 1 7-5 l6-34z" fill="#3a3f45"/> <path d="M86 96 q8 2 8 10 q-2 4 -8 2" fill="none" stroke-width="3"/> <path d="M28 68 h18 v24 h-18 q-6 0 -6-6 v-12 q0-6 6-6z" fill="#3a3f45"/> <path d="M46 66 L150 34 L150 126 L46 94z" fill="#e2442f"/> <path d="M100 50 L118 44 L118 116 L100 110z" fill="#ffffff"/> <ellipse cx="150" cy="80" rx="14" ry="46" fill="#f7f2ea"/> <ellipse cx="152" cy="80" rx="7" ry="26" fill="#c9c2b6" stroke-width="2"/> <path d="M58 72 L130 50" fill="none" stroke="#ff9b85" stroke-width="5"/> </g> <g fill="none" stroke="#f08a24" stroke-width="5"> <path d="M178 46 q10 12 8 28"/><path d="M192 34 q16 18 12 46"/><path d="M206 24 q20 24 14 62"/> </g> <path d="M186 104 l6 0 M189 101 l0 6 M200 120 l8 0 M204 116 l0 8" fill="none" stroke="#2f6fd6" stroke-width="3"/> </svg> </div>
+    <div id="infoTools"></div>
+    <div id="pub" hidden></div>
+    <div class="news" id="news"><p class="empty">Chargement…</p></div>
+  </section>
+
+  <footer id="foot"></footer>
+</div></main>
+
+<div class="ov" id="ov"><div class="dlg" id="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgT"></div></div>
+
+<script src="lib/bud.js"></script>
+<script src="lib/merges.js"></script>
 <script>
-{
-/*LOGIC*/
-const ROUNDS=5;
-const TEES={bleu:'Bleu',blanc:'Blanc (adulte)',blancE:'Blanc (enfant −16 ans)',rouge:'Rouge (enfant −13 ans)'};
-const COURSES={Chaton:12,Tigrou:12,Tigre:18};
-const SITS={joue:'Match joué',abandonA:'Abandon de A',abandonB:'Abandon de B',forfaitA:'Forfait de A',forfaitB:'Forfait de B',double:'Double forfait'};
-function outcome(m){
-  const a=+m.ha||0,b=+m.hb||0,h=+m.holes||0;
-  const o={pa:0,pb:0,wa:0,wb:0,hp:0,played:false,fa:0,fb:0,res:null};
-  switch(m.sit){
-    case 'joue':o.played=true;o.wa=a;o.wb=b;o.hp=h;
-      if(a>b){o.pa=3;o.pb=1;o.res='a'}else if(b>a){o.pa=1;o.pb=3;o.res='b'}else{o.pa=o.pb=2;o.res='d'}break;
-    case 'abandonA':o.played=true;o.wa=a;o.wb=b;o.hp=h;o.pa=1;o.pb=3;o.res='b';break;
-    case 'abandonB':o.played=true;o.wa=a;o.wb=b;o.hp=h;o.pa=3;o.pb=1;o.res='a';break;
-    case 'forfaitA':o.pb=3;o.fa=1;o.res='b';break;
-    case 'forfaitB':o.pa=3;o.fb=1;o.res='a';break;
-    case 'double':o.fa=o.fb=1;o.res='x';break;
-    default:return null;
-  }
-  return o;
-}
-function standings(s,upto){
-  upto=upto||99;
-  const P={};
-  for(const p of s.players)P[p.id]={id:p.id,p,pts:0,opps:[],oppR:[],byes:0,J:0,V:0,N:0,D:0,F:0,hw:0,hl:0,hp:0,playedPts:0,form:{}};
-  const rounds=new Set();
-  for(const m of s.matches){
-    if(m.round>upto)continue;rounds.add(m.round);
-    const A=P[m.a],B=P[m.b];if(!A||!B)continue;
-    const o=outcome(m);
-    if(!o){A.form[m.round]='·';B.form[m.round]='·';continue}
-    A.pts+=o.pa;B.pts+=o.pb;A.opps.push(m.b);B.opps.push(m.a);A.oppR.push(m.round);B.oppR.push(m.round);A.F+=o.fa;B.F+=o.fb;if(o.fa)(A.forfR=A.forfR||[]).push(m.round);if(o.fb)(B.forfR=B.forfR||[]).push(m.round);
-    if(o.played){A.J++;B.J++;A.playedPts+=o.pa;B.playedPts+=o.pb;A.hw+=o.wa;A.hl+=o.wb;B.hw+=o.wb;B.hl+=o.wa;A.hp+=o.hp;B.hp+=o.hp}
-    const L=(me,forf,r)=>forf?'F':r;
-    if(o.res==='a'){A.V++;if(o.played)B.D++;A.form[m.round]='V';B.form[m.round]=L(B,o.fb,'D')}
-    else if(o.res==='b'){B.V++;if(o.played)A.D++;B.form[m.round]='V';A.form[m.round]=L(A,o.fa,'D')}
-    else if(o.res==='d'){A.N++;B.N++;A.form[m.round]=B.form[m.round]='N'}
-    else{A.form[m.round]=B.form[m.round]='F'}
-  }
-  for(const y of s.byes||[]){if(y.round>upto||!P[y.p])continue;rounds.add(y.round);P[y.p].pts+=3;P[y.p].byes++;P[y.p].form[y.round]='B'}
-  for(const y of s.absences||[]){if(y.round>upto||!P[y.p])continue;rounds.add(y.round);P[y.p].form[y.round]='A';P[y.p].abs=(P[y.p].abs||0)+1;(P[y.p].absR=P[y.p].absR||[]).push(y.round)}
-  const nR=Math.min(ROUNDS,Math.max(0,...rounds));
-  const avg=r=>r.J>0?r.playedPts/r.J:0;
-  const fictR=id=>{const r=P[id];if(!r)return 0;const k=r.p.retiredAfter;
-    return r.p.status==='retire'&&k!=null?avg(r)*Math.max(0,nR-k):0};
-  const fictA=id=>{const r=P[id];const k=r?(r.abs||0)+(r.F||0):0;return k?avg(r)*k:0};
-  const fict=id=>fictR(id)+fictA(id);
-  const val=id=>P[id]?P[id].pts+fict(id):0;
-  const rows=Object.values(P);
-  for(const r of rows){
-    const vs=r.opps.map(val);const sum=vs.reduce((x,y)=>x+y,0);
-    const byeV=r.byes&&vs.length?sum/vs.length:0;
-    r.buch=sum+r.byes*byeV;
-    r.bval=val(r.id);
-    r.buchDetail=r.opps.map((o,i)=>{const q=P[o];const fa=fictA(o),fr=fictR(o);
-      return {id:o,round:r.oppR[i],pts:q?q.pts:0,v:val(o),absR:fa?(q.absR||[]):[],forfR:fa?(q.forfR||[]):[],ret:fr?q.p.retiredAfter:null}}).sort((a,b)=>a.round-b.round);
-    r.byeDetail=Object.keys(r.form).filter(k=>r.form[k]==='B').map(k=>({round:+k,v:byeV}));
-    r.diff=r.hw-r.hl;r.diffPct=r.hp?r.diff/r.hp:0;r.winPct=r.hp?r.hw/r.hp:0;
-  }
-  const E=1e-9,cmp=(a,b)=>(b.pts-a.pts)||(Math.abs(b.buch-a.buch)>E?b.buch-a.buch:0)||(Math.abs(b.diffPct-a.diffPct)>E?b.diffPct-a.diffPct:0)||(Math.abs(b.winPct-a.winPct)>E?b.winPct-a.winPct:0);
-  rows.sort((a,b)=>cmp(a,b)||a.p.name.localeCompare(b.p.name,'fr'));
-  rows.forEach((r,i)=>{r.rank=(i&&cmp(rows[i-1],r)===0)?rows[i-1].rank:i+1});
-  rows.nR=nR;
-  return rows;
-}
-function metSet(s){const S=new Set();for(const m of s.matches){S.add(m.a+'|'+m.b);S.add(m.b+'|'+m.a)}return S}
-function bestMatching(ids,met){
-  const n=ids.length,memo=new Map(),pick=new Map(),BIG=10000;
-  const f=mask=>{if(!mask)return 0;if(memo.has(mask))return memo.get(mask);
-    let i=0;while(!((mask>>i)&1))i++;
-    let best=Infinity,bj=-1;
-    for(let j=i+1;j<n;j++){if(!((mask>>j)&1))continue;
-      const c=(j-i)**2+(met.has(ids[i]+'|'+ids[j])?BIG:0)+f(mask&~(1<<i)&~(1<<j));
-      if(c<best){best=c;bj=j}}
-    memo.set(mask,best);pick.set(mask,[i,bj]);return best};
-  const full=(1<<n)-1,cost=f(full),pairs=[];let m=full;
-  while(m){const [i,j]=pick.get(m);pairs.push([ids[i],ids[j]]);m&=~(1<<i)&~(1<<j)}
-  return {cost,pairs,rematch:cost>=BIG};
-}
-function proposeRound(s,absent,rnd){
-  const nextR=rnd||(Math.max(0,...s.matches.map(m=>m.round),...(s.byes||[]).map(b=>b.round))+1);
-  const st=standings(s);
-  const pool=st.filter(r=>r.p.status!=='retire'&&!absent.includes(r.id)).map(r=>r.id);
-  let order=pool.slice();
-  if(nextR===1){for(let i=order.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]]}}
-  const met=metSet(s);let bye=null;
-  if(order.length%2){
-    const had=new Set((s.byes||[]).map(b=>b.p));
-    const cands=order.slice().reverse();
-    const pref=cands.filter(id=>!had.has(id)).concat(cands.filter(id=>had.has(id)));
-    for(const c of pref){const r=bestMatching(order.filter(x=>x!==c),met);if(!r.rematch){bye=c;break}}
-    if(!bye)bye=pref[0];
-    order=order.filter(x=>x!==bye);
-  }
-  const res=nextR===1?{pairs:Array.from({length:order.length/2},(_,i)=>[order[2*i],order[2*i+1]]),rematch:false}:bestMatching(order,met);
-  return {round:nextR,pairs:res.pairs,bye,absent:absent.slice(),rematch:res.rematch};
-}
-function winnerOf(m){
-  if(!m||!m.sit)return null;
-  if(m.sit==='forfaitA'||m.sit==='abandonA')return m.b;
-  if(m.sit==='forfaitB'||m.sit==='abandonB')return m.a;
-  if(m.sit==='joue'){if(+m.ha>+m.hb)return m.a;if(+m.hb>+m.ha)return m.b}
-  return m.sd==='a'?m.a:m.sd==='b'?m.b:null;
-}
-const loserOf=m=>{const w=winnerOf(m);return w?(w===m.a?m.b:m.a):null};
-function partition(m){if(m<0)return null;for(let k4=Math.floor(m/4);k4>=0;k4--){const r=m-4*k4;if(r%3===0)return Array(k4).fill(4).concat(Array(r/3).fill(3))}return null}
-function qualify(st){
-  const E=st.filter(r=>r.p.tee!=='blanc'&&r.p.status!=='retire');
-  let direct=[],barP=[];
-  if(E.length>=4){const pts4=E[3].pts;direct=E.filter(r=>r.pts>pts4).map(r=>r.id);
-    const T=E.filter(r=>r.pts===pts4).map(r=>r.id),q=4-direct.length;
-    if(T.length===q)direct=direct.concat(T);
-    else if(T.length<=2*q){const nd=2*q-T.length;direct=direct.concat(T.slice(0,nd));barP=T.slice(nd)}
-    else barP=T.slice(0,2*q);
-  }else direct=E.map(r=>r.id);
-  return {direct,barP};
-}
-function finalsInit(s){
-  const st=standings(s).filter(r=>r.p.status!=='retire');
-  const rank={};st.forEach((r,i)=>rank[r.id]=i+1);
-  const f={matches:[],blocks:[],direct:[],bar:[],rank};
-  let uid=0;const M=o=>{const m=Object.assign({id:'f'+(++uid)+'-'+Math.random().toString(36).slice(2,6),sit:'',course:'Chaton',holes:12,a:null,b:null},o);f.matches.push(m);return m};
-  const P=id=>({p:id});
-  const {direct,barP}=qualify(st);
-  f.direct=direct;f.bar=barP;const nb=barP.length/2;f.nbar=nb;
-  for(let i=0;i<nb;i++)M({stage:'BAR',etape:1,as:P(barP[i]),bs:P(barP[barP.length-1-i]),label:'Barrage '+(i+1)});
-  if(direct.length+nb>=4){
-    const sf1=M({stage:'SF1',etape:nb?2:1,as:{q:0},bs:{q:3},label:'Demi‑finale 1'}),sf2=M({stage:'SF2',etape:nb?2:1,as:{q:1},bs:{q:2},label:'Demi‑finale 2'});
-    M({stage:'F',etape:nb?3:2,as:{w:sf1.id},bs:{w:sf2.id},pw:1,pl:2,course:'Tigre',holes:18,label:'Finale'});
-    M({stage:'PF',etape:nb?3:2,as:{l:sf1.id},bs:{l:sf2.id},pw:3,pl:4,label:'Petite finale'});
-  }
-  const used=new Set(direct.concat(barP));
-  let pool=st.filter(r=>!used.has(r.id)).map(r=>P(r.id));
-  let place=5,pairs=Math.floor(nb/2),solo=nb%2===1;
-  const plan=(m,solo)=>{if(!solo)return partition(m);
-    const A=partition(m-4);if(m>=4&&A)return ['L5'].concat(A);
-    const B=partition(m-3);if(m>=3&&B)return ['L4'].concat(B);
-    const C=partition(m-2);if(m>=2&&C)return ['L3'].concat(C);return null};
-  let blocks=plan(pool.length,solo);
-  if(!blocks&&nb){pool=Array.from({length:nb},(_,k)=>({lb:k})).concat(pool);pairs=0;solo=false;blocks=partition(pool.length)}
-  for(let k=0;k<pairs;k++){M({stage:'P56',etape:2,as:{lb:2*k},bs:{lb:2*k+1},pw:place,pl:place+1,label:'Places '+place+' et '+(place+1)});place+=2}
-  if(!blocks){// cas extrêmes (1, 2 ou 5 joueurs) : groupes de 3 puis match simple / joueur seul
-    blocks=[];let m=pool.length;while(m>=3&&m!==4){blocks.push(3);m-=3}if(m===4)blocks.push(4);else if(m===2)blocks.push(2);else if(m===1)blocks.push(1)}
-  const L={lb:nb-1};let bi=0;
-  for(const t of blocks){const id='B'+(++bi);
-    if(t==='L5'){const b=pool.splice(0,4);f.blocks.push({id,type:'L5',from:place,to:place+4});
-      const x1=M({stage:'BLK',blk:id,etape:1,as:b[0],bs:b[3],label:'1er tour'}),x2=M({stage:'BLK',blk:id,etape:1,as:b[1],bs:b[2],label:'1er tour'});
-      const x3=M({stage:'BLK',blk:id,etape:2,as:{w:x1.id},bs:{w:x2.id},pl:place+2,label:'Croisement'});
-      M({stage:'BLK',blk:id,etape:2,as:{l:x1.id},bs:{l:x2.id},pw:place+3,pl:place+4,label:'Places '+(place+3)+' et '+(place+4)});
-      M({stage:'BLK',blk:id,etape:3,as:L,bs:{w:x3.id},pw:place,pl:place+1,label:'Places '+place+' et '+(place+1)});place+=5}
-    else if(t===4||t==='L4'){const b=t==='L4'?[L].concat(pool.splice(0,3)):pool.splice(0,4);f.blocks.push({id,type:t==='L4'?'L4':'M4',from:place,to:place+3});
-      const r1=M({stage:'BLK',blk:id,etape:t==='L4'?2:1,as:b[0],bs:b[3],label:'1er tour'}),r2=M({stage:'BLK',blk:id,etape:1,as:b[1],bs:b[2],label:'1er tour'});
-      M({stage:'BLK',blk:id,etape:t==='L4'?3:2,as:{w:r1.id},bs:{w:r2.id},pw:place,pl:place+1,label:'Places '+place+' et '+(place+1)});
-      M({stage:'BLK',blk:id,etape:t==='L4'?3:2,as:{l:r1.id},bs:{l:r2.id},pw:place+2,pl:place+3,label:'Places '+(place+2)+' et '+(place+3)});place+=4}
-    else if(t===3||t==='L3'){const b=t==='L3'?[L].concat(pool.splice(0,2)):pool.splice(0,3);f.blocks.push({id,type:'G3',from:place,to:place+2,members:b});
-      [[0,1],[0,2],[1,2]].forEach(([x,y],k)=>M({stage:'G',blk:id,gid:id,etape:'1‑3',as:b[x],bs:b[y],label:'Groupe · match '+(k+1)}));place+=3}
-    else if(t===2){const b=pool.splice(0,2);f.blocks.push({id,type:'M2',from:place,to:place+1});M({stage:'BLK',blk:id,etape:1,as:b[0],bs:b[1],pw:place,pl:place+1,label:'Places '+place+' et '+(place+1)});place+=2}
-    else if(t===1){const b=pool.splice(0,1);f.blocks.push({id,type:'S',from:place,to:place,members:b});place+=1}
-  }
-  return finalsAdvance(f);
-}
-function finalsResolve(f,src){
-  if(!src)return null;if(src.p)return src.p;
-  const byId=id=>f.matches.find(m=>m.id===id);
-  if(src.w)return winnerOf(byId(src.w));if(src.l)return loserOf(byId(src.l));
-  const bars=f.matches.filter(m=>m.stage==='BAR'),done=bars.every(m=>winnerOf(m)),rk=id=>f.rank[id]||99;
-  if(src.q!=null){if(src.q<f.direct.length)return f.direct.slice().sort((a,b)=>rk(a)-rk(b))[src.q];if(!done)return null;
-    const all=f.direct.concat(bars.map(winnerOf)).sort((a,b)=>rk(a)-rk(b));return all[src.q]||null}
-  if(src.lb!=null){if(!done)return null;return bars.map(loserOf).sort((a,b)=>rk(a)-rk(b))[src.lb]||null}
-  return null;
-}
-function finalsAdvance(f){
-  for(let pass=0;pass<8;pass++){let ch=false;
-    for(const m of f.matches){for(const k of ['a','b']){const v=finalsResolve(f,m[k+'s']);if(v!==m[k]){m[k]=v;ch=true;if(m.sit){m.sit='';delete m.ha;delete m.hb;m.sd=''}}}}
-    if(!ch)break}
-  return f;
-}
-function groupRank(f,gid){
-  const gm=f.matches.filter(m=>m.gid===gid);if(!gm.length)return null;
-  const blk=(f.blocks||[]).find(b=>b.id===gid);
-  const ids=(blk?blk.members:[]).map(s=>finalsResolve(f,s));
-  if(ids.some(x=>!x))return {rows:[],done:false,first:blk?blk.from:0,pending:true};
-  const R={};ids.forEach((id,i)=>R[id]={id,seed:i,w:0,diff:0,beat:new Set()});
-  let done=true;
-  for(const m of gm){const w=winnerOf(m);if(!w||!R[m.a]||!R[m.b]){done=false;continue}
-    const l=w===m.a?m.b:m.a;R[w].w++;R[w].beat.add(l);
-    if(m.sit==='joue'||m.sit.startsWith('abandon')){R[m.a].diff+=m.ha-m.hb;R[m.b].diff+=m.hb-m.ha}}
-  const rows=Object.values(R);
-  rows.sort((a,b)=>{if(b.w!==a.w)return b.w-a.w;const tied=rows.filter(r=>r.w===a.w);
-    if(tied.length===2){if(a.beat.has(b.id))return -1;if(b.beat.has(a.id))return 1}
-    return (b.diff-a.diff)||(a.seed-b.seed)});
-  return {rows,done,first:blk?blk.from:0};
-}
-function finalPlaces(f){
-  const out=[];if(!f)return out;
-  for(const m of f.matches){const w=winnerOf(m);if(!w)continue;if(m.pw)out.push([m.pw,w]);if(m.pl)out.push([m.pl,loserOf(m)])}
-  for(const b of f.blocks||[]){if(b.type==='G3'){const g=groupRank(f,b.id);if(g&&g.done)g.rows.forEach((r,i)=>out.push([g.first+i,r.id]))}
-    if(b.type==='S'){const id=finalsResolve(f,b.members[0]);if(id)out.push([b.from,id])}}
-  return out.sort((a,b)=>a[0]-b[0]);
-}
-/*ENDLOGIC*/
+(function(){
+'use strict';
+/* ===== Les rubriques du menu =====
+   ready:false → tuile visible mais pas encore ouverte (app en préparation).
+   Pour ajouter une rubrique : ajouter un bloc ici. */
+const MODULES=[
+  {id:'carnet',tag:'Statistiques',title:'Carnet de statistiques',
+   text:'Tes rondes, tes stats trou par trou, ta progression… et celles du club.',
+   url:'carnet/',ready:true,accent:'var(--forest2)',pic:'panier',
+   art:{type:'scores',items:[['3',''],['4',''],['2','b'],['3',''],['5','o'],['3',''],['2','b'],['4','']]},cta:'Ouvrir le carnet'},
+  {id:'tournoi',tag:'Événement du moment',title:'Tournoi interne SCBS',
+   text:'Sailhet Crottes & Birdies Safari',
+   url:'tournoi/',ready:true,accent:'var(--tiger)',tagink:'var(--tiger-ink)',pic:'chasseur',
+   art:{type:'tours',items:['Tour 1','Tour 2','Tour 3','Tour 4','Tour 5','Finale']},cta:'Voir le tournoi'}
+];
+const SOON='Mais qu’est-ce qui se prépare ???';
+/* Dessins en filigrane des tuiles */
+const PICS={chasseur:'<svg class="pic" aria-hidden="true" viewBox="0 0 260 250" stroke="#2b1d12" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"> <ellipse cx="118" cy="236" rx="92" ry="8" fill="#000" opacity=".12" stroke="none"/> <path d="M112 162 L132 206" fill="none" stroke="#f2c6a0" stroke-width="13"/> <path d="M112 162 L132 206" fill="none" stroke="#2b1d12" stroke-width="3" opacity="0"/> <path d="M124 198 h20 q8 0 10 8 l2 8 h-38z" fill="#2f2620"/> <path d="M118 214 h40 q2 0 2 3 v2 q0 2 -2 2 h-40 q-2 0 -2-2 v-2 q0-3 2-3z" fill="#d9c49a"/> <path d="M100 160 L74 198" fill="none" stroke="#f2c6a0" stroke-width="13"/> <path d="M10 232 q-6-10 6-14 h40 q12 4 6 14z" fill="#a8703a"/> <path d="M18 218 q-4-10 8-12 h24 q10 3 6 12z" fill="#b8803f"/> <path d="M26 206 q-2-9 8-10 h10 q8 2 5 10z" fill="#c38b48"/> <path d="M36 196 q2-8 8-6 q-4 1 -3 6" fill="#c38b48" stroke-width="2.5"/> <path d="M18 226 h30 M26 212 h20" fill="none" stroke="#7d4f20" stroke-width="2"/> <path d="M24 186 q-5-6 0-11 q5-5 0-11 M46 182 q-5-6 0-11 q5-5 0-11" fill="none" stroke="#8fbf3a" stroke-width="3"/> <g transform="translate(12 164)"><ellipse cx="0" cy="0" rx="3.5" ry="3" fill="#2b1d12" stroke="none"/><ellipse cx="-3" cy="-4" rx="3" ry="2" fill="#dff3ff" stroke-width="1.2"/><ellipse cx="3" cy="-4" rx="3" ry="2" fill="#dff3ff" stroke-width="1.2"/></g> <path d="M16 170 q6 4 4 10" fill="none" stroke="#2b1d12" stroke-width="1.2" stroke-dasharray="2 3"/> <path d="M50 206 q0-12 12-12 h14 q10 0 12 10 l1 6 h-39z" fill="#2f2620"/> <path d="M49 210 h41 q2 0 2 3 v2 q0 2 -2 2 h-41 q-2 0 -2-2 v-2 q0-3 2-3z" fill="#d9c49a"/> <path d="M90 140 h40 l6 26 q-10 6 -22 2 l-6-12 l-8 14 q-12 2 -20-6z" fill="#b59a62"/> <path d="M92 92 q18-10 36 0 l8 50 q-26 8 -50 0z" fill="#cdb27a"/> <path d="M110 90 l0 52" fill="none" stroke-width="2"/> <path d="M100 104 h8 v10 h-8z M114 104 h8 v10 h-8z" fill="#b59a62" stroke-width="2"/> <path d="M86 138 q24 8 52 0 l1 8 q-27 8 -54 0z" fill="#6b3f1d"/> <rect x="104" y="139" width="12" height="9" rx="2" fill="#e7c34a" stroke-width="2"/> <path d="M68 126 l18 -10 l10 10 l-16 12 q-10 2 -12-12z" fill="#8a5a2b"/> <path d="M88 118 L192 58" fill="none" stroke="#2b1d12" stroke-width="10"/> <path d="M88 118 L192 58" fill="none" stroke="#8d97a0" stroke-width="5"/> <path d="M192 58 q8 12 2 26" fill="none" stroke-width="1.5"/> <path d="M190 84 l8 0 l-1 8 l-6 0z" fill="#c98f4e" stroke-width="2"/> <path d="M96 98 q-10 14 -6 24 l16 0" fill="none" stroke="#cdb27a" stroke-width="11"/> <circle cx="108" cy="121" r="6" fill="#f2c6a0"/> <path d="M126 98 q14 4 24 -4" fill="none" stroke="#cdb27a" stroke-width="11"/> <circle cx="152" cy="90" r="6" fill="#f2c6a0"/> <path d="M86 54 q0-30 28-30 q28 0 28 30 q0 30 -28 32 q-28-2 -28-32z" fill="#f6d2b0"/> <path d="M88 58 q-10-2 -9 8 q1 8 10 6" fill="#f2c6a0"/> <path d="M110 48 q6-4 12 0" fill="none" stroke-width="3"/> <ellipse cx="134" cy="47" rx="8" ry="10" fill="#fff"/> <circle cx="137" cy="44" r="3.5" fill="#2b1d12" stroke="none"/> <path d="M106 38 q8-6 16-2 M128 32 q8-4 16 2" fill="none" stroke="#5a3415" stroke-width="4"/> <ellipse cx="132" cy="62" rx="13" ry="11" fill="#f3a98a"/> <path d="M104 74 q10-10 24-4 q14-6 24 4 q8 6 14 -2 q-2 14 -16 10 q-10-2 -22-2 q-12 0 -22 2 q-14 4 -16-10 q6 8 14 2z" fill="#6b3a1a"/> <path d="M92 40 q4 6 0 10 q-4-4 0-10z" fill="#8fd0ff" stroke-width="1.5"/> <path d="M80 34 q34-12 70 0 q-6 6 -70 0z" fill="#d9c08a"/> <path d="M88 32 q0-24 27-24 q27 0 27 24z" fill="#e6d09c"/> <path d="M88 30 q27 6 54 0" fill="none" stroke="#7a5a2e" stroke-width="5"/> <circle cx="115" cy="8" r="3" fill="#d9c08a" stroke-width="2"/> <g transform="translate(222 36)"> <path d="M-14 4 q0-16 16-16 q14 0 14 14 q0 12 -16 12 q-14 0 -14-10z" fill="#f4c430"/> <path d="M-12 0 q-14-10 -16 4 q8 2 16 0z" fill="#e0a800"/> <circle cx="6" cy="-3" r="2.6" fill="#2b1d12" stroke="none"/> <path d="M15 -1 l9 3 l-9 3z" fill="#f08a24"/> <path d="M16 5 q4 6 0 8 q-3-2 -2-7" fill="#ff6f8a" stroke-width="1.5"/> <path d="M-2 18 l-2 8 M4 18 l2 8" fill="none" stroke-width="2.5"/> </g> <path d="M200 70 l6-4 M212 62 l5-3" fill="none" stroke="#2b1d12" stroke-width="2.5" opacity=".5"/> </svg> ',panier:'<svg class="pic" aria-hidden="true" viewBox="0 0 260 250" stroke="#2b1d12" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"> <ellipse cx="130" cy="238" rx="66" ry="7" fill="#000" opacity=".12" stroke="none"/> <g font-family="Arial Rounded MT Bold,Arial,sans-serif" font-weight="700" stroke="none"> <text x="18" y="52" font-size="34" fill="#2f6fd6">+</text> <text x="206" y="40" font-size="32" fill="#f08a24">%</text> <text x="18" y="150" font-size="30" fill="#7b5cd6">÷</text> <text x="218" y="140" font-size="34" fill="#1f7a4a">×</text> <text x="50" y="100" font-size="26" fill="#7b5cd6">Σ</text> <text x="174" y="216" font-size="28" fill="#2f6fd6">π</text> <text x="34" y="214" font-size="30" fill="#f08a24">=</text> <text x="216" y="188" font-size="28" fill="#1f7a4a">√</text> <text x="104" y="22" font-size="22" fill="#2f6fd6">−</text> </g> <path d="M130 74 V234" fill="none" stroke-width="11"/> <path d="M130 74 V234" fill="none" stroke="#9aa3ab" stroke-width="6"/> <path d="M127 80 V228" fill="none" stroke="#d7dde2" stroke-width="2"/> <path d="M110 234 h40" fill="none" stroke-width="6"/> <g fill="none" stroke="#8d97a0" stroke-width="2.5" stroke-dasharray="4 2"> <path d="M90 66 q16 32 36 62"/><path d="M104 70 q10 30 24 58"/><path d="M118 72 q6 28 12 56"/> <path d="M142 72 q-6 28 -12 56"/><path d="M156 70 q-10 30 -24 58"/><path d="M170 66 q-16 32 -36 62"/> </g> <ellipse cx="130" cy="58" rx="50" ry="10" fill="#b8321f"/> <path d="M80 58 v8 q0 10 50 10 q50 0 50-10 v-8 q0 10 -50 10 q-50 0 -50-10z" fill="#e2442f"/> <path d="M92 70 q38 6 76 0" fill="none" stroke="#ff9b85" stroke-width="3"/> <ellipse cx="130" cy="130" rx="54" ry="11" fill="#7a1f14"/> <path d="M76 130 l10 34 q4 8 44 8 q40 0 44-8 l10-34 q0 11 -54 11 q-54 0 -54-11z" fill="#e2442f"/> <path d="M80 144 q50 14 100 0 l-2 8 q-48 14 -96 0z" fill="#ffffff" stroke-width="2"/> <g fill="none" stroke="#7a1f14" stroke-width="2"><path d="M98 140 l4 30 M116 141 l2 31 M144 141 l-2 31 M162 140 l-4 30"/></g> <path d="M86 136 l6 24" fill="none" stroke="#ff9b85" stroke-width="3"/> <g transform="rotate(-14 200 84)"><ellipse cx="200" cy="84" rx="22" ry="8" fill="#f08a24"/><ellipse cx="200" cy="82" rx="12" ry="3.5" fill="none" stroke="#ffd2a3" stroke-width="2"/></g> <path d="M234 74 l8-3 M230 92 l9 0" fill="none" stroke="#2b1d12" stroke-width="2.5" opacity=".5"/> </svg>'};
 
 const $=s=>document.querySelector(s);
 const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const clone=o=>JSON.parse(JSON.stringify(o));
-const fmtPct=x=>(x>0?'+':'')+(x*100).toFixed(1).replace('.',',')+' %';
-const fmtN=x=>Number.isInteger(x)?String(x):x.toFixed(1).replace('.',',');
-const fmtD=d=>{if(!d)return '';const t=new Date(d+'T12:00:00');return isNaN(t)?d:t.toLocaleDateString('fr-FR',{day:'numeric',month:'short'})};
-const ymd=t=>t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0');
+const linkify=t=>esc(t).replace(/https?:\/\/[^\s<]+[^\s<.,;:!?)]/g,u=>`<a href="${u}" target="_blank" rel="noopener noreferrer">${u}</a>`);
+const fmtD=d=>{if(!d)return'';const t=new Date(d.length===10?d+'T12:00:00':d);return isNaN(t)?d:t.toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'})};
 const fmtDT=d=>{const t=new Date(d);return isNaN(t)?'':t.toLocaleDateString('fr-FR',{day:'numeric',month:'short'})+' à '+t.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})};
-const today=()=>ymd(new Date());
-const addDays=(d,n)=>{const t=new Date(d+'T12:00:00');t.setDate(t.getDate()+n);return ymd(t)};
-const empty=()=>({name:'Sailhet Crottes & Birdies Safari',players:[],matches:[],byes:[],absences:[],tours:[],finals:null});
 
-/* Stockage : en mode admin, le tournoi est enregistré sur cet appareil (BUD.set('tournoi')) et publié en déposant
-   data/tournoi.json sur le site. Pour les joueurs, l'app lit data/tournoi.json en lecture seule.
-   Les éditions précédentes sont rangées dans S.archives (consultables, non modifiables). */
-const PUBPATH='../data/tournoi.json',EXPK='tournoi-export';
-let PUBV=null,pubOK=false,LIVE=null,ARCH=-1;
-let S=empty(),canWrite=false,admin=false,sim=false,realS=null,mode='loading',view='classement',selRound=null,upto=0,proposal=null,swapSel=null,undoStack=[];
-const nm=id=>{const p=S.players.find(x=>x.id===id);return p?p.name:'?'};
-const pl=id=>S.players.find(x=>x.id===id);
-function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2400)}
-function normalize(d){const s=Object.assign(empty(),clone(d||{}));for(const k of['players','matches','byes','absences','tours'])if(!Array.isArray(s[k]))s[k]=[];return s}
-const curS=()=>ARCH>=0?LIVE:S;
-function refreshRights(){canWrite=admin&&mode==='admin'&&(sim||ARCH<0)}
-async function save(next,msg){
-  undoStack.push(clone(S));if(undoStack.length>30)undoStack.shift();
-  next.updatedAt=new Date().toISOString();S=next;
-  if(sim){render();if(msg)toast(msg+' (simulation)');return}
-  if(!BUD.set('tournoi',clone(S))){S=undoStack.pop();render();return}
-  render();if(msg)toast(msg);
+let PUB=null,pubErr=null;           // club.json publié
+const draft=()=>BUD.get('club-brouillon');
+const admin=()=>BUD.isAdmin();
+/* Ce qu'on affiche : le brouillon pour l'admin s'il en a un, sinon la version publiée */
+function current(){const d=admin()&&draft();return d||PUB||{presentation:'',infos:[]}}
+
+/* ---------- menu ---------- */
+function renderTiles(){
+  const g=$('#grid');g.innerHTML='';
+  for(const m of MODULES){
+    const t=document.createElement(m.ready?'a':'div');t.className='tile'+(m.ready?'':' wait');
+    if(m.ready)t.href=m.url;
+    t.style.setProperty('--accent',m.accent);if(m.tagink)t.style.setProperty('--tagink',m.tagink);
+    let art='';
+    if(m.art.type==='scores')art=m.art.items.map(([n,c])=>`<span class="sq ${c}">${esc(n)}</span>`).join('');
+    if(m.art.type==='tours')art=m.art.items.map((x,i,a)=>`<span class="stop${i===a.length-1?' f':''}">${esc(x)}</span>`).join('');
+    const head=`<span class="tag">${esc(m.tag)}</span><h2>${esc(m.title)}</h2><p>${esc(m.text)}</p>`;
+    t.innerHTML=`${m.pic&&PICS[m.pic]?`<div class="head"><div class="headtxt">${head}</div>${PICS[m.pic]}</div>`:head}<div class="art" aria-hidden="true">${art}</div>
+      ${m.ready?'<div class="go solo"><span>Ouvrir →</span></div>':`<div class="go"><span>${esc(m.cta)}</span><span>En préparation</span></div>`}`;
+    g.appendChild(t);
+  }
+  const s=document.createElement('div');s.className='tile soon';s.innerHTML=`<h2>À venir</h2><p>${esc(SOON)}</p>`;g.appendChild(s);
 }
+
+/* ---------- infos ---------- */
+function renderInfos(){
+  const c=current();
+  $('#lead').textContent=c.presentation||'Les apps du club, au même endroit.';
+  $('#adminpill').hidden=!admin();
+  const box=$('#news');
+  if(!PUB&&!draft()&&pubErr){box.innerHTML=`<p class="empty">Infos indisponibles pour le moment (pas de réseau ?).</p>`}
+  else{
+    const list=[...(c.infos||[])].sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+    box.innerHTML=list.length?list.map(i=>`<article class="info"><div class="when">${esc(fmtD(i.date))}</div><h3>${esc(i.titre)}</h3><p class="txt">${linkify(i.texte)}</p>
+      ${admin()?`<div class="tools"><button class="btn" data-edit="${esc(i.id)}">Modifier</button><button class="btn ghost danger" data-del="${esc(i.id)}">Supprimer</button></div>`:''}</article>`).join('')
+      :'<p class="empty">Aucune info pour l’instant.</p>';
+  }
+  $('#infoTools').innerHTML=admin()?'<span class="row"><button class="btn" id="editPres">Modifier la présentation</button><button class="btn pri" id="addInfo">Ajouter une info</button></span>':'';
+  renderPub();
+  const f=[];if(PUB&&PUB.publieLe)f.push('Infos publiées le '+fmtDT(PUB.publieLe));f.push('BUD Central Park');
+  $('#foot').textContent=f.join(' · ');
+}
+
+/* ---------- publication (admin) ---------- */
 function pubState(){
-  const C=curS(),exp=BUD.read(EXPK,null);
-  if(!C.updatedAt&&!PUBV)return{k:'ok',t:'Rien à publier pour l’instant.'};
-  if(PUBV&&C.updatedAt===PUBV)return{k:'ok',t:'À jour : les joueurs voient la même chose que toi.'};
-  if(exp&&exp===C.updatedAt)return{k:'warn',t:'Fichier tournoi.json téléchargé, mais pas encore en ligne : dépose-le dans le dossier data/ du site.'};
-  return{k:'warn',t:'Modifications pas encore publiées : les joueurs voient la version du '+(PUBV?fmtDT(PUBV):'– (rien publié)')+'.'};
-}
-function edList(){const base=curS();return [{i:-1,name:(base.edition||'Édition 2026')+' (en cours)'}].concat((base.archives||[]).map((a,i)=>({i,name:a.name+' (archive)'})))}
-function switchArch(i){
-  if(sim){sim=false;S=realS||S;realS=null}
-  if(i<0){if(ARCH>=0){S=LIVE;LIVE=null}ARCH=-1}
-  else{if(ARCH<0)LIVE=S;const a=(LIVE.archives||[])[i];if(!a)return;ARCH=i;S=normalize(a.data)}
-  undoStack=[];proposal=null;selRound=null;upto=0;refreshRights();render();
-}
-const curRound=()=>Math.max(0,...S.matches.map(m=>m.round),...S.byes.map(b=>b.round),...S.absences.map(b=>b.round));
-const tourInfo=n=>S.tours.find(t=>t.n===n)||{n};
-
-function renderTop(){
-  $('#tname').textContent=S.name||'Tournoi';
-  const cr=curRound();
-  const strip=[];
-  for(let r=1;r<=ROUNDS;r++){
-    const ms=S.matches.filter(m=>m.round===r),done=ms.filter(m=>m.sit).length;
-    const t=tourInfo(r);
-    const sub=!ms.length&&!S.byes.some(b=>b.round===r)?'à venir':done===ms.length?'terminé':`${done}/${ms.length} joués`;
-    strip.push(`<div class="hole${r===cr&&done<ms.length?' now':''}"><b>Tour ${r}</b><span>${esc(sub)}${t.deadline&&done<ms.length?' · '+esc(fmtD(t.deadline)):''}</span><div class="bar"><i style="width:${ms.length?Math.round(done/ms.length*100):0}%"></i></div></div>`);
+  const d=draft();if(!d)return{k:'ok',t:'Infos à jour : les joueurs voient la même chose que toi.'};
+  if(d.exporteLe&&d.modifieLe<=d.exporteLe){
+    if(PUB&&PUB.publieLe===d.exporteLe)return{k:'ok',t:'Infos à jour : les joueurs voient la même chose que toi.'};
+    return{k:'warn',t:'Fichier club.json téléchargé le '+fmtDT(d.exporteLe)+', mais pas encore en ligne.'};
   }
-  const fm=S.finals?S.finals.matches.filter(m=>m.stage!=='S'):[];
-  const fd=fm.filter(m=>winnerOf(m)).length;
-  strip.push(`<div class="hole"><b>Finale</b><span>${S.finals?fd+'/'+fm.length+' joués':'après le tour 5'}</span><div class="bar"><i style="width:${fm.length?Math.round(fd/fm.length*100):0}%"></i></div></div>`);
-  $('#strip').innerHTML=strip.join('');
-  const st=sim?'Simulation':ARCH>=0?'Archive · consultation':mode==='admin'?'Mode admin'+(pubState().k==='warn'?' · non publié':''):'';
-  $('#status').textContent=st;
-  $('#tabG').style.display=admin&&mode==='admin'?'':'none';
-  const eds=edList();
-  $('#edBar').innerHTML=(sim?`<div class="simbar"><b>Simulation</b><span>Rien n’est enregistré : saisis les résultats que tu veux, publie les tours, lance la phase finale.</span><span class="sp"></span><button class="btn" id="simFill">Compléter au hasard les matchs à jouer</button><button class="btn" id="simReset">Repartir de la situation réelle</button><button class="btn acc" id="simExit">Quitter la simulation</button></div>`:'')
-    +(eds.length>1?`<div class="edrow"><label for="edSel">Édition</label><select id="edSel">${eds.map(e=>`<option value="${e.i}" ${e.i===ARCH?'selected':''}>${esc(e.name)}</option>`).join('')}</select></div>`:'');
+  return{k:'warn',t:'Tu as des modifications visibles seulement par toi.'};
+}
+function renderPub(){
+  const box=$('#pub');box.hidden=!admin();if(!admin())return;
+  const s=pubState(),d=draft();
+  if(s.k==='ok'){box.innerHTML=`<p class="pubmini">✓ ${esc(s.t)}</p>`;return}
+  box.innerHTML=`<div class="pubbox"><b>Publier tes modifications</b><p class="small">${esc(s.t)} Pour que tout le monde les voie : télécharge <b>club.json</b> et dépose-le dans le dossier <b>data</b> sur GitHub.</p>
+   <div class="row"><button class="btn acc" id="doPub">Télécharger club.json</button><a class="btn" href="${esc(BUD.UPLOAD_URL)}" target="_blank" rel="noopener noreferrer">Ouvrir GitHub (dossier data) ↗</a><button class="btn ghost" id="dropDraft">Annuler mes modifications</button></div></div>`;
+}
+function startDraft(){
+  let d=draft();if(d)return d;
+  const p=PUB||{presentation:'',infos:[]};
+  d={base:p.publieLe||null,modifieLe:new Date().toISOString(),presentation:p.presentation||'',infos:JSON.parse(JSON.stringify(p.infos||[]))};
+  return d;
+}
+function saveDraft(d){d.modifieLe=new Date().toISOString();BUD.set('club-brouillon',d);renderInfos()}
+async function publish(){
+  const d=draft();if(!d)return;
+  const now=new Date().toISOString();
+  const out={format:'bud-club',version:1,publieLe:now,presentation:d.presentation,infos:d.infos};
+  await BUD.saveFile(out,'club.json',{pretty:true});
+  d.exporteLe=now;d.modifieLe=now;BUD.set('club-brouillon',d);renderInfos();
+  BUD.toast('club.json téléchargé : dépose-le dans data/ sur le site');
+}
+/* Le brouillon est supprimé tout seul quand sa version est en ligne */
+function cleanDraft(){const d=draft();if(d&&d.exporteLe&&PUB&&PUB.publieLe===d.exporteLe&&d.modifieLe<=d.exporteLe)BUD.remove('app:club-brouillon')}
+
+/* ---------- fenêtres ---------- */
+function open(html){$('#dlg').innerHTML=html;$('#ov').classList.add('on');const f=$('#dlg').querySelector('input,textarea,button');if(f)f.focus()}
+function close(){$('#ov').classList.remove('on');$('#dlg').innerHTML=''}
+
+function infoDlg(id){
+  const d=startDraft();const i=id?d.infos.find(x=>x.id===id):{titre:'',texte:'',date:new Date().toISOString().slice(0,10)};
+  open(`<h3 id="dlgT">${id?'Modifier l’info':'Nouvelle info'}</h3>
+   <label for="iT">Titre</label><input type="text" id="iT" value="${esc(i.titre)}">
+   <label for="iD">Date</label><input type="date" id="iD" value="${esc(i.date)}">
+   <label for="iX">Texte</label><textarea id="iX">${esc(i.texte)}</textarea>
+   <p class="small">Les liens (https://…) deviennent cliquables. Visible par tous seulement après publication.</p>
+   <p class="err" id="iE" hidden></p>
+   <div class="row" style="margin-top:14px"><span style="flex:1"></span><button class="btn ghost" data-close>Annuler</button><button class="btn pri" id="iS">Enregistrer</button></div>`);
+  $('#iS').onclick=()=>{const t=$('#iT').value.trim();if(!t){$('#iE').hidden=false;$('#iE').textContent='Indique un titre.';return}
+    const v={id:id||BUD.uid('info'),titre:t,date:$('#iD').value||new Date().toISOString().slice(0,10),texte:$('#iX').value.trim()};
+    if(id)d.infos=d.infos.map(x=>x.id===id?v:x);else d.infos.push(v);
+    close();saveDraft(d);BUD.toast('Info enregistrée (pas encore publiée)')};
+}
+function presDlg(){
+  const d=startDraft();
+  open(`<h3 id="dlgT">Présentation du club</h3><p class="small">Texte affiché sous « BUD Central Park », en haut de l’accueil.</p>
+   <label for="pX">Présentation</label><textarea id="pX" style="min-height:110px">${esc(d.presentation)}</textarea>
+   <div class="row" style="margin-top:14px"><span style="flex:1"></span><button class="btn ghost" data-close>Annuler</button><button class="btn pri" id="pS">Enregistrer</button></div>`);
+  $('#pS').onclick=()=>{d.presentation=$('#pX').value.trim();close();saveDraft(d);BUD.toast('Présentation enregistrée (pas encore publiée)')};
 }
 
-function standingsTable(rows,opts){
-  opts=opts||{};
-  const nR=Math.max(ROUNDS,rows.nR);
-  const qz=opts.qual||qualify(rows),QD=new Set(qz.direct),QB=new Set(qz.barP);
-  return `<div class="stdw"><table class="std"><thead><tr><th>#</th><th>Joueur</th><th>Forme</th><th class="c">Pts</th><th class="c"><span class="lg">Buchholz</span><span class="sm">Buch.</span></th><th class="c">Diff. trous</th><th class="c">Trous gagnés</th><th class="num hide-s">J</th><th class="num hide-s">V‑N‑D</th></tr></thead><tbody>${rows.map(r=>{
-    const qc=QD.has(r.id)?' qd':QB.has(r.id)?' qb':'';
-    const form=Array.from({length:ROUNDS},(_,i)=>{const f=r.form[i+1]||'';const fut=i+1>rows.nR;return `<i class="${fut?'fut':f==='·'?'pend':f}" title="Tour ${i+1}${fut?' (à venir)':''}">${f==='·'||fut?'':esc(f)}</i>`}).join('');
-    const warn=r.F>=2&&r.p.status!=='retire'?' <span class="pill late">2 forfaits</span>':'';
-    return `<tr data-p="${esc(r.id)}"><td class="rk"><span class="rkn${qc}" title="${qc===' qd'?'Qualifié pour les demi‑finales':qc===' qb'?'Barrage pour la qualification':''}">${r.rank}</span></td><td class="nm">${esc(r.p.name)}<span class="tee ${esc(r.p.tee)}" title="Départ ${esc(TEES[r.p.tee]||'')}"></span>${r.p.status==='retire'?' <span class="pill">retiré</span>':''}${warn}</td><td><span class="form">${form}</span></td><td class="c"><b>${r.pts}</b>${Math.abs(r.bval-r.pts)>1e-9?`<span class="abs" title="Valeur prise en compte dans le Buchholz de ses adversaires">(${fmtN(r.bval)})</span>`:''}</td><td class="c">${fmtN(r.buch)}</td><td class="c">${fmtPct(r.diffPct)}<span class="abs">(${r.diff>0?'+':''}${r.diff})</span></td><td class="c">${(r.winPct*100).toFixed(1).replace('.',',')} %<span class="abs">(${r.hw})</span></td><td class="num hide-s">${r.J}</td><td class="num hide-s">${r.V}‑${r.N}‑${r.D}</td></tr>`}).join('')}</tbody></table></div>`;
+const APPNAMES={carnet:'Carnet de statistiques','carnet-club':'Base du club (admin)',tournoi:'Tournoi interne','club-brouillon':'Infos du club (brouillon admin)'};
+async function mineDlg(){
+  const inst=BUD.installMode(),last=BUD.lastBackup(),per=await BUD.persisted(),list=BUD.apps();
+  const instHTML=inst==='installee'?'<p>✓ L’app est installée sur cet appareil.</p>'
+    :inst==='bouton'?'<p>Installe l’app pour l’ouvrir comme une vraie app, même sans réseau.</p><button class="btn pri" id="mInst">Installer l’app</button>'
+    :inst==='ios'?'<p>Sur iPhone / iPad, dans Safari : bouton <b>Partager</b> (carré avec une flèche), puis <b>« Sur l’écran d’accueil »</b>. Installée, l’app protège mieux tes données.</p>'
+    :'<p>Dans le menu du navigateur, choisis <b>« Installer l’application »</b> ou <b>« Ajouter à l’écran d’accueil »</b>.</p>';
+  open(`<h3 id="dlgT">Mes données</h3>
+   <p class="small">Tes saisies restent sur cet appareil. Personne d’autre ne les voit, sauf si tu envoies ta sauvegarde au club.</p>
+   <h4>Installer sur cet appareil</h4>${instHTML}
+   <h4>Sauvegarder</h4>
+   <p>Crée un fichier avec toutes tes données (à t’envoyer par mail ou WhatsApp). Il sert à les retrouver sur un autre appareil ou après un effacement.</p>
+   <p class="small">Dernière sauvegarde : ${last?esc(fmtDT(last)):'jamais'}${list.length?' · Contenu : '+list.map(a=>esc(APPNAMES[a]||a)).join(', '):' · aucune donnée pour l’instant'}</p>
+   <button class="btn pri" id="mSave" ${list.length?'':'disabled'}>Sauvegarder mes données</button>
+   <h4>Restaurer</h4>
+   <p>Choisis un fichier de sauvegarde : son contenu est <b>ajouté</b> à ce qui est déjà ici, rien n’est écrasé.</p>
+   <input type="file" id="mFile" accept=".json,application/json" hidden><button class="btn" id="mRest">Choisir une sauvegarde…</button>
+   <div id="mRep"></div>
+   ${per===false?'<p class="small">Le navigateur n’a pas confirmé la protection des données : installe l’app et fais des sauvegardes régulières.</p>':''}
+   <hr>
+   <details${admin()?' open':''}><summary style="cursor:pointer;font-weight:600;min-height:36px">Organisation du club</summary>
+    <label class="switch"><input type="checkbox" id="mAdm" ${admin()?'checked':''}> Mode admin sur cet appareil</label>
+    <p class="small">Affiche les outils pour modifier les infos, intégrer les sauvegardes des joueurs et publier. Seul l’admin a accès au site en ligne : activer ce mode ailleurs ne permet de rien publier.</p></details>
+   <div class="row" style="margin-top:16px"><span style="flex:1"></span><button class="btn" data-close>Fermer</button></div>`);
+  const ib=$('#mInst');if(ib)ib.onclick=async()=>{if(await BUD.install()){BUD.toast('App installée');close()}};
+  $('#mSave').onclick=async()=>{const r=await BUD.saveBackup();if(r!=='annulé'){BUD.toast(r==='partagé'?'Sauvegarde envoyée':'Sauvegarde téléchargée');mineDlg()}};
+  $('#mRest').onclick=()=>$('#mFile').click();
+  $('#mFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;
+    try{const rep=BUD.restore(await BUD.readFile(f));
+      $('#mRep').innerHTML='<p class="status ok">Sauvegarde intégrée :</p><ul class="list">'+rep.map(r=>`<li>${esc(APPNAMES[r.app]||r.app)} : ${esc(r.report)}</li>`).join('')+'</ul>';renderInfos()}
+    catch(err){$('#mRep').innerHTML=`<p class="err">${esc(err.message)}</p>`}};
+  $('#mAdm').onchange=e=>{BUD.setAdmin(e.target.checked);renderInfos();BUD.toast(e.target.checked?'Mode admin activé':'Mode admin désactivé')};
 }
 
-function vClassement(){
-  if(!S.players.length)return emptyState();
-  const cr=curRound();if(!upto||upto>cr)upto=cr;
-  const rows=standings(S,upto);
-  const chips=Array.from({length:cr},(_,i)=>`<button class="chip" data-upto="${i+1}" aria-pressed="${upto===i+1}">${i+1===cr?'Actuel':'Après T'+(i+1)}</button>`).join('');
-  return `<div class="row" style="margin-bottom:14px"><h2>Classement général</h2><span class="sp"></span><div class="chips">${chips}</div></div>
-  ${(()=>{const q=S.finals&&upto===curRound()?{direct:S.finals.direct,barP:S.finals.bar}:qualify(rows);return `<div class="qleg"><span><span class="rkn qd">1</span> qualifié pour les demi‑finales</span>${q.barP.length?'<span><span class="rkn qb">5</span> barrage (égalité de points pour la dernière place qualificative)</span>':''}<span class="mute">${S.finals?'Situation de la phase finale.':'Selon le classement '+(upto===curRound()?'actuel':'après le tour '+upto)+'.'}</span></div>`+standingsTable(rows,{qual:q})})()}
-  <p class="small mute">Les adultes au départ blanc ne sont pas éligibles aux demi‑finales. Pastille = départ : <span class="tee bleu"></span> bleu <span class="tee blanc"></span> blanc <span class="tee rouge"></span> rouge. Forme : V victoire, N nul, D défaite, F forfait, B bye, A absence. Points entre parenthèses : valeur retenue pour le Buchholz des adversaires d’un joueur absent, forfait ou retiré. Clique un joueur pour sa fiche.</p>`;
-}
-
-function matchCard(m,opts){
-  opts=opts||{};
-  const o=m.sit?outcome(m):null;const w=winnerOf(m);
-  const late=!m.sit&&opts.deadline&&opts.deadline<today();
-  const F=opts.f,ready=!!(m.a&&m.b);
-  const side=(id,h,real,isA)=>{if(!id)return `<div class="pl mute"><span>${esc(F?srcLabel(F,isA?m.as:m.bs):'?')}</span></div>`;const cls=!m.sit?'':w===id?'w':w?'l':'';
-    let sc='';if(m.sit==='joue'||m.sit==='abandonA'||m.sit==='abandonB')sc=h;else if(m.sit&&m.sit.startsWith('forfait'))sc=(m.sit==='forfaitA')===isA?'F':'';else if(m.sit==='double')sc='F';
-    return `<div class="pl ${cls}"><span>${esc(nm(id))}${real?`<span class="real">${esc(real)}</span>`:''}</span><b>${esc(sc)}</b></div>`};
-  const course=m.sit&&!m.sit.startsWith('forfait')&&m.sit!=='double'?`<span class="pill ${m.course==='Tigre'?'t':m.course==='Tigrou'?'t2':''}">${esc(m.course||'')} · ${+m.holes||0} trous</span>`:'';
-  const tag=!m.sit?(late?'<span class="pill late">en retard</span>':'<span class="pill">à jouer</span>'):m.sit==='joue'?(o.res==='d'?'<span class="pill">nul</span>':''):`<span class="pill">${esc(SITS[m.sit])}</span>`;
-  const sd=m.sd&&m.sit==='joue'&&+m.ha===+m.hb?'<span class="pill t">mort subite</span>':'';
-  const et=m.etape!=null&&opts.f?`<span class="pill">Étape ${esc(m.etape)}</span>`:'';
-  const tag2=!ready?'<span class="pill">en attente</span>':tag;
-  return `<div class="card match${!m.sit?' todo':''}${late?' lt':''}"><div class="hd"><b>${esc(opts.title||m.label||'')}</b><span class="sp"></span>${et}${course}${tag2}${sd}</div>
-   <div class="bd">${side(m.a,m.ha,m.sa,true)}${side(m.b,m.hb,m.sb,false)}</div>
-   <div class="meta">${m.date?`<span class="mute">Joué le ${esc(fmtD(m.date))}</span>`:''}<span class="sp"></span>${canWrite&&ready&&!opts.preview?`<button class="btn ghost" data-edit="${esc(m.id)}">${m.sit?'Modifier':'Saisir le score'}</button>`:''}</div>${m.notes?`<div class="small mute nt">${esc(m.notes)}</div>`:''}${sim&&ready&&!m.sit&&!opts.preview?`<div class="quick"><button class="btn" data-quick="${esc(m.id)}|a">${esc(nm(m.a))} gagne</button>${m.stage?'':`<button class="btn" data-quick="${esc(m.id)}|d">Nul</button>`}<button class="btn" data-quick="${esc(m.id)}|b">${esc(nm(m.b))} gagne</button></div>`:''}</div>`;
-}
-
-function vTours(){
-  if(!S.players.length)return emptyState();
-  const cr=curRound();if(selRound==null||selRound>cr)selRound=cr||1;
-  const chips=Array.from({length:cr},(_,i)=>`<button class="chip" data-round="${i+1}" aria-pressed="${selRound===i+1}">Tour ${i+1}</button>`).join('');
-  let h=`<div class="row" style="margin-bottom:14px"><h2>Tours &amp; matchs</h2><span class="sp"></span><div class="row">${chips}</div></div>`;
-  if(cr){
-    const t=tourInfo(selRound),ms=S.matches.filter(m=>m.round===selRound);
-    const byes=S.byes.filter(b=>b.round===selRound),abs=S.absences.filter(b=>b.round===selRound);
-    h+=`<div class="row small" style="margin-bottom:12px"><span>${t.published?'Publié le '+esc(fmtD(t.published)):''}${t.deadline?' · à jouer avant le <b>'+esc(fmtD(t.deadline))+'</b>':''}</span>${byes.length?`<span class="pill ok">Bye : ${byes.map(b=>esc(nm(b.p))).join(', ')}</span>`:''}${abs.length?`<span class="pill">Absent${abs.length>1?'s':''} : ${abs.map(b=>esc(nm(b.p))).join(', ')}</span>`:''}<span class="sp"></span>
-    ${canWrite?`<button class="btn" data-copy="${selRound}">Copier l’annonce</button><button class="btn" data-dates="${selRound}">Dates</button>${ms.every(m=>!m.sit)&&selRound===cr?`<button class="btn ghost" data-delround="${selRound}">Annuler ce tour</button>`:''}`:''}</div>
-    <div class="grid">${ms.map((m,i)=>matchCard(m,{deadline:t.deadline,title:'Match '+(i+1)})).join('')}</div>`;
-  }
-  if(cr<ROUNDS&&!S.finals)h+=prepPanel(cr);
-  h+=`<div class="sec"><h2>Grille des rencontres</h2><p class="small mute">Score du joueur en ligne contre le joueur en colonne (trous gagnés).</p>${crossGrid()}</div>`;
-  return h;
-}
-
-function prepPanel(cr){
-  const nextR=cr+1;
-  if(!proposal||proposal.round!==nextR){proposal=proposeRound(S,[],nextR)}
-  const pending=S.matches.filter(m=>m.round===cr&&!m.sit).length;
-  const st=standings(S),rk={};st.forEach(r=>rk[r.id]=r.rank);
-  const met=metSet(S);
-  const absentBox=canWrite?`<details style="margin:10px 0"><summary class="small" style="cursor:pointer;min-height:32px">Absences annoncées pour le tour ${nextR} (${proposal.absent.length})</summary><div class="row" style="margin-top:8px">${st.filter(r=>r.p.status!=='retire').map(r=>`<label class="chip" style="margin:0;display:inline-flex;gap:6px;align-items:center"><input type="checkbox" data-abs="${esc(r.id)}" ${proposal.absent.includes(r.id)?'checked':''} style="width:auto;min-height:0">${esc(r.p.name)}</label>`).join('')}</div></details>`:'';
-  const rows=proposal.pairs.map(([a,b],i)=>{const rem=met.has(a+'|'+b);
-    return `<tr><td class="c">${i+1}</td><td><span class="${canWrite?'swap':''}${swapSel===a?' sel':''}" data-sw="${esc(a)}">${esc(nm(a))}</span> <span class="mute small rk2">${rk[a]}e</span></td><td><span class="${canWrite?'swap':''}${swapSel===b?' sel':''}" data-sw="${esc(b)}">${esc(nm(b))}</span> <span class="mute small rk2">${rk[b]}e</span></td><td class="c hide-s">${Math.abs(rk[a]-rk[b])}</td><td>${rem?'<span class="pill late">déjà joué</span>':''}</td></tr>`}).join('');
-  return `<div class="sec panel"><div class="row"><h2>${nextR===1?'Tirage du tour 1':'Prévision du tour '+nextR}</h2><span class="sp"></span>${canWrite?`<button class="btn" id="regen">${nextR===1?'Nouveau tirage':'Recalculer'}</button><button class="btn acc" id="publish">Publier le tour ${nextR}</button>`:''}</div>
-   <p class="small mute">${nextR===1?'Tirage au sort intégral, sans tête de série.':'Calcul exhaustif : joueurs proches au classement, aucune revanche, bye au moins bien classé qui n’en a pas encore eu.'}${pending?` <b>Attention : ${pending} match${pending>1?'s':''} du tour ${cr} pas encore saisi${pending>1?'s':''}</b>, la prévision changera.`:''}${canWrite?' Pour ajuster à la main : clique un joueur puis un autre pour les échanger.':''}</p>
-   ${canWrite?`<div class="dur"><label for="pDays">Durée du tour</label><span class="dd"><input id="pDays" type="number" min="1" max="90" inputmode="numeric" value="${proposal.days||21}"> jours</span><span class="small mute">à jouer avant le <b id="pEnd">${esc(fmtD(addDays(today(),proposal.days||21)))}</b></span></div>`:''}
-   ${absentBox}
-   <div class="scroll"><table class="prs"><thead><tr><th class="c">N°</th><th>Joueur A</th><th>Joueur B</th><th class="c hide-s">Écart</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>
-   ${proposal.bye?`<p><span class="pill ok">Bye : ${esc(nm(proposal.bye))}</span> <span class="small mute">3 points, Buchholz = moyenne de ses adversaires</span></p>`:''}</div>`;
-}
-
-function crossGrid(){
-  const ps=standings(S).map(r=>r.p);
-  const cell=(a,b)=>{if(a===b)return '<td class="self"></td>';
-    const m=S.matches.find(m=>(m.a===a&&m.b===b)||(m.a===b&&m.b===a));if(!m)return '<td></td>';
-    if(!m.sit)return '<td class="mute">T'+m.round+'</td>';
-    const w=winnerOf(m),isA=m.a===a;
-    const txt=m.sit.startsWith('forfait')||m.sit==='double'?'F':(isA?m.ha+'–'+m.hb:m.hb+'–'+m.ha);
-    return `<td class="${w===a?'w':w?'l':'d'}" title="Tour ${m.round}">${esc(txt)}</td>`};
-  return `<div class="scroll"><table class="x"><thead><tr><th></th>${ps.map(p=>`<th title="${esc(p.name)}">${esc(p.name.slice(0,3))}</th>`).join('')}</tr></thead><tbody>${ps.map(a=>`<tr><th style="text-align:left">${esc(a.name)}</th>${ps.map(b=>cell(a.id,b.id)).join('')}</tr>`).join('')}</tbody></table></div>`;
-}
-
-function buchBox(r,open){
-  const rows=r.buchDetail.map(d=>{const why=[];if(d.forfR.length)why.push('forfait au tour'+(d.forfR.length>1?'s ':' ')+d.forfR.sort((a,b)=>a-b).join(', '));if(d.absR.length)why.push('absent au tour'+(d.absR.length>1?'s ':' ')+d.absR.sort((a,b)=>a-b).join(', '));if(d.ret!=null)why.push('retiré après le tour '+d.ret);
-    return `<tr><td>T${d.round}</td><td>${esc(nm(d.id))}${why.length?`<span class="abs" style="text-align:left">${esc(why.join(' · '))} : ${d.pts} pts + ${esc(fmtN(d.v-d.pts))} de moyenne</span>`:''}</td><td class="num">${fmtN(d.v)}</td></tr>`}).join('')
-   +r.byeDetail.map(d=>`<tr><td>T${d.round}</td><td>Bye <span class="mute small">(moyenne des adversaires)</span></td><td class="num">${fmtN(d.v)}</td></tr>`).join('');
-  return `<details class="bz"${open?' open':''}><summary>Détail du Buchholz (${fmtN(r.buch)})</summary>${rows?`<table><tbody>${rows}<tr><td></td><td><b>Total</b></td><td class="num"><b>${fmtN(r.buch)}</b></td></tr></tbody></table><p class="small mute" style="margin:4px 0 0">Points de match actuels de chaque adversaire rencontré. Si un adversaire a été absent, forfait ou s’est retiré, sa valeur inclut sa moyenne par match joué pour chaque tour manqué (art. 11, 12 et 14).</p>`:'<p class="small mute">Aucun adversaire rencontré pour l’instant.</p>'}</details>`;
-}
-function statusPills(r){
-  const ps=[],cr=curRound();
-  if(r.p.status==='retire')ps.push(`<span class="pill late">Retiré après le tour ${esc(r.p.retiredAfter??'?')}</span>`);
-  for(const y of S.absences.filter(x=>x.p===r.id).sort((a,b)=>a.round-b.round))ps.push(`<span class="pill t">Absent tour ${y.round}${y.round===cr?' (en cours)':''}</span>`);
-  for(const y of S.byes.filter(x=>x.p===r.id))ps.push(`<span class="pill ok">Bye tour ${y.round}</span>`);
-  const f=S.matches.filter(m=>(m.sit==='forfaitA'&&m.a===r.id)||(m.sit==='forfaitB'&&m.b===r.id)||(m.sit==='double'&&(m.a===r.id||m.b===r.id))).map(m=>m.round).sort((a,b)=>a-b);
-  if(f.length)ps.push(`<span class="pill late">Forfait tour${f.length>1?'s':''} ${f.join(', ')}</span>`);
-  return ps.length?`<div class="row" style="gap:6px;margin-bottom:8px">${ps.join('')}</div>`:'';
-}
-function vJoueurs(){
-  if(!S.players.length)return emptyState();
-  const st=standings(S);
-  return `<div class="row" style="margin-bottom:14px"><h2>Joueurs</h2><span class="sp"></span>${canWrite?'<button class="btn pri" id="addP">Ajouter un joueur</button>':''}</div>
-  <div class="grid">${st.map(r=>{const next=S.matches.find(m=>!m.sit&&(m.a===r.id||m.b===r.id));
-   return `<div class="card pc" data-p="${esc(r.id)}"><div class="hd"><h3>${esc(r.p.name)}<span class="tee ${esc(r.p.tee)}"></span></h3><span class="sp"></span><span class="small mute">${esc(TEES[r.p.tee]||'')}</span></div><div class="bd">${statusPills(r)}
-   <div class="kpi"><div class="rkb"><span>Classement</span><b>${r.rank}e · ${r.pts} pts</b>${Math.abs(r.bval-r.pts)>1e-9?`<span>(${fmtN(r.bval)} pour le Buchholz de ses adversaires)</span>`:''}</div><div><span>Buchholz</span><b>${fmtN(r.buch)}</b></div><div><span>Diff. trous</span><b>${fmtPct(r.diffPct)}</b> <span style="display:inline" class="mute">(${r.diff>0?'+':''}${r.diff})</span></div><div><span>Trous gagnés</span><b>${(r.winPct*100).toFixed(1).replace('.',',')} %</b> <span style="display:inline" class="mute">(${r.hw})</span></div></div>
-   <div class="small mute" style="margin-top:8px">${r.V} V · ${r.N} N · ${r.D} D</div>
-   <div class="small" style="margin-top:6px">${r.p.status==='retire'?'Retiré':S.absences.some(x=>x.p===r.id&&x.round===curRound())?'Absent au tour '+curRound():S.byes.some(x=>x.p===r.id&&x.round===curRound())?'Bye au tour '+curRound()+' (3 points)':next?'Prochain match : <b>'+esc(nm(next.a===r.id?next.b:next.a))+'</b> (tour '+next.round+')':'Aucun match en attente'}</div>${buchBox(r)}</div></div>`}).join('')}</div>`;
-}
-
-function playerSheet(id){
-  const p=pl(id);if(!p)return;
-  const st=standings(S),r=st.find(x=>x.id===id);
-  const cr=Math.min(curRound(),ROUNDS);
-  const prog=[];for(let k=1;k<=cr;k++){const row=standings(S,k).find(x=>x.id===id);prog.push(row?row.rank:null)}
-  const ms=S.matches.filter(m=>m.a===id||m.b===id).sort((a,b)=>a.round-b.round);
-  const lines=ms.map(m=>{const isA=m.a===id,opp=isA?m.b:m.a,w=winnerOf(m);
-    const sc=!m.sit?'à jouer':m.sit==='joue'||m.sit.startsWith('abandon')?(isA?m.ha+'–'+m.hb:m.hb+'–'+m.ha):SITS[m.sit];
-    const res=!m.sit?'':w===id?'V':w?'D':'N';
-    return `<tr><td>T${m.round}</td><td>${esc(nm(opp))}</td><td><span class="form"><i class="${res}">${res}</i></span></td><td class="num">${esc(sc)}</td><td class="hide-s">${m.sit&&m.course?esc(m.course):''}</td><td class="hide-s mute">${esc((isA?m.sa:m.sb)||'')}</td></tr>`}).join('');
-  const byes=S.byes.filter(b=>b.p===id).map(b=>`<tr><td>T${b.round}</td><td colspan="5" class="mute">Bye (3 points)</td></tr>`).join('');
-  openDlg(`<div class="row"><h3>${esc(p.name)}<span class="tee ${esc(p.tee)}"></span></h3><span class="sp"></span>${canWrite?`<button class="btn ghost" data-editp="${esc(id)}">Modifier</button>`:''}<button class="btn ghost" data-close>Fermer</button></div>
-  <div style="margin-top:8px">${statusPills(r)}</div>
-  <div class="small mute">Départ ${esc(TEES[p.tee]||'')}${p.notes?' · '+esc(p.notes):''}${p.status==='retire'?' · retiré après le tour '+esc(p.retiredAfter??'?'):''}</div>
-  <div class="two" style="margin:14px 0"><div class="card"><div class="small mute">Classement</div><b style="font:600 30px Fredoka">${r.rank}e</b> <span class="mute">${r.pts} pts${Math.abs(r.bval-r.pts)>1e-9?' ('+fmtN(r.bval)+' pour le Buchholz de ses adversaires)':''} · Buchholz ${fmtN(r.buch)}</span></div>
-  <div class="card"><div class="small mute">Trous</div><b style="font:600 30px Fredoka">${r.hw}–${r.hl}</b> <span class="mute">sur ${r.hp} joués (${fmtPct(r.diffPct)})</span></div></div>
-  ${buchBox(r)}
-  ${prog.length>1?'<div class="small mute">Évolution au classement</div><div class="fig" id="prog"><svg></svg></div>':''}
-  <div class="scroll"><table><thead><tr><th>Tour</th><th>Adversaire</th><th></th><th class="num">Score</th><th class="hide-s">Parcours</th><th class="hide-s">Score réel</th></tr></thead><tbody>${lines}${byes}</tbody></table></div>`);
-  if(prog.length>1){const s=$('#prog svg'),n=S.players.length;
-    const draw=()=>{const W=s.clientWidth,H=s.clientHeight;if(!W)return;const px=i=>28+i*(W-56)/(prog.length-1),py=v=>30+(v-1)*(H-52)/Math.max(1,n-1);
-      s.innerHTML=`<line x1="20" x2="${W-20}" y1="${py(1)}" y2="${py(1)}" stroke="currentColor" opacity=".15"/><polyline fill="none" stroke="var(--tiger)" stroke-width="3" points="${prog.map((v,i)=>px(i)+','+py(v)).join(' ')}"/>`+prog.map((v,i)=>`<circle cx="${px(i)}" cy="${py(v)}" r="5" fill="var(--forest2)"/><text x="${px(i)}" y="${py(v)-10}" text-anchor="middle" font-size="13" fill="currentColor">${v}e</text><text x="${px(i)}" y="${H-2}" text-anchor="middle" font-size="12" fill="currentColor" opacity=".6">T${i+1}</text>`).join('')};
-    draw();const ro=new ResizeObserver(draw);ro.observe(s)}
-}
-
-function srcLabel(f,src){
-  if(!src)return '?';const v=finalsResolve(f,src);if(v)return nm(v);
-  const lab=id=>{const m=f.matches.find(x=>x.id===id);if(!m)return '?';return m.a&&m.b?nm(m.a)+' – '+nm(m.b):(m.label||'match')};
-  if(src.w)return 'Vainqueur '+lab(src.w);if(src.l)return 'Perdant '+lab(src.l);
-  const nb=f.nbar||0;
-  if(src.q!=null){if(nb===1)return 'Vainqueur du barrage';return src.q===3?'Vainqueur de barrage le moins bien classé':'Vainqueur de barrage le mieux classé'}
-  if(src.lb!=null){if(nb===1)return 'Perdant du barrage';return src.lb===0?'Perdant de barrage le mieux classé':'Perdant de barrage le moins bien classé'}
-  return '?';
-}
-const BLKTYPE={M4:['mini‑tableau','1er contre 4e et 2e contre 3e, puis les vainqueurs entre eux et les perdants entre eux.'],
-  L4:['mini‑tableau','Le perdant du barrage est tête de série : il commence contre le moins bien classé du bloc.'],
-  L5:['bloc de 5','Le perdant du barrage entre directement dans le match pour la meilleure place du bloc ; les quatre autres jouent un 1er tour puis un croisement.'],
-  G3:['groupe de 3','Chacun joue les deux autres (étapes 1 à 3). Classement : victoires, puis match direct entre deux ex æquo ; si les trois ont 1 victoire, différence de trous dans le groupe, puis rang au Swiss Draw.'],
-  M2:['match de classement',''],S:['sans adversaire','']};
-function vFinale(){
-  if(!S.players.length)return emptyState();
-  const preview=!S.finals,f=preview?finalsInit(S):S.finals,cr=curRound();
-  const done=cr>=ROUNDS&&S.matches.filter(m=>m.round<=ROUNDS).every(m=>m.sit);
-  const card=(m,title)=>matchCard(m,{f,title,preview});
-  const g=st=>f.matches.find(m=>m.stage===st);
-  const bars=f.matches.filter(m=>m.stage==='BAR'),p56=f.matches.filter(m=>m.stage==='P56');
-  let h=`<div class="row"><h2>Phase finale</h2><span class="sp"></span>${canWrite?(preview?`<button class="btn acc" id="launchF" ${cr>=ROUNDS?'':'disabled'}>Lancer la phase finale</button>`:'<button class="btn ghost" id="resetF">Annuler la phase finale</button>'):''}</div>
-  <p class="${preview?'mute':'small mute'}">${preview?(done?'Les 5 tours sont terminés : la phase finale peut être lancée.':cr>=ROUNDS?'Il reste des matchs du tour 5 à saisir.':'Projection si le Swiss Draw s’arrêtait aujourd’hui (après le tour '+cr+').')+' ':''}Compteurs remis à zéro, pas de match nul (mort subite). ${bars.length?'Étape 1 : barrages et 1er tour du bas de tableau · étape 2 : demi‑finales · étape 3 : finale et petite finale.':'Étape 1 : demi‑finales et 1er tour du bas de tableau · étape 2 : finale, petite finale et fin du bas de tableau.'}</p>`;
-  h+=`<div class="sec"><h2>Qualification</h2><p>${f.direct.length?'Qualifié'+(f.direct.length>1?'s':'')+' directement : <b>'+f.direct.map(x=>esc(nm(x))).join(', ')+'</b>.':''} ${bars.length?`${f.bar.length} joueurs à égalité de points (${esc(String(standings(S).find(r=>r.id===f.bar[0])?.pts??''))} pts) se disputent ${bars.length} place${bars.length>1?'s':''} en barrage.`:'Pas de barrage.'}</p>
-   ${bars.length?`<div class="grid">${bars.map(m=>card(m)).join('')}</div>`:''}</div>`;
-  h+=`<div class="bk">
-   <div class="bk-l bk-s1">${card(g('SF1'),'Demi‑finale 1')}</div>
-   <div class="bk-l bk-s2">${card(g('SF2'),'Demi‑finale 2')}</div>
-   <div class="bk-c" aria-hidden="true"><i></i></div>
-   <div class="bk-f">${card(g('F'),'Finale · places 1 et 2')}</div>
-   <div class="bk-pf">${card(g('PF'),'Petite finale · places 3 et 4')}</div></div>`;
-  if(p56.length)h+=`<div class="sec"><h2>Perdants des barrages</h2><div class="grid">${p56.map(m=>card(m)).join('')}</div></div>`;
-  for(const b of f.blocks||[]){const t=BLKTYPE[b.type]||['',''];const ms=f.matches.filter(m=>m.blk===b.id);
-    let tbl='';if(b.type==='G3'){const gr=groupRank(f,b.id);if(gr&&gr.rows.length)tbl=`<div class="scroll" style="margin-bottom:12px"><table><thead><tr><th>Place</th><th>Joueur</th><th class="c">V</th><th class="c">Diff. trous</th></tr></thead><tbody>${gr.rows.map((r,i)=>`<tr><td>${gr.done?b.from+i:'–'}</td><td><b>${esc(nm(r.id))}</b></td><td class="c">${r.w}</td><td class="c">${r.diff>0?'+':''}${r.diff}</td></tr>`).join('')}</tbody></table></div>`}
-    const solo=b.type==='S'?`<div class="card"><b>${esc(srcLabel(f,b.members[0]))}</b> <span class="mute small">place ${b.from}</span></div>`:'';
-    h+=`<div class="sec"><h2>Places ${b.from}${b.to>b.from?' à '+b.to:''} · ${esc(t[0])}</h2>${t[1]?`<p class="small mute">${esc(t[1])}</p>`:''}${tbl}${solo}<div class="grid">${ms.map(m=>card(m)).join('')}</div></div>`}
-  const P=finalPlaces(f);
-  if(!preview&&P.length)h+=`<div class="sec"><h2>Classement final</h2><div class="scroll"><table><tbody>${P.map(([pl_,id])=>`<tr><td class="rk" style="font:600 20px Fredoka;width:50px">${pl_}</td><td><b>${esc(nm(id))}</b></td></tr>`).join('')}</tbody></table></div></div>`;
-  return h;
-}
-function vGestion(){
-  if(!admin||mode!=='admin')return '<p>Gestion réservée à l’organisation.</p>';
-  const eds=edList(),ps=pubState(),C=curS();
-  const pub=`<div class="sec panel"><h2>Publication pour les joueurs</h2>
-  <p class="pubst ${ps.k}">${esc(ps.t)}</p>
-  <p class="small">1. Télécharge <b>tournoi.json</b>. 2. Dépose-le dans le dossier <b>data</b> du site sur GitHub, puis <b>Commit changes</b>. Les joueurs voient la nouvelle version 1 à 2 minutes plus tard (éditions archivées comprises).</p>
-  <div class="row"><button class="btn acc" id="expPub" ${C.updatedAt?'':'disabled'}>Télécharger tournoi.json</button><a class="btn" href="${esc(BUD.UPLOAD_URL)}" target="_blank" rel="noopener noreferrer">Ouvrir GitHub (dossier data) ↗</a></div>
-  <p class="small mute">Dernière modification : ${C.updatedAt?esc(fmtDT(C.updatedAt)):'–'}${PUBV?' · en ligne : version du '+esc(fmtDT(PUBV)):''}</p></div>`;
-  const simBox=`<div class="sec panel"><h2>Simulation</h2><p class="small">Joue la suite du tournoi « pour voir » à partir de la situation actuelle : saisis les scores que tu veux, publie les tours suivants, lance la phase finale. Rien n’est enregistré ni publié.</p>
-   <div class="row">${sim?'<button class="btn acc" id="simExit">Quitter la simulation</button>':'<button class="btn acc" id="simStart">Lancer une simulation</button>'}</div></div>`;
-  const edBox=`<div class="sec panel"><h2>Éditions du tournoi</h2><p class="small">Crée une nouvelle édition avec les mêmes règles et une nouvelle liste de joueurs. L’édition actuelle reste consultable en archive (menu « Édition » en haut de page), sur cet appareil comme sur le site après publication.</p>
-   <ul class="small">${eds.map(e=>`<li>${esc(e.name)}</li>`).join('')}</ul>
-   <div class="row"><button class="btn pri" id="newEd">Nouvelle édition…</button></div></div>`;
-  if(ARCH>=0)return `<h2>Gestion</h2><p>Cette édition est archivée : elle reste consultable mais n’est plus modifiable. Choisis l’édition en cours dans le menu en haut de page pour la gérer.</p>`;
-  return `<h2>Gestion du tournoi</h2>${sim?'':pub}${simBox}
-  <div class="sec"><label for="gName">Nom du tournoi</label><div class="row"><input id="gName" value="${esc(S.name)}" style="flex:1"><button class="btn" id="saveName">Enregistrer</button></div></div>
-  <div class="sec"><div class="row"><h2>Joueurs</h2><span class="sp"></span><button class="btn pri" id="addP">Ajouter un joueur</button></div>
-  <div class="scroll"><table><thead><tr><th>Nom</th><th>Départ</th><th>Statut</th><th>Notes</th><th></th></tr></thead><tbody>${S.players.map(p=>`<tr><td><b>${esc(p.name)}</b></td><td>${esc(TEES[p.tee]||'')}</td><td>${p.status==='retire'?'Retiré après T'+esc(p.retiredAfter??'?'):'Actif'}</td><td class="mute">${esc(p.notes||'')}</td><td><button class="btn ghost" data-editp="${esc(p.id)}">Modifier</button></td></tr>`).join('')}</tbody></table></div></div>
-  ${sim?'':edBox}
-  <div class="sec"><h2>Sauvegarde et reprise</h2><p class="small mute">Le tournoi est enregistré sur cet appareil et inclus dans la sauvegarde générale (BUD Central Park → Mes données). Ici, une copie du tournoi seul.</p>
-  <div class="row"><button class="btn" id="expJ">Copier les données</button><button class="btn" id="expC">Copier le classement (tableur)</button><button class="btn" id="undo" ${undoStack.length?'':'disabled'}>Annuler la dernière action</button>${!sim&&PUBV&&S.updatedAt!==PUBV?'<button class="btn" id="takePub">Reprendre la version en ligne</button>':''}</div>
-  <label for="impJ">Reprendre des données copiées (par exemple depuis la version Claude : Gestion → Copier les données)</label><textarea id="impJ" placeholder="Colle ici les données copiées"></textarea>
-  <div class="row" style="margin-top:8px"><button class="btn" id="doImp">Remplacer les données</button></div></div>`;
-}
-function newEditionDlg(){
-  openDlg(`<h3>Nouvelle édition</h3>
-  <label for="neName">Nom de la nouvelle édition</label><input id="neName" value="Édition ${new Date().getFullYear()+1}">
-  <label for="neOld">Nom sous lequel archiver l’édition actuelle</label><input id="neOld" value="${esc(S.edition||'Édition 2026')}">
-  <label for="nePl">Joueurs (un par ligne)</label><textarea id="nePl" style="font:15px Inter;min-height:200px" placeholder="Francis&#10;Zinzin&#10;Zoé">${esc(S.players.map(p=>p.name).join('\n'))}</textarea>
-  <p class="small mute">La liste est pré‑remplie avec les joueurs actuels : retire ou ajoute des noms. Le départ de chacun se choisit à l’étape suivante.</p>
-  <div class="note" id="neErr" hidden></div>
-  <div class="row" style="margin-top:12px"><span class="sp"></span><button class="btn ghost" data-close>Annuler</button><button class="btn pri" id="neNext">Choisir les départs</button></div>`);
-  $('#neNext').onclick=()=>{const name=$('#neName').value.trim();const oldName0=$('#neOld').value.trim();const names=[...new Set($('#nePl').value.split('\n').map(x=>x.trim()).filter(Boolean))];
-    if(!name||names.length<4){$('#neErr').hidden=false;$('#neErr').textContent='Indique un nom et au moins 4 joueurs.';return}
-    const prev={};S.players.forEach(p=>prev[p.name.toLowerCase()]=p.tee);
-    openDlg(`<h3>${esc(name)} · ${names.length} joueurs</h3><p class="small mute">Départ choisi à l’inscription, définitif pour toute la compétition.</p>
-    <div class="scroll"><table><tbody>${names.map((n,i)=>`<tr><td><b>${esc(n)}</b></td><td><select data-tee="${i}" aria-label="Départ de ${esc(n)}">${Object.entries(TEES).map(([k,v])=>`<option value="${k}" ${(prev[n.toLowerCase()]||'bleu')===k?'selected':''}>${v}</option>`).join('')}</select></td></tr>`).join('')}</tbody></table></div>
-    <p class="small">L’édition actuelle sera archivée (consultable, plus modifiable) et la nouvelle deviendra l’édition en cours, prête pour le tirage du tour 1.</p>
-    <div class="row" style="margin-top:12px"><span class="sp"></span><button class="btn ghost" data-close>Annuler</button><button class="btn acc" id="neGo">Créer l’édition</button></div>`);
-    const oldName=oldName0;
-    $('#neGo').onclick=()=>{const players=names.map((n,i)=>({id:'p'+(i+1),name:n,tee:$('#dlg').querySelector(`[data-tee="${i}"]`).value,status:'actif',notes:'',retiredAfter:null}));
-      const old=clone(S),arch=old.archives||[];delete old.archives;
-      const n=Object.assign(empty(),{name:old.name,edition:name,players,archives:arch.concat([{name:oldName||old.edition||'Édition 2026',data:old}])});
-      closeDlg();save(n,'Nouvelle édition créée (pense à publier pour les joueurs)')};
-  };
-}
-function emptyState(){
-  let t;
-  if(mode==='loading')t='Chargement…';
-  else if(mode==='public')t='Le tournoi n’est pas encore publié : reviens bientôt !';
-  else t='Aucune donnée pour l’instant.';
-  return `<div class="panel"><h2>Bienvenue</h2><p>${t}</p>${canWrite&&mode!=='loading'?'<p class="small">Ajoute les joueurs dans l’onglet Gestion, ou reprends les données de la version Claude (Gestion → Sauvegarde et reprise).</p>':''}</div>`;
-}
-
-function render(){
-  renderTop();
-  document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===view));
-  const V={classement:vClassement,tours:vTours,joueurs:vJoueurs,finale:vFinale,gestion:vGestion};
-  $('#view').innerHTML=(V[view]||vClassement)();
-}
-
-/* dialogs */
-function openDlg(html){$('#dlg').innerHTML=html;$('#ov').classList.add('on');const f=$('#dlg').querySelector('input,select,button');if(f)f.focus()}
-function closeDlg(){$('#ov').classList.remove('on');$('#dlg').innerHTML=''}
-function findMatch(id){return S.matches.find(m=>m.id===id)||(S.finals&&S.finals.matches.find(m=>m.id===id))}
-function matchDlg(id){
-  const m=findMatch(id);if(!m)return;
-  const fin=!!m.stage;
-  const opts=sel=>S.players.map(p=>`<option value="${esc(p.id)}" ${p.id===sel?'selected':''}>${esc(p.name)}</option>`).join('');
-  const sit=m.sit||'joue';
-  openDlg(`<h3>${fin?'Phase finale':'Tour '+m.round} · ${esc(nm(m.a))} – ${esc(nm(m.b))}</h3>
-  <div class="two"><div><label>Joueur A</label><select id="mA" ${fin?"disabled":""}>${opts(m.a)}</select></div><div><label>Joueur B</label><select id="mB" ${fin?"disabled":""}>${opts(m.b)}</select></div></div>
-  <label>Situation</label><select id="mSit">${Object.entries(SITS).map(([k,v])=>`<option value="${k}" ${k===sit?'selected':''}>${v}</option>`).join('')}<option value="">Pas encore joué (effacer le résultat)</option></select>
-  <div id="mPlay">
-   <label>Parcours</label><div class="seg">${Object.entries(COURSES).map(([c,h])=>`<button class="chip" data-course="${c}" aria-pressed="${(m.course||'Chaton')===c}">${c} · ${h} trous</button>`).join('')}</div>
-   <div class="row" style="margin-top:10px"><span class="small mute" id="modeLbl">Saisie rapide des trous gagnés</span><span class="sp"></span><button class="btn ghost" id="cardT">${m.card?'Saisie rapide':'Saisir la carte trou par trou'}</button></div>
-   <div id="quick"><div class="two"><div><label for="mHA">Trous gagnés par A</label><input id="mHA" type="number" inputmode="numeric" min="0" value="${esc(m.ha??'')}"></div><div><label for="mHB">Trous gagnés par B</label><input id="mHB" type="number" inputmode="numeric" min="0" value="${esc(m.hb??'')}"></div></div></div>
-   <div id="cardBox" hidden></div>
-   <div id="abBox"><label for="mHP">Trous joués avant l’abandon</label><input id="mHP" type="number" inputmode="numeric" min="0" value="${esc(m.holes??'')}"></div>
-   <div class="small mute" id="mSum" style="margin-top:6px"></div>
-   ${fin?`<div id="sdBox"><label>Vainqueur de la mort subite</label><div class="seg"><button class="chip" data-sd="a" aria-pressed="${m.sd==='a'}">${esc(nm(m.a))}</button><button class="chip" data-sd="b" aria-pressed="${m.sd==='b'}">${esc(nm(m.b))}</button></div></div>`:''}
-   <div class="two"><div><label for="mSA">Score réel A (facultatif)</label><input id="mSA" placeholder="ex. +12" value="${esc(m.sa||'')}"></div><div><label for="mSB">Score réel B (facultatif)</label><input id="mSB" placeholder="ex. +16" value="${esc(m.sb||'')}"></div></div>
-  </div>
-  <div class="two"><div><label for="mDate">Date du match</label><input id="mDate" type="date" value="${esc(m.date||'')}"></div><div><label for="mNotes">Notes</label><input id="mNotes" value="${esc(m.notes||'')}"></div></div>
-  <div class="note" id="mErr" hidden></div>
-  <div class="row" style="margin-top:16px"><button class="btn ghost" data-close>Annuler</button><span class="sp"></span><button class="btn pri" id="mSave">Enregistrer</button></div>`);
-  const D=$('#dlg');let course=m.course||'Chaton',sd=m.sd||'',card=m.card?clone(m.card):null;
-  const holes=()=>COURSES[course];
-  const buildCard=()=>{const n=holes();if(!card||card.a.length!==n)card={a:Array(n).fill(''),b:Array(n).fill('')};
-    const cols=`grid-template-columns:52px repeat(9,minmax(0,1fr))`,pad=k=>'<span></span>'.repeat(9-k);
-    let h='';for(let part=0;part<n;part+=9){const idx=[...Array(Math.min(9,n-part)).keys()].map(i=>i+part);
-      h+=`<div class="card-in" style="${cols};margin-top:8px"><span></span>${idx.map(i=>`<span class="mute" style="text-align:center">${i+1}</span>`).join('')}${pad(idx.length)}
-      <span>${esc(nm($('#mA').value).slice(0,6))}</span>${idx.map(i=>`<input data-ca="${i}" inputmode="numeric" value="${esc(card.a[i])}" aria-label="A trou ${i+1}">`).join('')}${pad(idx.length)}
-      <span>${esc(nm($('#mB').value).slice(0,6))}</span>${idx.map(i=>`<input data-cb="${i}" inputmode="numeric" value="${esc(card.b[i])}" aria-label="B trou ${i+1}">`).join('')}${pad(idx.length)}</div>`}
-    $('#cardBox').innerHTML=h+'<p class="small mute">Nombre de lancers par trou : les trous gagnés se calculent tout seuls.</p>'};
-  const fromCard=()=>{let a=0,b=0;card.a.forEach((x,i)=>{const p=+x,q=+card.b[i];if(x!==''&&card.b[i]!==''){if(p<q)a++;else if(q<p)b++}});$('#mHA').value=a;$('#mHB').value=b};
-  const sync=()=>{if(!$('#mSit'))return;const s=$('#mSit').value;const play=s==='joue'||s.startsWith('abandon');
-    $('#mPlay').hidden=!play;$('#abBox').hidden=!s.startsWith('abandon');
-    const cardOn=!!card&&!$('#cardBox').hidden;$('#quick').style.display=cardOn?'none':'';
-    const a=+$('#mHA').value||0,b=+$('#mHB').value||0,h=s.startsWith('abandon')?(+$('#mHP').value||0):holes();
-    $('#mSum').textContent=play?`${a} – ${b} · ${Math.max(0,h-a-b)} trou${h-a-b>1?'s':''} partagé${h-a-b>1?'s':''} sur ${h}`:'';
-    const sdb=D.querySelector('#sdBox');if(sdb)sdb.hidden=!(s==='joue'&&a===b&&$('#mHA').value!=='')&&s!=='double'};
-  D.onclick=(e=>{if(!$('#mSit'))return;const c=e.target.closest('[data-course]');if(c){course=c.dataset.course;D.querySelectorAll('[data-course]').forEach(x=>x.setAttribute('aria-pressed',x===c));if(card){buildCard();fromCard()}sync()}
-    const z=e.target.closest('[data-sd]');if(z){sd=z.dataset.sd;D.querySelectorAll('[data-sd]').forEach(x=>x.setAttribute('aria-pressed',x===z))}});
-  $('#cardT').onclick=()=>{const box=$('#cardBox');if(box.hidden){box.hidden=false;buildCard();$('#cardT').textContent='Saisie rapide';$('#modeLbl').textContent='Carte de score trou par trou'}else{box.hidden=true;card=null;$('#cardT').textContent='Saisir la carte trou par trou';$('#modeLbl').textContent='Saisie rapide des trous gagnés'}sync()};
-  D.oninput=(e=>{if(!$('#mSit'))return;const t=e.target;if(t.dataset.ca!=null){card.a[+t.dataset.ca]=t.value;fromCard()}if(t.dataset.cb!=null){card.b[+t.dataset.cb]=t.value;fromCard()}sync()});
-  $('#mSit').onchange=sync;
-  if(m.card){$('#cardBox').hidden=false;buildCard();$('#cardT').textContent='Saisie rapide';$('#modeLbl').textContent='Carte de score trou par trou'}
-  sync();
-  $('#mSave').onclick=()=>{
-    const s=$('#mSit').value,a=$('#mA').value,b=$('#mB').value,err=t=>{const e=$('#mErr');e.hidden=false;e.textContent=t};
-    if(a===b)return err('Les deux joueurs doivent être différents.');
-    const n=clone(S);const t=n.matches.find(x=>x.id===id)||n.finals.matches.find(x=>x.id===id);
-    Object.assign(t,{a,b,sit:s,date:$('#mDate').value,notes:$('#mNotes').value.trim()});
-    if(s==='joue'||s.startsWith('abandon')){
-      const ha=$('#mHA').value,hb=$('#mHB').value;if(ha===''||hb==='')return err('Indique les trous gagnés par chaque joueur.');
-      const h=s.startsWith('abandon')?+$('#mHP').value:holes();
-      if(s.startsWith('abandon')&&!(h>0))return err('Indique le nombre de trous joués avant l’abandon.');
-      if(+ha+ +hb>h)return err(`Total des trous gagnés (${+ha+ +hb}) supérieur aux ${h} trous joués.`);
-      if(fin&&s==='joue'&&+ha===+hb&&!sd)return err('Égalité : indique le vainqueur de la mort subite.');
-      Object.assign(t,{course,holes:h,ha:+ha,hb:+hb,sa:$('#mSA').value.trim(),sb:$('#mSB').value.trim(),sd:fin&&+ha===+hb?sd:''});
-      if(card&&!$('#cardBox').hidden)t.card=card;else delete t.card;
-    }else{delete t.ha;delete t.hb;delete t.card;t.sa='';t.sb='';if(s==='double'&&fin){if(!sd)return err('Double forfait en phase finale : indique qui prend la meilleure place.');t.sd=sd}else t.sd=''}
-    if(!s){t.sit='';t.course=fin&&t.stage==='F'?'Tigre':'Chaton'}
-    if(n.finals)finalsAdvance(n.finals);
-    closeDlg();save(n,'Résultat enregistré');
-  };
-}
-function playerDlg(id){
-  const p=id?pl(id):{name:'',tee:'bleu',status:'actif',notes:''};
-  openDlg(`<h3>${id?'Modifier '+esc(p.name):'Nouveau joueur'}</h3>
-  <label for="pN">Nom</label><input id="pN" value="${esc(p.name)}">
-  <label for="pT">Départ (choisi à l’inscription, définitif)</label><select id="pT">${Object.entries(TEES).map(([k,v])=>`<option value="${k}" ${k===p.tee?'selected':''}>${v}</option>`).join('')}</select>
-  <div class="two"><div><label for="pS">Statut</label><select id="pS"><option value="actif">Actif</option><option value="retire" ${p.status==='retire'?'selected':''}>Retiré définitivement</option></select></div>
-  <div><label for="pR">Retiré après le tour</label><input id="pR" type="number" min="0" max="5" value="${esc(p.retiredAfter??curRound())}"></div></div>
-  <label for="pO">Notes</label><input id="pO" value="${esc(p.notes||'')}">
-  <div class="note" id="pErr" hidden></div>
-  <div class="row" style="margin-top:16px">${id&&!S.matches.some(m=>m.a===id||m.b===id)?'<button class="btn ghost" id="pDel">Supprimer</button>':''}<span class="sp"></span><button class="btn ghost" data-close>Annuler</button><button class="btn pri" id="pSave">Enregistrer</button></div>`);
-  $('#pSave').onclick=()=>{const name=$('#pN').value.trim();if(!name){$('#pErr').hidden=false;$('#pErr').textContent='Indique un nom.';return}
-    const n=clone(S);let t=id?n.players.find(x=>x.id===id):null;
-    if(!t){t={id:'p'+Date.now().toString(36)};n.players.push(t)}
-    Object.assign(t,{name,tee:$('#pT').value,status:$('#pS').value,notes:$('#pO').value.trim(),retiredAfter:$('#pS').value==='retire'?+$('#pR').value:null});
-    proposal=null;closeDlg();save(n,'Joueur enregistré')};
-  const del=$('#pDel');if(del)del.onclick=()=>{const n=clone(S);n.players=n.players.filter(x=>x.id!==id);proposal=null;closeDlg();save(n,'Joueur supprimé')};
-}
-function datesDlg(r){
-  const t=tourInfo(r);
-  openDlg(`<h3>Dates du tour ${r}</h3><div class="two"><div><label for="dP">Publication</label><input id="dP" type="date" value="${esc(t.published||'')}"></div><div><label for="dD">Échéance</label><input id="dD" type="date" value="${esc(t.deadline||'')}"></div></div>
-  <p class="small mute">Durée normale : 21 jours. Une prolongation se règle ici.</p><div class="row" style="margin-bottom:10px"><button class="btn" data-ext="7">+7 jours</button><button class="btn" data-ext="3">+3 jours</button></div>
-  <div class="row"><button class="btn" id="d21">Échéance = publication + 21 j</button><span class="sp"></span><button class="btn ghost" data-close>Annuler</button><button class="btn pri" id="dS">Enregistrer</button></div>`);
-  $('#dlg').querySelectorAll('[data-ext]').forEach(b=>b.onclick=()=>{const base=$('#dD').value||today();$('#dD').value=addDays(base,+b.dataset.ext)});
-  $('#d21').onclick=()=>{if($('#dP').value)$('#dD').value=addDays($('#dP').value,21)};
-  $('#dS').onclick=()=>{const n=clone(S);let x=n.tours.find(z=>z.n===r);if(!x){x={n:r};n.tours.push(x)}x.published=$('#dP').value;x.deadline=$('#dD').value;closeDlg();save(n,'Dates enregistrées')};
-}
-async function copyText(t){try{await navigator.clipboard.writeText(t);toast('Copié dans le presse‑papiers')}catch(e){openDlg(`<h3>Copier</h3><textarea id="cpT" readonly>${esc(t)}</textarea><div class="row" style="margin-top:10px"><span class="sp"></span><button class="btn pri" id="cpGo">Copier</button><button class="btn" data-close>Fermer</button></div>`);$('#cpT').select();$('#cpGo').onclick=()=>navigator.clipboard.writeText(t).then(()=>{toast('Copié');closeDlg()}).catch(()=>{$('#cpT').select();toast('Sélectionne le texte et copie‑le')})}}
-function announce(r){
-  const t=tourInfo(r),ms=S.matches.filter(m=>m.round===r);
-  let s=`🥏 ${S.name} – Tour ${r}${t.deadline?' (à jouer avant le '+fmtD(t.deadline)+')':''}\n`;
-  s+=ms.map(m=>`• ${nm(m.a)} – ${nm(m.b)}${m.sit==='joue'?'  ✅ '+m.ha+'-'+m.hb:''}`).join('\n');
-  const b=S.byes.filter(x=>x.round===r);if(b.length)s+=`\nBye : ${b.map(x=>nm(x.p)).join(', ')}`;
-  return s+'\nParcours Chaton par défaut, Tigrou ou Tigre si accord des deux joueurs. Bon match !\n'+new URL('./',location.href).href;
-}
-
-async function publishFile(){
-  const C=curS();if(!C.updatedAt)return;
-  await BUD.saveFile(clone(C),'tournoi.json',{pretty:true});
-  BUD.write(EXPK,C.updatedAt);render();toast('tournoi.json téléchargé : dépose-le dans data/ sur GitHub');
-}
-/* events */
+/* ---------- événements ---------- */
 document.addEventListener('click',e=>{
   const t=e.target;
-  const tab=t.closest('#tabs button');if(tab){view=tab.dataset.v;render();return}
-  if(t.closest('[data-close]')||t===$('#ov')){closeDlg();return}
-  const ed=t.closest('[data-edit]');if(ed){matchDlg(ed.dataset.edit);return}
-  const ep=t.closest('[data-editp]');if(ep){playerDlg(ep.dataset.editp);return}
-  const u=t.closest('[data-upto]');if(u){upto=+u.dataset.upto;render();return}
-  const rd=t.closest('[data-round]');if(rd){selRound=+rd.dataset.round;render();return}
-  const cp=t.closest('[data-copy]');if(cp){copyText(announce(+cp.dataset.copy));return}
-  const dt=t.closest('[data-dates]');if(dt){datesDlg(+dt.dataset.dates);return}
-  const dr=t.closest('[data-delround]');if(dr){const r=+dr.dataset.delround;openDlg(`<h3>Annuler le tour ${r} ?</h3><p>Les appariements de ce tour seront supprimés (aucun score n’a été saisi).</p><div class="row"><span class="sp"></span><button class="btn ghost" data-close>Non</button><button class="btn acc" id="yesDel">Oui, annuler</button></div>`);
-    $('#yesDel').onclick=()=>{const n=clone(S);n.matches=n.matches.filter(m=>m.round!==r);n.byes=n.byes.filter(b=>b.round!==r);n.absences=n.absences.filter(b=>b.round!==r);n.tours=n.tours.filter(x=>x.n!==r);proposal=null;selRound=r-1;closeDlg();save(n,'Tour annulé')};return}
-  const sw=t.closest('[data-sw]');if(sw&&canWrite){const id=sw.dataset.sw;
-    if(!swapSel)swapSel=id;else if(swapSel===id)swapSel=null;else{for(const p of proposal.pairs)for(let k=0;k<2;k++){if(p[k]===swapSel)p[k]=id;else if(p[k]===id)p[k]=swapSel}swapSel=null}
-    render();return}
-  if(t.id==='regen'){const dd=proposal&&proposal.days;proposal=proposeRound(S,proposal?proposal.absent:[],curRound()+1);proposal.days=dd;swapSel=null;render();return}
-  if(t.id==='publish'){const pr=proposal;const n=clone(S),d=today();
-    pr.pairs.forEach(([a,b],i)=>n.matches.push({id:'m'+pr.round+'-'+(i+1)+'-'+Date.now().toString(36),round:pr.round,a,b,sit:'',course:'Chaton',holes:12}));
-    if(pr.bye)n.byes.push({round:pr.round,p:pr.bye});
-    pr.absent.forEach(p=>n.absences.push({round:pr.round,p}));
-    n.tours=n.tours.filter(x=>x.n!==pr.round);n.tours.push({n:pr.round,published:d,deadline:addDays(d,pr.days||21)});
-    selRound=pr.round;proposal=null;save(n,'Tour '+pr.round+' créé (pense à publier pour les joueurs)');return}
-  if(t.id==='launchF'){const n=clone(S);n.finals=finalsInit(n);save(n,'Phase finale lancée');return}
-  if(t.id==='resetF'){openDlg(`<h3>Annuler la phase finale ?</h3><p>Tous les résultats de la phase finale seront effacés.</p><div class="row"><span class="sp"></span><button class="btn ghost" data-close>Non</button><button class="btn acc" id="yesF">Oui</button></div>`);$('#yesF').onclick=()=>{const n=clone(S);n.finals=null;closeDlg();save(n,'Phase finale annulée')};return}
-  if(t.id==='addP'){playerDlg(null);return}
-  if(t.id==='saveName'){const n=clone(S);n.name=$('#gName').value.trim()||n.name;save(n,'Nom enregistré');return}
-  if(t.id==='expJ'){copyText(JSON.stringify(S));return}
-  if(t.id==='expPub'){publishFile();return}
-  if(t.id==='takePub'){openDlg(`<h3>Reprendre la version en ligne ?</h3><p>Le tournoi de cet appareil sera remplacé par la version publiée du ${esc(fmtDT(PUBV))}. Tes modifications non publiées seront perdues.</p><div class="row"><span class="sp"></span><button class="btn ghost" data-close>Non</button><button class="btn acc" id="yesTake">Oui, reprendre</button></div>`);
-    $('#yesTake').onclick=async()=>{try{const p=await pull();undoStack.push(clone(S));S=p;BUD.set('tournoi',clone(S));proposal=null;closeDlg();render();toast('Version en ligne reprise')}catch(_){closeDlg();toast('Version en ligne introuvable')}};return}
-  if(t.id==='expC'){const rows=standings(S);copyText(['Rang\tJoueur\tPoints\tBuchholz\tDiff trous %\tTrous gagnés %\tJ\tV\tN\tD'].concat(rows.map(r=>[r.rank,r.p.name,r.pts,fmtN(r.buch),(r.diffPct*100).toFixed(1).replace('.',','),(r.winPct*100).toFixed(1).replace('.',','),r.J,r.V,r.N,r.D].join('\t'))).join('\n'));return}
-  if(t.id==='undo'){if(!undoStack.length)return;const prev=undoStack.pop();const keep=undoStack.slice();save(prev,'Action annulée').then(()=>{undoStack=keep;render()});return}
-  if(t.id==='doImp'){try{const d=JSON.parse($('#impJ').value);if(!Array.isArray(d.players))throw 0;proposal=null;save(normalize(d),'Données reprises')}catch(_){toast('Données illisibles')}return}
-  if(t.closest('details.bz'))return;
-  const qk=t.closest('[data-quick]');if(qk){const [mid,who]=qk.dataset.quick.split('|');const n=clone(S);const m=n.matches.find(x=>x.id===mid)||(n.finals&&n.finals.matches.find(x=>x.id===mid));
-    if(m){const h=m.holes||COURSES[m.course]||12;Object.assign(m,{sit:'joue',holes:h,ha:who==='a'?5:who==='d'?4:3,hb:who==='b'?5:who==='d'?4:3,sd:''});if(n.finals)finalsAdvance(n.finals);save(n)}return}
-  if(t.id==='simStart'){realS=clone(S);sim=true;undoStack=[];proposal=null;refreshRights();render();toast('Simulation lancée');return}
-  if(t.id==='simExit'){sim=false;S=realS||S;realS=null;undoStack=[];proposal=null;refreshRights();render();toast('Retour à la situation réelle');return}
-  if(t.id==='simReset'){S=clone(realS);undoStack=[];proposal=null;render();return}
-  if(t.id==='simFill'){const n=clone(S);const fill=m=>{if(m.a&&m.b&&!m.sit){const h=COURSES[m.course]||12;let a=0,b=0;for(let k=0;k<h;k++){const r=Math.random();if(r<.37)continue;Math.random()<.5?a++:b++}if(m.stage&&a===b){m.sd=Math.random()<.5?'a':'b'}Object.assign(m,{sit:'joue',holes:h,ha:a,hb:b})}};
-    n.matches.forEach(fill);if(n.finals){for(let k=0;k<6;k++){n.finals.matches.forEach(fill);finalsAdvance(n.finals)}}save(n,'Matchs complétés au hasard');return}
-  if(t.id==='newEd'){newEditionDlg();return}
-  const pr=t.closest('[data-p]');if(pr){playerSheet(pr.dataset.p);return}
+  if(t.closest('[data-close]')||t===$('#ov')){close();return}
+  if(t.id==='mine'){mineDlg();return}
+  if(t.id==='addInfo'){infoDlg(null);return}
+  if(t.id==='editPres'){presDlg();return}
+  if(t.id==='doPub'){publish();return}
+  if(t.id==='dropDraft'){open(`<h3 id="dlgT">Abandonner tes modifications ?</h3><p>Les infos reviennent à la version en ligne.</p><div class="row"><span style="flex:1"></span><button class="btn ghost" data-close>Non</button><button class="btn acc" id="yDrop">Oui, abandonner</button></div>`);
+    $('#yDrop').onclick=()=>{BUD.remove('app:club-brouillon');close();renderInfos()};return}
+  const ed=t.closest('[data-edit]');if(ed){infoDlg(ed.dataset.edit);return}
+  const dl=t.closest('[data-del]');if(dl){const id=dl.dataset.del;const d=startDraft();const i=d.infos.find(x=>x.id===id);
+    open(`<h3 id="dlgT">Supprimer « ${esc(i?i.titre:'')} » ?</h3><p>Elle disparaîtra pour tous à la prochaine publication.</p><div class="row"><span style="flex:1"></span><button class="btn ghost" data-close>Non</button><button class="btn acc" id="yDel">Supprimer</button></div>`);
+    $('#yDel').onclick=()=>{d.infos=d.infos.filter(x=>x.id!==id);close();saveDraft(d)};return}
 });
-document.addEventListener('change',e=>{if(e.target.id==='edSel'){switchArch(+e.target.value);return}const a=e.target.closest('[data-abs]');if(a&&proposal){const id=a.dataset.abs;const ab=proposal.absent.filter(x=>x!==id);if(a.checked)ab.push(id);const dd=proposal.days;proposal=proposeRound(S,ab,curRound()+1);proposal.days=dd;render()}});
-document.addEventListener('input',e=>{if(e.target.id==='pDays'&&proposal){const v=Math.round(+e.target.value);if(v>=1&&v<=90){proposal.days=v;$('#pEnd').textContent=fmtD(addDays(today(),v))}}});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#ov').classList.contains('on'))closeDlg()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#ov').classList.contains('on'))close()});
 
 /* ---------- démarrage ---------- */
-async function pull(){const d=await BUD.published(PUBPATH);pubOK=true;return normalize(d)}
-render();
+renderTiles();renderInfos();
 BUD.persist();
-BUD.initUpdates('../sw.js');
-(async()=>{
-  if(BUD.isAdmin()){
-    admin=true;mode='admin';refreshRights();
-    const loc=BUD.get('tournoi');
-    if(loc)S=normalize(loc);
-    render();
-    const refreshPub=async()=>{try{const p=await pull();PUBV=p.updatedAt||null;
-        if(!BUD.get('tournoi')&&p.players.length){if(ARCH>=0)switchArch(-1);S=p;BUD.set('tournoi',clone(S))}
-        else if(PUBV&&curS().updatedAt&&PUBV>curS().updatedAt)BUD.bar('tournoi-plusrecent','Une version du tournoi <b>plus récente que celle de cet appareil</b> est en ligne (publiée depuis un autre appareil ?).',[{label:'La reprendre',primary:true,run:()=>{if(sim||ARCH>=0)switchArch(-1);S=p;BUD.set('tournoi',clone(S));proposal=null;render();toast('Version en ligne reprise')}},{label:'Garder celle-ci',run:()=>{}}]);
-      }catch(_){PUBV=null}
-      render()};
-    await refreshPub();
-    document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshPub()});
-    return;
-  }
-  mode='public';admin=false;refreshRights();
-  try{S=await pull()}catch(_){S=empty()}
-  render();
-  const refresh=()=>pull().then(d=>{if(d.updatedAt!==curS().updatedAt){if(ARCH>=0){LIVE=d;switchArch(-1)}else{S=d;proposal=null;render()}}}).catch(()=>{});
-  setInterval(refresh,180000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
-})();
+BUD.initUpdates('sw.js');
+async function load(){
+  try{PUB=await BUD.published('data/club.json');pubErr=null;cleanDraft()}catch(e){pubErr=e}
+  renderInfos();
 }
+load();
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()});
+if(BUD.backupDue())BUD.bar('sauvegarde','Pas de sauvegarde de tes données depuis plus d’un mois.',[{label:'Sauvegarder',primary:true,run:async()=>{await BUD.saveBackup()}},{label:'Plus tard',run:()=>BUD.snoozeBackup(7)}]);
+})();
 </script>
 </body>
 </html>
