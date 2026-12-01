@@ -44,6 +44,7 @@ h2{font-size:26px}h3{font-size:19px}
 .hole.now{background:#fff;color:var(--forest)}.hole.now .bar{background:#dfe9e2}
 nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
 nav .wrap{display:flex;gap:4px;overflow-x:auto;padding:0 max(5vw,16px)}
+nav .ni,nav .ns{display:none}
 nav button{flex:none;border:0;background:none;color:var(--mute);font:600 15px Inter;padding:14px 12px;min-height:48px;cursor:pointer;border-bottom:3px solid transparent}
 nav button[aria-selected=true]{color:var(--ink);border-color:var(--tiger)}
 main .band{padding-top:26px}
@@ -137,13 +138,17 @@ textarea{min-height:120px;font:13px ui-monospace,monospace}
 .seg{display:flex;flex-wrap:wrap;gap:6px}
 .card-in{display:grid;gap:4px;font-size:13px}
 .card-in input{min-height:36px;padding:4px;text-align:center;font-size:15px}
+.reg{max-width:820px}.reg h1{font-size:28px;color:var(--forest2)}.reg .sub{font-size:18px;margin:4px 0}.reg .ver{color:var(--mute);font-size:14px;margin-bottom:14px}
+.reg h2{font-size:21px;margin:26px 0 8px;color:var(--forest2)}.reg h3{font-size:16px;margin:14px 0 4px}.reg p,.reg li{max-width:72ch}.reg .box{background:var(--leaf);border-radius:12px;padding:12px 16px}.reg .end{font-weight:700;margin-top:20px}
+.reg table{margin:6px 0 12px}.reg td,.reg th{border:1px solid var(--line);padding:4px 8px;white-space:normal}
+.stackcol{display:flex;flex-direction:column;gap:12px;max-width:620px}
 .bk{display:grid;grid-template-columns:minmax(0,1fr) 56px minmax(0,1fr);grid-template-rows:1fr 1fr auto;row-gap:22px;margin-top:16px}
 .bk-s1{grid-column:1;grid-row:1}.bk-s2{grid-column:1;grid-row:2}
 .bk-c{grid-column:2;grid-row:1/3;position:relative}
 .bk-c::before{content:"";position:absolute;left:0;width:50%;top:25%;bottom:25%;border:3px solid var(--tiger);border-left:0;border-radius:0 10px 10px 0}
 .bk-c i{position:absolute;left:50%;right:0;top:50%;border-top:3px solid var(--tiger)}
 .bk-f{grid-column:3;grid-row:1/3;align-self:center}
-.bk-f .card{border-color:var(--tiger);box-shadow:0 0 0 3px color-mix(in srgb,var(--tiger) 25%,transparent),0 8px 22px rgba(10,40,25,.1)}
+.bkmain .bk-f .card{border-color:var(--tiger);box-shadow:0 0 0 3px color-mix(in srgb,var(--tiger) 25%,transparent),0 8px 22px rgba(10,40,25,.1)}
 .bk-pf{grid-column:3;grid-row:3}
 @media(max-width:640px){.bk{grid-template-columns:minmax(0,1fr);row-gap:12px}.bk>*{grid-column:1!important;grid-row:auto!important}.bk-c{height:28px}.bk-c::before{display:none}.bk-c i{left:50%;right:auto;top:0;bottom:0;border-top:0;border-left:3px solid var(--tiger)}}
 .br{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px;align-items:center}
@@ -152,6 +157,10 @@ textarea{min-height:120px;font:13px ui-monospace,monospace}
 .note{font-size:14px;background:color-mix(in srgb,var(--tiger) 14%,transparent);border-radius:12px;padding:10px 12px;margin:10px 0}
 .x td,.x th{padding:6px;font-size:13px;text-align:center}
 .x tr>th:first-child{position:sticky;left:0;z-index:1;background:var(--bg);box-shadow:inset -1.5px 0 0 var(--line);white-space:nowrap;padding-right:10px}
+.xw{overflow:auto;max-height:min(70vh,640px);border:1px solid var(--line);border-radius:12px}
+.x{border-collapse:separate;border-spacing:0}
+.x thead th{position:sticky;top:0;z-index:2;background:var(--bg);box-shadow:inset 0 -1.5px 0 var(--line)}
+.x thead th:first-child{left:0;z-index:4}
 .x td.w{color:var(--win);font-weight:700}.x td.l{color:var(--loss)}.x td.d{color:var(--draw);font-weight:700}.x td.self{background:var(--leaf)}
 .fig{position:relative;height:170px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
 footer{color:var(--mute);font-size:13px}
@@ -160,7 +169,13 @@ footer{color:var(--mute);font-size:13px}
 .prs td,.prs th{padding:8px 4px}.prs td{white-space:normal}.prs .swap{display:inline-block;margin-left:-6px}.prs .rk2{display:block;line-height:1.2}
 .std{font-size:12.5px}.std th{font-size:11px;padding:6px 4px}.std td{padding:8px 4px}.std .rk{font-size:15px;width:24px}
 .std .form{gap:2px}.std .lg{display:none}.std .sm{display:inline}
-.chips{flex-wrap:nowrap;overflow-x:auto;width:100%}.chips .chip{flex:none;font-size:13px;padding:6px 12px;min-height:36px}
+.chips{flex-wrap:nowrap;width:100%;gap:6px}.chips .chip{flex:1 1 0;font-size:13px;padding:6px 4px;min-height:36px}.chips .lg{display:none}.chips .sm{display:inline}
+nav{position:fixed;top:auto;left:0;right:0;bottom:0;z-index:40;background:var(--forest);border:0;box-shadow:0 -2px 10px rgba(0,0,0,.18);padding-bottom:env(safe-area-inset-bottom)}
+nav .wrap{padding:5px 4px;gap:2px;overflow:visible}
+nav button{flex:1 1 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:6px 1px;font-size:11px;min-height:52px;color:#cfe3d7;border:0;border-radius:10px;line-height:1.1}
+nav button[aria-selected=true]{background:rgba(255,255,255,.16);color:#fff;border:0}
+nav .ni,nav .ns{display:block}nav .nl{display:none}
+main{padding-bottom:84px}.toast{bottom:84px}footer{padding-bottom:96px}
 .std{--rkw:32px}.std .rkn{min-width:26px;height:26px}.std th:first-child,.std td:first-child{padding-left:0}.std td.nm{max-width:34vw;overflow:hidden;text-overflow:ellipsis}.std .form i{width:14px;height:16px;font-size:9px;border-radius:3px}.std .tee{width:8px;height:8px;margin-left:3px}
 .std td .small{font-size:10.5px}.two{grid-template-columns:minmax(0,1fr)}.hide-s{display:none}h2{font-size:22px}}
 .simbar{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-top:16px;background:var(--tiger);color:#1b1205;border-radius:14px;padding:10px 14px}.simbar span{font-size:14px}.simbar .btn{min-height:38px;padding:6px 12px;font-size:14px}.simbar .btn.acc{background:#1b1205;border-color:#1b1205;color:#fff}
@@ -178,14 +193,202 @@ footer{color:var(--mute);font-size:13px}
   <div id="edBar"></div>
 </div></header>
 <nav><div class="wrap" role="tablist" id="tabs">
-  <button data-v="classement" aria-selected="true">Classement</button>
-  <button data-v="tours">Tours &amp; matchs</button>
-  <button data-v="joueurs">Joueurs</button>
-  <button data-v="finale">Phase finale</button>
-  <button data-v="gestion" id="tabG">Gestion</button>
+  <button data-v="classement" aria-selected="true"><svg class="ni" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21V11M16 21V7M12 21V3M4 21h16"/></svg><span class="nl">Classement</span><span class="ns">Classement</span></button>
+  <button data-v="tours"><svg class="ni" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg><span class="nl">Tours &amp; matchs</span><span class="ns">Tours</span></button>
+  <button data-v="joueurs"><svg class="ni" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M21 20c0-2.6-1.6-4.8-4-5.6"/></svg><span class="nl">Joueurs</span><span class="ns">Joueurs</span></button>
+  <button data-v="finale"><svg class="ni" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0V4zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 21h8M10 17h4"/></svg><span class="nl">Phase finale</span><span class="ns">Finale</span></button>
+  <button data-v="reglement"><svg class="ni" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 12h7M9 16h7"/></svg><span class="nl">Règlement</span><span class="ns">Règlement</span></button>
+  <button data-v="gestion" id="tabG"><svg class="ni" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span class="nl">Gestion</span><span class="ns">Gestion</span></button>
 </div></nav>
 <main><div class="band"><div class="wrap" id="view"></div></div></main>
 <footer class="band"><div class="wrap" id="foot">Classement : points de match → Buchholz → différence de trous (%) → trous gagnés (%).</div></footer>
+<template id="regTpl"><div class="reg">
+<h1>Sailhet Crottes &amp; Birdies Safari</h1>
+<div class="sub">Règlement – Match Play &amp; Swiss Draw</div>
+<div class="ver">Version mise à jour le 1er décembre 2026</div>
+
+<div class="box"><b>Ce qui change dans cette version</b>
+<ul>
+<li>Art. 1 et 2 : ajout du parcours Tigrou du Sailhet comme parcours possible d'un commun accord.</li>
+<li>Art. 9 : la durée de chaque tour et sa date limite sont annoncées avec les appariements.</li>
+<li>Art. 11 : le joueur absent est crédité de sa moyenne de points pour le Buchholz de ses adversaires.</li>
+<li>Art. 12 et 14 : un forfait est compensé dans le Buchholz des adversaires comme une absence, y compris avant un retrait ; cas d'un joueur déclaré absent qui confirme ensuite son retrait.</li>
+<li>Art. 16 : barrage entre les joueurs à égalité de points pour les dernières places qualificatives (joueurs éligibles uniquement).</li>
+<li>Art. 17 et 18 : phase finale en étapes ; tous les joueurs disputent au moins deux matchs de classement (mini-tableaux, groupes de trois).</li>
+<li>Art. 19 : la mort subite s’applique aussi aux barrages.</li>
+</ul></div>
+
+<h2>1. Principe général</h2>
+<p>Le tournoi est une compétition interne individuelle disputée en 1 contre 1, en Match Play. Il associe une première phase de 5 tours en système suisse (Swiss Draw), suivie d'une phase finale pour le titre et de matchs de classement.</p>
+<p>Chaque joueur dispute ainsi 5 matchs de Swiss Draw puis 2 ou 3 matchs lors de la phase finale (voir articles 16 à 18).</p>
+<p>Ce tournoi se déroulera sur plusieurs mois : les joueurs auront en principe 3 semaines pour jouer chacun des matchs (voir article 9).</p>
+<p>Il n'a pas particulièrement pour but de décerner le titre de meilleur joueur du club. L'objectif est de créer un événement convivial permettant à chacun de jouer les uns contre les autres sur un mode ludique différent des rondes d'entraînement.</p>
+
+<h2>2. Choix du parcours et modalités</h2>
+<p>Le parcours Chaton du Sailhet (12 trous) constitue le parcours de référence. Pour chaque rencontre, les deux adversaires peuvent toutefois, d'un commun accord avant le début du match, choisir de jouer sur le parcours Tigrou du Sailhet (12 trous) ou sur le parcours Tigre du Sailhet (18 trous).</p>
+<p>Cette liberté de choix s'applique aux cinq tours du Swiss Draw, aux demi-finales, à la petite finale et aux matchs de classement.</p>
+<p>À défaut d'accord entre les deux joueurs, la rencontre se joue sur le parcours Chaton.</p>
+<p>La finale pour le titre constitue une exception : elle se joue obligatoirement sur l'intégralité des 18 trous du parcours Tigre (à moins qu'il soit impraticable ou que les deux joueurs soient d'accord pour jouer la finale sur le Chaton ou le Tigrou).</p>
+<p>Quel que soit le parcours retenu, l'intégralité de ses trous doit être jouée, même si l'un des joueurs a mathématiquement remporté le match avant le dernier trou.</p>
+
+<h2>3. Déroulement d'un match</h2>
+<p>Chaque rencontre se joue en Match Play sur le parcours déterminé selon les modalités prévues à l'article 2.</p>
+<p>À chaque trou, les deux joueurs comparent leur nombre de lancers. Le joueur ayant réalisé le moins de lancers gagne le trou. En cas d'égalité, le trou est partagé et aucun des deux joueurs ne marque de trou gagné.</p>
+<p>Le nombre de lancers d'écart n'a aucune importance : un trou gagné en 2 coups contre 3 compte de la même manière qu'un trou gagné en 2 coups contre 6.</p>
+<p>À la fin du parcours, on détermine le score de la façon suivante : sur les 12 trous, Francis gagne 5 trous, Gaël en gagne 3 et 4 trous sont partagés. Le résultat du match est : Francis bat Gaël 5–3.</p>
+<p>Les matchs peuvent se dérouler dans le cadre d'une rencontre à 2 en tête à tête ou bien durant une ronde collective (que tous les joueurs fassent un match du tournoi ou non).</p>
+
+<h2>4. Points de match</h2>
+<p>À l'issue de chaque rencontre du Swiss Draw, des points sont distribués comme suit :</p>
+<ul><li>Victoire : 3 points</li><li>Match nul : 2 points par joueur</li><li>Défaite jouée : 1 point</li></ul>
+<p>Une rencontre effectivement jouée rapporte donc au minimum 1 point. Une absence ou un forfait ne rapporte aucun point. Un match peut se terminer par une égalité pendant les cinq tours du Swiss Draw. Il n'y a pas de mort subite pendant cette première phase.</p>
+
+<h2>5. Classement général</h2>
+<p>Après chaque tour, le classement général est actualisé. Les joueurs sont départagés successivement selon les quatre critères suivants :</p>
+<h3>1 — Points de match</h3>
+<p>Total des points obtenus selon le barème : victoire 3 points, match nul 2 points, défaite jouée 1 point, forfait ou absence 0 point.</p>
+<h3>2 — Buchholz</h3>
+<p>Le Buchholz permet de tenir compte de la difficulté des adversaires rencontrés. Il correspond à la somme des points de match obtenus par tous les adversaires rencontrés. À nombre de points égal, un joueur ayant affronté des adversaires ayant eux-mêmes obtenu de meilleurs résultats est donc favorisé. Les valeurs ajustées en cas de bye, d'absence ou de retrait sont précisées aux articles 8, 11 et 14.</p>
+<h3>3 — Pourcentage de différence de trous</h3>
+<p>(Nombre total de trous gagnés − nombre total de trous perdus) / nombre total de trous joués × 100. Afin de rendre comparables les matchs joués sur 12 ou 18 trous, ce critère est exprimé en pourcentage.</p>
+<h3>4 — Pourcentage de trous gagnés</h3>
+<p>Si l'égalité persiste, le joueur ayant le meilleur pourcentage de trous gagnés est classé devant : nombre total de trous gagnés / nombre total de trous joués × 100.</p>
+<p>L'ordre de classement est donc : Points de match → Buchholz → Différence de trous en % → Pourcentage de trous gagnés.</p>
+
+<h2>6. Premier tour</h2>
+<p>Les rencontres du premier tour sont déterminées par tirage au sort intégral. Il n'y a aucune tête de série. Tous les joueurs peuvent donc se rencontrer dès le premier tour, quel que soit leur niveau.</p>
+
+<h2>7. Tours 2 à 5 – Swiss Draw</h2>
+<p>À partir du deuxième tour, les rencontres sont déterminées selon le classement actualisé après le tour précédent. Le principe est de faire rencontrer autant que possible des joueurs proches au classement.</p>
+<p>Le classement utilisé pour établir les appariements respecte les mêmes critères que le classement général.</p>
+<p>Deux joueurs ne peuvent pas se rencontrer deux fois avant les matchs de classement. Si l'appariement théorique conduit à une rencontre ayant déjà eu lieu, l'appariement est ajusté afin de trouver le joueur suivant compatible.</p>
+
+<h2>8. Nombre impair de joueurs – Bye</h2>
+<p>Si un nombre impair de joueurs est disponible pour un tour, l'un d'entre eux bénéficie d'un bye et ne dispute pas de match pendant ce tour.</p>
+<p>Le bye est attribué au joueur le moins bien classé n'en ayant pas encore bénéficié. Un même joueur ne peut normalement bénéficier que d'un seul bye pendant les cinq tours.</p>
+<p>Le joueur concerné marquera : 3 points de match ; 0 trou gagné ; 0 trou perdu ; 0 de différence de trous.</p>
+<h3>Buchholz du bye</h3>
+<p>Afin que le joueur ne soit ni avantagé ni pénalisé au Buchholz, le bye reçoit une valeur correspondant à la moyenne des points de match des adversaires réellement rencontrés par ce joueur.</p>
+
+<h2>9. Délai pour jouer une rencontre</h2>
+<p>La durée normale d'un tour est fixée à 3 semaines (21 jours) à compter de la publication des appariements. L'organisation se réserve toutefois la possibilité de réduire ou de prolonger cette période, notamment lorsque les circonstances ou le calendrier le justifient. La durée retenue et la date limite du tour sont annoncées avec les appariements. Toute modification ultérieure de la durée d'un tour est annoncée aux joueurs concernés.</p>
+<p>Les joueurs sont responsables de prendre contact entre eux et de convenir d'une date permettant de respecter ce délai.</p>
+<p>Si le match n'a pas pu être joué à la date limite, deux possibilités sont prévues :</p>
+<ul>
+<li>les deux joueurs peuvent demander une courte prolongation de quelques jours. Cette demande doit être faite avant ou au moment de l'échéance et être accompagnée immédiatement de la date retenue pour jouer le match ;</li>
+<li>à défaut de prolongation convenue, les joueurs signalent à l'organisation lequel d'entre eux est responsable de la non-tenue du match. Ce joueur est alors considéré comme forfait.</li>
+</ul>
+<p>Si la non-tenue du match est imputable aux deux joueurs, ou si aucun des deux ne peut être considéré comme disponible pour jouer dans le délai, la rencontre est enregistrée en double forfait.</p>
+<p>En cas de double forfait, chaque joueur reçoit 0 point, 0 trou gagné, 0 trou perdu et une différence de trous égale à 0. Les deux joueurs sont néanmoins considérés comme s'étant rencontrés et ne peuvent donc pas être appariés de nouveau pendant le Swiss Draw.</p>
+
+<h2>10. Choix du départ pour la compétition</h2>
+<p>Le départ de référence de la compétition est le départ bleu.</p>
+<p>Avant le début de la compétition, un joueur adulte peut toutefois choisir de disputer l'ensemble du tournoi depuis le départ blanc. Ce choix est déclaré lors de l'inscription et reste définitif pendant toute la compétition.</p>
+<p>Les joueurs enfants peuvent choisir, lors de l'inscription, de jouer depuis le départ rouge (moins de 13 ans) ou depuis le départ blanc (moins de 16 ans). Le départ choisi reste également le même pendant toute la compétition.</p>
+<p>Tous les joueurs, quel que soit leur départ, participent normalement au Swiss Draw, marquent leurs points selon le même barème et figurent au classement général.</p>
+<p>Les adultes ayant choisi le départ blanc ne sont toutefois pas éligibles aux demi-finales pour le titre. Les joueurs enfants restent éligibles aux demi-finales, qu'ils aient choisi le départ rouge ou le départ blanc.</p>
+<p>Si un joueur adulte ayant choisi le départ blanc figure parmi les quatre premiers du classement à l'issue des cinq tours, il conserve sa place au classement général, mais sa place en demi-finale revient au joueur éligible suivant le mieux classé. Les quatre premiers joueurs éligibles disputent donc les demi-finales.</p>
+
+<h2>11. Absence avant l'établissement des rencontres</h2>
+<p>Un joueur qui annonce son absence avant l'établissement des rencontres du tour concerné est retiré de l'appariement de ce tour. Il marque 0 point.</p>
+<p>Aucun adversaire ne bénéficie donc d'une victoire gratuite du fait de cette absence. Le joueur peut normalement réintégrer le tournoi lors du tour suivant.</p>
+<p>Une absence annoncée avant l'établissement des rencontres n'est pas considérée comme un forfait.</p>
+<h3>Buchholz en cas d'absence</h3>
+<p>Afin de ne pas pénaliser les adversaires du joueur absent (rencontrés avant ou après son absence), celui-ci est crédité, pour chaque tour d'absence et uniquement pour le calcul du Buchholz de ses adversaires, d'une valeur correspondant à sa moyenne de points obtenus lors des rencontres effectivement jouées.</p>
+<p>Ces points sont fictifs : ils ne modifient ni le classement général ni le nombre de points du joueur absent. Si le joueur n'a encore disputé aucune rencontre, aucune valeur n'est attribuée.</p>
+
+<h2>12. Forfait après l'établissement des rencontres</h2>
+<p>Si un joueur déclare forfait alors que son adversaire a déjà été désigné, ou s'il est désigné responsable de la non-tenue du match à l'issue du délai prévu à l'article 9, son adversaire remporte le match par forfait.</p>
+<p>Le joueur présent reçoit 3 points de match. Le joueur forfait reçoit 0 point.</p>
+<p>Aucun trou fictif n'est attribué : 0 trou gagné, 0 trou perdu et différence de trous égale à 0.</p>
+<p>Le joueur forfait reste considéré comme un adversaire rencontré pour le calcul du Buchholz.</p>
+<h3>Buchholz en cas de forfait</h3>
+<p>Afin de ne pas pénaliser les adversaires du joueur forfait (rencontrés avant ou après ce forfait), celui-ci est crédité, pour chaque forfait et uniquement pour le calcul du Buchholz de ses adversaires, d'une valeur correspondant à sa moyenne de points obtenus lors des rencontres effectivement jouées. En cas de double forfait, la règle s'applique aux deux joueurs.</p>
+<p>Ces points sont fictifs : ils ne modifient ni le classement général ni le nombre de points du joueur forfait.</p>
+
+<h2>13. Abandon pendant un match</h2>
+<p>Si un joueur abandonne après le début d'une rencontre, son adversaire remporte le match et reçoit 3 points de match. Le joueur qui abandonne est considéré comme perdant d'une rencontre jouée et reçoit 1 point.</p>
+<p>Seuls les trous effectivement joués avant l'abandon sont pris en compte pour les trous gagnés, les trous perdus et la différence de trous. Les trous non joués ne sont attribués à aucun joueur.</p>
+
+<h2>14. Retrait définitif de la compétition</h2>
+<p>Un joueur peut se retirer définitivement de la compétition avant la fin des cinq tours.</p>
+<p>Les rencontres qu'il a effectivement disputées avant son retrait restent définitivement acquises. Elles ne sont ni annulées ni recalculées. Les points de match, trous gagnés, trous perdus et différences de trous obtenus lors de ces rencontres restent donc pris en compte.</p>
+<p>À compter de son retrait, le joueur est retiré des appariements et ne marque plus aucun point.</p>
+<h3>Buchholz en cas de retrait définitif</h3>
+<p>Afin de ne pas pénaliser artificiellement les adversaires ayant rencontré un joueur qui se retire avant la fin du Swiss Draw, une valeur Buchholz ajustée est calculée.</p>
+<p>Les points réellement obtenus par le joueur jusqu'à son retrait sont conservés. Pour chacun des tours restant à jouer après son retrait, il lui est attribué, uniquement pour le calcul du Buchholz de ses anciens adversaires, une valeur correspondant à sa moyenne de points obtenus lors des rencontres effectivement jouées.</p>
+<p>Cette moyenne est calculée sur les seules rencontres effectivement jouées. Les absences et forfaits survenus avant son retrait sont compensés de la même manière, conformément aux articles 11 et 12.</p>
+<p>Ces points supplémentaires sont fictifs et servent uniquement au calcul du Buchholz : ils ne modifient ni le classement général ni le nombre de points du joueur retiré.</p>
+<p>Si le joueur se retire sans avoir disputé aucune rencontre, aucune moyenne ne peut être calculée et aucune valeur Buchholz supplémentaire ne lui est attribuée.</p>
+<p>Si un joueur déclaré absent pour un tour (article 11) confirme ensuite son retrait, celui-ci prend effet à l'issue de ce tour. Le tour d'absence n'est compensé qu'une seule fois.</p>
+
+<h2>15. Forfaits répétés</h2>
+<p>Un joueur totalisant deux forfaits au cours des cinq tours du Swiss Draw, y compris un forfait prononcé en application de la règle de délai prévue à l'article 9, est considéré comme retiré de la compétition. L'organisation peut exceptionnellement autoriser son maintien dans la compétition lorsque les circonstances le justifient.</p>
+<p>Une absence annoncée avant l'établissement des rencontres n'est pas comptabilisée comme un forfait. Les résultats des matchs déjà disputés restent acquis.</p>
+
+<h2>16. Qualification pour la phase finale</h2>
+<p>À l'issue des cinq tours du Swiss Draw, le classement général est arrêté selon les critères définis à l'article 5. Quatre joueurs éligibles aux demi-finales, selon les règles de départ définies à l'article 10, sont qualifiés. Les joueurs retirés de la compétition ne participent pas à la phase finale.</p>
+<h3>Qualification directe et barrage</h3>
+<ul>
+<li>Les joueurs éligibles ayant plus de points de match que le 4e joueur éligible sont qualifiés directement.</li>
+<li>Les joueurs éligibles ayant le même nombre de points que le 4e joueur éligible se disputent les places restantes. Ils sont classés entre eux selon le classement général (Buchholz, puis différence de trous, puis trous gagnés).</li>
+<li>S'ils sont aussi nombreux que les places restantes, ils sont tous qualifiés, sans barrage.</li>
+<li>S'ils sont plus nombreux, des barrages sont organisés. Chaque barrage oppose deux de ces joueurs : le mieux classé rencontre le moins bien classé, le deuxième l'avant-dernier, et ainsi de suite.</li>
+<li>Si le nombre de joueurs à égalité est inférieur au double des places restantes, les mieux classés sont qualifiés directement et les autres disputent les barrages.</li>
+<li>Si le nombre de joueurs à égalité est supérieur au double des places restantes, seuls les mieux classés disputent les barrages, à raison de deux joueurs par place restante. Les suivants ne participent pas aux barrages et rejoignent directement les matchs de classement, selon leur rang. Ainsi, lorsque cinq joueurs éligibles sont à égalité pour deux places, les quatre mieux classés disputent deux barrages et le cinquième rejoint directement les matchs de classement.</li>
+<li>Un barrage se joue en un seul match. Son vainqueur est qualifié.</li>
+</ul>
+<p>Exemples : 2 joueurs à égalité pour 1 place → 1 barrage ; 3 joueurs pour 1 place → les 2 mieux classés jouent le barrage, le 3e dispute les matchs de classement ; 4 joueurs pour 2 places → 2 barrages ; 5 joueurs pour 2 places → les 4 mieux classés jouent 2 barrages, le 5e dispute les matchs de classement ; 3 joueurs pour 2 places → le mieux classé est qualifié, les 2 autres jouent un barrage.</p>
+<h3>Joueurs non éligibles</h3>
+<p>Les adultes ayant choisi le départ blanc (article 10) ne sont pris en compte ni pour déterminer le 4e joueur éligible, ni pour composer les barrages : la qualification et les barrages se décident uniquement entre joueurs éligibles. Un adulte au départ blanc à égalité de points avec les joueurs en barrage conserve sa place au classement général et dispute les matchs de classement.</p>
+<p>Exemple : après le Swiss Draw, deux joueurs ont 9 points et cinq joueurs éligibles ont 7 points, ainsi qu'un adulte au départ blanc. Les deux joueurs à 9 points sont qualifiés directement ; les quatre mieux classés des cinq joueurs éligibles à 7 points disputent deux barrages ; le cinquième et l'adulte au départ blanc disputent les matchs de classement selon leur rang.</p>
+<h3>Demi-finales</h3>
+<p>Les quatre qualifiés sont rangés selon leur place au classement général :</p>
+<ul><li>1er qualifié vs 4e qualifié</li><li>2e qualifié vs 3e qualifié</li></ul>
+<p>Les résultats du Swiss Draw servent à déterminer les qualifiés et les affiches, mais les compteurs sont remis à zéro pour la phase finale.</p>
+<h3>Déroulement en étapes</h3>
+<p>La phase finale se déroule en étapes successives, chacune disposant d'un délai fixé par l'organisation :</p>
+<ul>
+<li>s'il y a des barrages : étape 1 – barrages et premier tour des matchs de classement ; étape 2 – demi-finales ; étape 3 – finale et petite finale ;</li>
+<li>sans barrage : étape 1 – demi-finales et premier tour des matchs de classement ; étape 2 – finale, petite finale et fin des matchs de classement.</li>
+</ul>
+
+<h2>17. Finale et petite finale</h2>
+<p>Les vainqueurs des demi-finales disputent la finale pour les 1re et 2e places. Les modalités de choix du parcours sont celles définies à l'article 2.</p>
+<p>Les perdants des demi-finales disputent la petite finale pour les 3e et 4e places.</p>
+<p>Le vainqueur de la finale est déclaré vainqueur du SCBS.</p>
+<p>Il serait bien que la finale et la petite finale se jouent ensemble (pourquoi pas dans le cadre d'un petit événement du club), mais ce n'est pas une obligation.</p>
+
+<h2>18. Matchs de classement</h2>
+<p>Tous les joueurs non qualifiés pour les demi-finales disputent au moins deux matchs de classement.</p>
+<h3>Perdants des barrages</h3>
+<ul>
+<li>Les perdants des barrages prennent les places qui suivent les demi-finalistes. S'ils sont deux, ils se rencontrent pour les places 5 et 6.</li>
+<li>S'il n'y a qu'un perdant de barrage, il rejoint le haut des matchs de classement décrits ci-dessous, en étant avantagé : il entre directement dans le match pour la 5e place d'un bloc de cinq joueurs ou, si la répartition des joueurs ne le permet pas, il est tête de série d'un mini-tableau de quatre joueurs.</li>
+</ul>
+<h3>Autres joueurs</h3>
+<p>Les autres joueurs sont répartis, dans l'ordre du classement général, en blocs disputant chacun des places consécutives :</p>
+<ul>
+<li><b>Mini-tableau de 4 joueurs :</b> le 1er du bloc rencontre le 4e et le 2e rencontre le 3e ; les vainqueurs se disputent les deux meilleures places du bloc, les perdants les deux suivantes.</li>
+<li><b>Groupe de 3 joueurs :</b> chacun rencontre les deux autres. Le classement du groupe est établi selon le nombre de victoires ; en cas d'égalité entre deux joueurs, selon le résultat du match qui les a opposés ; si les trois joueurs comptent une victoire chacun, selon la différence de trous sur les matchs du groupe, puis selon le rang au classement du Swiss Draw.</li>
+<li><b>Bloc de 5 joueurs</b> (uniquement avec un perdant de barrage) : les quatre autres joueurs disputent un premier tour (1er contre 4e, 2e contre 3e) ; les vainqueurs se rencontrent dans un match de croisement dont le vainqueur affronte le perdant du barrage pour les deux meilleures places du bloc, le perdant prenant la place suivante ; les perdants du premier tour se disputent les deux dernières places du bloc.</li>
+</ul>
+<p>Les mini-tableaux sont placés en priorité en haut du classement, les groupes de trois ensuite, de façon à ce que chaque joueur dispute au moins deux matchs.</p>
+<p>Exemples à 13 joueurs actifs : sans barrage – groupes pour les places 5 à 7, 8 à 10 et 11 à 13 ; avec deux barrages – match des perdants pour les places 5 et 6, mini-tableau pour les places 7 à 10, groupe pour les places 11 à 13 ; avec un seul barrage – bloc de cinq pour les places 5 à 9, mini-tableau pour les places 10 à 13.</p>
+<p>Le même principe est adapté au nombre réel de participants.</p>
+
+<h2>19. Égalité lors de la phase finale – Mort subite</h2>
+<p>Contrairement aux cinq tours du Swiss Draw, aucun match de la phase finale ou de classement ne peut se terminer par une égalité.</p>
+<p>En cas d'égalité après l'intégralité des trous du parcours retenu, les joueurs disputent une mort subite. Les joueurs jouent des trous supplémentaires dans l'ordre défini par l'organisation. Dès qu'un joueur réalise un meilleur score que son adversaire sur un même trou, il remporte immédiatement le match.</p>
+<p>La mort subite s'applique aux barrages, aux demi-finales, à la finale, à la petite finale et à tous les matchs de classement, y compris ceux d'un groupe de trois. Le match gagné en mort subite compte comme une victoire ; la différence de trous retenue est celle du parcours, trous de mort subite non compris.</p>
+
+<h2>20. Esprit de la compétition</h2>
+<p>Ce tournoi interne a pour objectif d'associer compétition, convivialité et rencontres entre joueurs de niveaux différents.</p>
+<p>Le tirage au sort intégral du premier tour permet à tous les joueurs de pouvoir se rencontrer. Le Swiss Draw rapproche ensuite progressivement les joueurs ayant obtenu des résultats similaires, tout en évitant les rencontres déjà disputées.</p>
+<p>Le Match Play donne de l'importance à chaque trou plutôt qu'au score total en nombre de lancers.</p>
+<p>Enfin, l'obligation de jouer l'intégralité des trous du parcours choisi permet de conserver des résultats complets et utiles pour les départages, même lorsqu'un match est déjà mathématiquement remporté.</p>
+<p class="end">Bon SCBS à tous !</p>
+</div></template>
 <div class="ov" id="ov"><div class="dlg" id="dlg" role="dialog" aria-modal="true"></div></div>
 <div class="toast" id="toast"></div>
 <script src="../lib/bud.js"></script>
@@ -478,8 +681,8 @@ function vClassement(){
   if(!S.players.length)return emptyState();
   const cr=curRound();if(!upto||upto>cr)upto=cr;
   const rows=standings(S,upto);
-  const chips=Array.from({length:cr},(_,i)=>`<button class="chip" data-upto="${i+1}" aria-pressed="${upto===i+1}">${i+1===cr?'Actuel':'Après T'+(i+1)}</button>`).join('');
-  return `<div class="row" style="margin-bottom:14px"><h2>Classement général</h2><span class="sp"></span><div class="chips">${chips}</div></div>
+  const chips=Array.from({length:cr},(_,i)=>`<button class="chip" data-upto="${i+1}" aria-pressed="${upto===i+1}">${i+1===cr?'Actuel':`<span class="lg">Après </span>T${i+1}`}</button>`).join('');
+  return `<div class="row" style="margin-bottom:14px"><h2>Classement général</h2><span class="sp"></span><div class="chips"><span class="mute small sm" style="align-self:center">Après :</span>${chips}</div></div>
   ${(()=>{const q=S.finals&&upto===curRound()?{direct:S.finals.direct,barP:S.finals.bar}:qualify(rows);return `<div class="qleg"><span><span class="rkn qd">1</span> qualifié pour les demi‑finales</span>${q.barP.length?'<span><span class="rkn qb">5</span> barrage (égalité de points pour la dernière place qualificative)</span>':''}<span class="mute">${S.finals?'Situation de la phase finale.':'Selon le classement '+(upto===curRound()?'actuel':'après le tour '+upto)+'.'}</span></div>`+standingsTable(rows,{qual:q})})()}
   <p class="small mute">Les adultes au départ blanc ne sont pas éligibles aux demi‑finales. Pastille = départ : <span class="tee bleu"></span> bleu <span class="tee blanc"></span> blanc <span class="tee rouge"></span> rouge. Forme : V victoire, N nul, D défaite, F forfait, B bye, A absence. Points entre parenthèses : valeur retenue pour le Buchholz des adversaires d’un joueur absent, forfait ou retiré. Clique un joueur pour sa fiche.</p>`;
 }
@@ -544,7 +747,7 @@ function crossGrid(){
     const w=winnerOf(m),isA=m.a===a;
     const txt=m.sit.startsWith('forfait')||m.sit==='double'?'F':(isA?m.ha+'–'+m.hb:m.hb+'–'+m.ha);
     return `<td class="${w===a?'w':w?'l':'d'}" title="Tour ${m.round}">${esc(txt)}</td>`};
-  return `<div class="scroll"><table class="x"><thead><tr><th></th>${ps.map(p=>`<th title="${esc(p.name)}">${esc(p.name.slice(0,3))}</th>`).join('')}</tr></thead><tbody>${ps.map(a=>`<tr><th style="text-align:left">${esc(a.name)}</th>${ps.map(b=>cell(a.id,b.id)).join('')}</tr>`).join('')}</tbody></table></div>`;
+  return `<div class="xw"><table class="x"><thead><tr><th></th>${ps.map(p=>`<th title="${esc(p.name)}">${esc(p.name.slice(0,3))}</th>`).join('')}</tr></thead><tbody>${ps.map(a=>`<tr><th style="text-align:left">${esc(a.name)}</th>${ps.map(b=>cell(a.id,b.id)).join('')}</tr>`).join('')}</tbody></table></div>`;
 }
 
 function buchBox(r,open){
@@ -623,7 +826,7 @@ function vFinale(){
   <p class="${preview?'mute':'small mute'}">${preview?(done?'Les 5 tours sont terminés : la phase finale peut être lancée.':cr>=ROUNDS?'Il reste des matchs du tour 5 à saisir.':'Projection si le Swiss Draw s’arrêtait aujourd’hui (après le tour '+cr+').')+' ':''}Compteurs remis à zéro, pas de match nul (mort subite). ${bars.length?'Étape 1 : barrages et 1er tour du bas de tableau · étape 2 : demi‑finales · étape 3 : finale et petite finale.':'Étape 1 : demi‑finales et 1er tour du bas de tableau · étape 2 : finale, petite finale et fin du bas de tableau.'}</p>`;
   h+=`<div class="sec"><h2>Qualification</h2><p>${f.direct.length?'Qualifié'+(f.direct.length>1?'s':'')+' directement : <b>'+f.direct.map(x=>esc(nm(x))).join(', ')+'</b>.':''} ${bars.length?`${f.bar.length} joueurs à égalité de points (${esc(String(standings(S).find(r=>r.id===f.bar[0])?.pts??''))} pts) se disputent ${bars.length} place${bars.length>1?'s':''} en barrage.`:'Pas de barrage.'}</p>
    ${bars.length?`<div class="grid">${bars.map(m=>card(m)).join('')}</div>`:''}</div>`;
-  h+=`<div class="bk">
+  h+=`<div class="bk bkmain">
    <div class="bk-l bk-s1">${card(g('SF1'),'Demi‑finale 1')}</div>
    <div class="bk-l bk-s2">${card(g('SF2'),'Demi‑finale 2')}</div>
    <div class="bk-c" aria-hidden="true"><i></i></div>
@@ -633,7 +836,13 @@ function vFinale(){
   for(const b of f.blocks||[]){const t=BLKTYPE[b.type]||['',''];const ms=f.matches.filter(m=>m.blk===b.id);
     let tbl='';if(b.type==='G3'){const gr=groupRank(f,b.id);if(gr&&gr.rows.length)tbl=`<div class="scroll" style="margin-bottom:12px"><table><thead><tr><th>Place</th><th>Joueur</th><th class="c">V</th><th class="c">Diff. trous</th></tr></thead><tbody>${gr.rows.map((r,i)=>`<tr><td>${gr.done?b.from+i:'–'}</td><td><b>${esc(nm(r.id))}</b></td><td class="c">${r.w}</td><td class="c">${r.diff>0?'+':''}${r.diff}</td></tr>`).join('')}</tbody></table></div>`}
     const solo=b.type==='S'?`<div class="card"><b>${esc(srcLabel(f,b.members[0]))}</b> <span class="mute small">place ${b.from}</span></div>`:'';
-    h+=`<div class="sec"><h2>Places ${b.from}${b.to>b.from?' à '+b.to:''} · ${esc(t[0])}</h2>${t[1]?`<p class="small mute">${esc(t[1])}</p>`:''}${tbl}${solo}<div class="grid">${ms.map(m=>card(m)).join('')}</div></div>`}
+    const bkHTML=(l1,l2,r1,r2)=>`<div class="bk"><div class="bk-l bk-s1">${l1}</div><div class="bk-l bk-s2">${l2}</div><div class="bk-c" aria-hidden="true"><i></i></div><div class="bk-f">${r1}</div><div class="bk-pf">${r2}</div></div>`;
+    let body;
+    if(b.type==='M4'||b.type==='L4')body=bkHTML(card(ms[0]),card(ms[1]),card(ms[2]),card(ms[3]));
+    else if(b.type==='L5')body=bkHTML(card(ms[0]),card(ms[1]),card(ms[2]),card(ms[3]))+`<div class="stackcol" style="margin-top:16px">${card(ms[4])}</div>`;
+    else if(b.type==='G3')body=`<div class="stackcol">${ms.map(m=>card(m)).join('')}</div>`;
+    else body=`<div class="grid">${ms.map(m=>card(m)).join('')}</div>`;
+    h+=`<div class="sec"><h2>Places ${b.from}${b.to>b.from?' à '+b.to:''} · ${esc(t[0])}</h2>${t[1]?`<p class="small mute">${esc(t[1])}</p>`:''}${tbl}${solo}${body}</div>`}
   const P=finalPlaces(f);
   if(!preview&&P.length)h+=`<div class="sec"><h2>Classement final</h2><div class="scroll"><table><tbody>${P.map(([pl_,id])=>`<tr><td class="rk" style="font:600 20px Fredoka;width:50px">${pl_}</td><td><b>${esc(nm(id))}</b></td></tr>`).join('')}</tbody></table></div></div>`;
   return h;
@@ -684,6 +893,7 @@ function newEditionDlg(){
       closeDlg();save(n,'Nouvelle édition créée (pense à publier pour les joueurs)')};
   };
 }
+function vReglement(){return document.getElementById('regTpl').innerHTML}
 function emptyState(){
   let t;
   if(mode==='loading')t='Chargement…';
@@ -695,7 +905,7 @@ function emptyState(){
 function render(){
   renderTop();
   document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===view));
-  const V={classement:vClassement,tours:vTours,joueurs:vJoueurs,finale:vFinale,gestion:vGestion};
+  const V={classement:vClassement,tours:vTours,joueurs:vJoueurs,finale:vFinale,reglement:vReglement,gestion:vGestion};
   $('#view').innerHTML=(V[view]||vClassement)();
 }
 

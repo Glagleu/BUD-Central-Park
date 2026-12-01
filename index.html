@@ -275,10 +275,19 @@ async function mineDlg(){
   open(`<h3 id="dlgT">Mes données</h3>
    <p class="small">Tes saisies restent sur cet appareil. Personne d’autre ne les voit, sauf si tu envoies ta sauvegarde au club.</p>
    <h4>Installer sur cet appareil</h4>${instHTML}
-   <h4>Sauvegarder</h4>
-   <p>Crée un fichier avec toutes tes données (à t’envoyer par mail ou WhatsApp). Il sert à les retrouver sur un autre appareil ou après un effacement.</p>
-   <p class="small">Dernière sauvegarde : ${last?esc(fmtDT(last)):'jamais'}${list.length?' · Contenu : '+list.map(a=>esc(APPNAMES[a]||a)).join(', '):' · aucune donnée pour l’instant'}</p>
-   <button class="btn pri" id="mSave" ${list.length?'':'disabled'}>Sauvegarder mes données</button>
+   <h4>Sauvegarder ou transmettre</h4>
+   <p>Crée un fichier avec les données de ton choix (tournoi, carnet…), puis envoie‑le :</p>
+   <ul class="small" style="margin-top:0"><li><b>à toi‑même</b> (mail, WhatsApp…) pour les garder en sécurité ou les retrouver sur un autre appareil ;</li><li><b>à l’organisateur du club</b> pour que tes rondes soient ajoutées aux statistiques du club.</li></ul>
+   <p class="small">Dernière sauvegarde : ${last?esc(fmtDT(last)):'jamais'}${BUD.read('carnet-dernier-envoi',null)?' · Dernier envoi au club : '+esc(fmtDT(BUD.read('carnet-dernier-envoi',null))):''}</p>
+   <button class="btn pri" id="mSave" ${list.length?'':'disabled'}>${list.length?'Sauvegarder / transmettre…':'Aucune donnée pour l’instant'}</button>
+   <div id="mPick" hidden>
+    <p style="margin:12px 0 4px"><b>Que veux‑tu mettre dans le fichier ?</b></p>
+    ${list.map(a=>`<label class="switch"><input type="checkbox" data-app="${esc(a)}" checked> ${esc(APPNAMES[a]||a)}</label>`).join('')}
+    <p style="margin:12px 0 4px"><b>Pour qui ?</b></p>
+    <label class="switch"><input type="radio" name="mDest" value="moi" checked> Pour moi (sauvegarde)</label>
+    <label class="switch"><input type="radio" name="mDest" value="club"> Pour l’organisateur du club</label>
+    <div class="row" style="margin-top:10px"><button class="btn pri" id="mGo">Créer le fichier</button></div>
+   </div>
    <h4>Restaurer</h4>
    <p>Choisis un fichier de sauvegarde : son contenu est <b>ajouté</b> à ce qui est déjà ici, rien n’est écrasé.</p>
    <input type="file" id="mFile" accept=".json,application/json" hidden><button class="btn" id="mRest">Choisir une sauvegarde…</button>
@@ -286,17 +295,30 @@ async function mineDlg(){
    ${per===false?'<p class="small">Le navigateur n’a pas confirmé la protection des données : installe l’app et fais des sauvegardes régulières.</p>':''}
    <hr>
    <details${admin()?' open':''}><summary style="cursor:pointer;font-weight:600;min-height:36px">Organisation du club</summary>
-    <label class="switch"><input type="checkbox" id="mAdm" ${admin()?'checked':''}> Mode admin sur cet appareil</label>
-    <p class="small">Affiche les outils pour modifier les infos, intégrer les sauvegardes des joueurs et publier. Seul l’admin a accès au site en ligne : activer ce mode ailleurs ne permet de rien publier.</p></details>
+    ${admin()?`<p>✓ Mode admin activé sur cet appareil.</p><button class="btn" id="mAdmOff">Désactiver le mode admin</button>`
+      :`<p class="small">Réservé à l’organisateur : le mode admin affiche les outils pour modifier les infos, intégrer les envois des joueurs et publier.</p>
+       <label for="mCode">Code admin</label><div class="row"><input id="mCode" type="password" autocomplete="off" style="max-width:220px"><button class="btn" id="mAdmOn">Activer</button></div><p class="err" id="mCodeErr" hidden>Code incorrect.</p>`}</details>
    <div class="row" style="margin-top:16px"><span style="flex:1"></span><button class="btn" data-close>Fermer</button></div>`);
   const ib=$('#mInst');if(ib)ib.onclick=async()=>{if(await BUD.install()){BUD.toast('App installée');close()}};
-  $('#mSave').onclick=async()=>{const r=await BUD.saveBackup();if(r!=='annulé'){BUD.toast(r==='partagé'?'Sauvegarde envoyée':'Sauvegarde téléchargée');mineDlg()}};
+  $('#mSave').onclick=()=>{const p=$('#mPick');p.hidden=!p.hidden};
+  const go=$('#mGo');if(go)go.onclick=async()=>{
+    const only=[...document.querySelectorAll('#mPick [data-app]')].filter(x=>x.checked).map(x=>x.dataset.app);
+    if(!only.length){BUD.toast('Coche au moins une donnée');return}
+    const dest=(document.querySelector('input[name=mDest]:checked')||{}).value||'moi';
+    const name=(dest==='club'?'bud-envoi-club-':'bud-sauvegarde-')+BUD.stamp()+'.json';
+    const r=await BUD.saveFile(BUD.backup(only),name,{share:true});
+    if(r==='annulé')return;
+    const now=new Date().toISOString();BUD.write('derniereSauvegarde',now);
+    if(dest==='club'&&only.includes('carnet'))BUD.write('carnet-dernier-envoi',now);
+    BUD.toast(dest==='club'?(r==='partagé'?'Fichier prêt : choisis l’organisateur dans la liste':'Fichier téléchargé : envoie‑le à l’organisateur'):(r==='partagé'?'Sauvegarde envoyée':'Sauvegarde téléchargée'));mineDlg()};
   $('#mRest').onclick=()=>$('#mFile').click();
   $('#mFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;
     try{const rep=BUD.restore(await BUD.readFile(f));
       $('#mRep').innerHTML='<p class="status ok">Sauvegarde intégrée :</p><ul class="list">'+rep.map(r=>`<li>${esc(APPNAMES[r.app]||r.app)} : ${esc(r.report)}</li>`).join('')+'</ul>';renderInfos()}
     catch(err){$('#mRep').innerHTML=`<p class="err">${esc(err.message)}</p>`}};
-  $('#mAdm').onchange=e=>{BUD.setAdmin(e.target.checked);renderInfos();BUD.toast(e.target.checked?'Mode admin activé':'Mode admin désactivé')};
+  const on=$('#mAdmOn');if(on)on.onclick=async()=>{if(await BUD.checkAdminCode($('#mCode').value)){BUD.setAdmin(true);renderInfos();BUD.toast('Mode admin activé');mineDlg()}else{$('#mCodeErr').hidden=false}};
+  const mc=$('#mCode');if(mc)mc.onkeydown=e=>{if(e.key==='Enter')on.click()};
+  const off=$('#mAdmOff');if(off)off.onclick=()=>{BUD.setAdmin(false);renderInfos();BUD.toast('Mode admin désactivé');mineDlg()};
 }
 
 /* ---------- événements ---------- */
@@ -326,7 +348,8 @@ async function load(){
 }
 load();
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()});
-if(BUD.backupDue())BUD.bar('sauvegarde','Pas de sauvegarde de tes données depuis plus d’un mois.',[{label:'Sauvegarder',primary:true,run:async()=>{await BUD.saveBackup()}},{label:'Plus tard',run:()=>BUD.snoozeBackup(7)}]);
+if(location.hash==='#mes-donnees'){try{history.replaceState(null,'',location.pathname)}catch(_){}setTimeout(mineDlg,100)}
+if(BUD.backupDue())BUD.bar('sauvegarde','Pas de sauvegarde de tes données depuis plus d’un mois.',[{label:'Sauvegarder',primary:true,run:()=>{mineDlg()}},{label:'Plus tard',run:()=>BUD.snoozeBackup(7)}]);
 })();
 </script>
 </body>
