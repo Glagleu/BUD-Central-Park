@@ -22,11 +22,11 @@
 :root{
   --bg:#f6f8f3;--card:#ffffff;--ink:#12231a;--mute:#566a5e;--line:#dbe4da;
   --forest:#1d4a33;--forest2:#2a6447;--forest-ink:#eaf4ee;--leaf:#e8f1e3;--tiger:#f08a24;--tiger-ink:#9a4a00;
-  --blue:#2f6fd6;--par:#e6eae2;--bogey:#f4ad95;--bad:#b23a2b;
+  --blue:#2f6fd6;--blue-ink:#1d4f9e;--par:#e6eae2;--bogey:#f4ad95;--bad:#b23a2b;
   --display:Fredoka,Inter,system-ui,sans-serif;--body:Inter,system-ui,sans-serif;color-scheme:light}
 @media (prefers-color-scheme:dark){:root{
   --bg:#0d1511;--card:#14201a;--ink:#e6eee8;--mute:#9aaba1;--line:#26362c;
-  --forest:#143524;--forest2:#1d4a33;--leaf:#17261d;--tiger-ink:#ffb066;--blue:#5b92ee;--par:#26332b;--bogey:#9a5341;--bad:#ff8a7a;color-scheme:dark}}
+  --forest:#143524;--forest2:#1d4a33;--leaf:#17261d;--tiger-ink:#ffb066;--blue:#5b92ee;--blue-ink:#a9c6ff;--par:#26332b;--bogey:#9a5341;--bad:#ff8a7a;color-scheme:dark}}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--body);overflow-x:clip}
 h1,h2,h3{font-family:var(--display);font-weight:600;line-height:1.1;margin:0;text-wrap:balance}
@@ -84,6 +84,14 @@ footer{color:var(--mute);font-size:13px;margin-top:40px}
 /* fenêtres */
 .ov{position:fixed;inset:0;background:rgba(5,15,10,.55);display:none;align-items:flex-start;justify-content:center;padding:max(4vh,env(safe-area-inset-top,0px)) 12px 24px;z-index:40;overflow-y:auto}
 .ov.on{display:flex}
+.nouv{display:flex;gap:14px;align-items:center;background:var(--card);border:2px solid var(--tiger);border-radius:18px;padding:14px 16px;margin:-8px 0 22px;box-shadow:0 6px 20px rgba(240,138,36,.18);animation:nouvIn .5s ease-out}
+.nouv .megasm{width:78px;height:auto;flex:none;animation:nouvWig 1.2s ease-in-out .3s 2}
+.nouv h2{font:700 21px var(--display);margin:0 0 4px}.nouv ul{margin:0 0 8px;padding-left:18px}.nouv li{margin:2px 0}.nouv a{color:inherit;font-weight:600}
+.nouv .nx{flex:1;min-width:0}
+@keyframes nouvIn{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+@keyframes nouvWig{0%,100%{transform:rotate(0)}25%{transform:rotate(-8deg)}75%{transform:rotate(6deg)}}
+@media (prefers-reduced-motion:reduce){.nouv,.nouv .megasm{animation:none}}
+@media (max-width:480px){.nouv{gap:10px;padding:12px}.nouv .megasm{width:56px}.nouv h2{font-size:18px}}
 .ov .dlg{max-height:calc(100dvh - max(4vh,env(safe-area-inset-top,0px)) - 24px);overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable}
 body:has(.ov.on){overflow:hidden}
 [hidden]{display:none!important}
@@ -124,6 +132,7 @@ textarea{min-height:150px;resize:vertical}
 </div></header>
 
 <main><div class="wrap">
+  <div class="nouv" id="nouv" hidden role="status"></div>
   <div class="grid" id="grid"></div>
 
   <section class="sec" id="infos" aria-labelledby="infosT">
@@ -150,7 +159,7 @@ textarea{min-height:150px;resize:vertical}
 const MODULES=[
   {id:'carnet',tag:'Statistiques',title:'Carnet de statistiques',
    text:'Tes rondes, tes stats trou par trou, ta progression… et celles du club.',
-   url:'carnet/',ready:true,accent:'var(--forest2)',pic:'panier',
+   url:'carnet/',ready:true,accent:'var(--blue)',tagink:'var(--blue-ink)',pic:'panier',
    art:{type:'scores',items:[['3',''],['4',''],['2','b'],['3',''],['5','o'],['3',''],['2','b'],['4','']]},cta:'Ouvrir le carnet'},
   {id:'tournoi',tag:'Événement du moment',title:'Tournoi interne SCBS',
    text:'Sailhet Crottes & Birdies Safari',
@@ -273,7 +282,7 @@ function presDlg(){
 const ORGA=['carnet-club','tournoi','club-brouillon'];
 const APPNAMES={carnet:'Carnet de statistiques','carnet-club':'Base du club (admin)',tournoi:'Tournoi interne','club-brouillon':'Infos du club (brouillon admin)'};
 /* ---------- mise en ligne (admin) : rondes du club, tournoi, infos ---------- */
-function orgHTML(){return`<h4>Mise en ligne</h4>
+function orgHTML(){return`<p><button class="btn" id="oMemo">📋 Pense‑bête de l’organisateur</button></p><h4>Mise en ligne</h4>
   <p class="small">Les joueurs ne voient tes changements qu’après publication : tu télécharges le fichier, puis tu le déposes dans le dossier <b>data</b> sur GitHub (Commit changes).</p>
   <div class="pubsec"><b>Rondes du club</b> <span class="small">(carnet de statistiques)</span><p class="small" id="oCar">…</p>
    <div class="row"><button class="btn" id="oInt">Intégrer un envoi…</button><input type="file" id="oIntF" accept=".json,application/json" hidden><button class="btn" id="oMine">Intégrer mes propres rondes</button><button class="btn" id="oAcc">Joueurs et accords</button><button class="btn acc" id="oPubC">Vérifier et publier…</button></div>
@@ -293,7 +302,32 @@ async function orgStatus(){
   else if(pv&&pv>T.updatedAt){t.textContent='⚠ Une version plus récente est en ligne : ouvre le tournoi pour la reprendre.';tb.hidden=true}
   else{tb.hidden=false;t.textContent=BUD.read('tournoi-export',null)===T.updatedAt?'⚠ tournoi.json téléchargé, mais pas encore en ligne : dépose-le dans data sur GitHub.':'⚠ Modifications pas encore publiées'+(pv?' : les joueurs voient la version du '+fmtDT(pv)+'.':'.')}
 }
+function memoDlg(){
+  open(`<h3 id="dlgT">📋 Pense‑bête de l’organisateur</h3>
+  <h4>Un seul appareil « organisateur »</h4>
+  <p>La base du club n’existe que sur l’appareil où tu l’as construite : intègre et publie toujours depuis le même.</p>
+  <h4>Quand un joueur t’envoie ses rondes</h4>
+  <ol><li>Mes données → Organisation du club → <b>Intégrer un envoi…</b></li>
+  <li><b>① Qui est qui ?</b> Vérifie chaque nom : même prénom ≠ même personne, et un diminutif peut tromper.</li>
+  <li><b>② Vérifie les rondes</b> : regarde les alertes en rouge et lis le message du joueur.</li>
+  <li>Nouveau joueur : « Publier » seulement avec son accord, sinon « Pas encore ».</li></ol>
+  <h4>Tes propres rondes</h4>
+  <p>Ramène d’abord celles de tes autres appareils (sur chacun : « Envoyer mes rondes » vers toi‑même, puis ici « Intégrer un envoi… »), puis <b>Intégrer mes propres rondes</b>.</p>
+  <h4>Mettre en ligne</h4>
+  <ol><li><b>Vérifier et publier…</b> → relis → Télécharger <b>carnet.json</b> (et/ou tournoi.json, club.json).</li>
+  <li>GitHub → dossier <b>data</b> → Add file → Upload files → <b>Commit changes</b>. Garde exactement ces noms de fichiers.</li>
+  <li>1 à 2 minutes plus tard, ouvre l’appli : l’encadré « De nouvelles données sont en ligne ! » confirme que c’est en ligne.</li></ol>
+  <h4>Corriger une erreur déjà publiée</h4>
+  <p>Carnet → coche seulement <b>Club</b> → modifie ou supprime la ronde → Vérifier et publier.</p>
+  <h4>Sauvegarder (après chaque grosse session, et au moins une fois par mois)</h4>
+  <p>En mode admin : <b>Créer ma sauvegarde</b> avec toutes les cases cochées, puis garde‑la pour toi (mail à toi‑même, Drive). <b>Ne l’envoie à personne</b> : elle contient des scores de joueurs qui n’ont pas donné leur accord.</p>
+  <h4>Nouvelle version de l’appli</h4>
+  <p>Chaque fichier dans son dossier (racine, carnet, tournoi, lib), <b>sw.js en dernier</b>, puis « Mettre à jour » sur le téléphone ou Ctrl + F5 sur PC. Les fichiers du dossier data n’en ont pas besoin.</p>
+  <div class="row" style="margin-top:14px"><button class="btn" id="memoBack">← Retour à Mes données</button><span style="flex:1"></span><button class="btn ghost" data-close>Fermer</button></div>`);
+  $('#memoBack').onclick=()=>mineDlg();
+}
 function bindOrg(){
+  $('#oMemo').onclick=memoDlg;
   BUDCLUB.onChange=orgStatus;orgStatus();
   $('#oInt').onclick=()=>$('#oIntF').click();
   $('#oIntF').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)BUDCLUB.integrateFile(f)};
@@ -304,7 +338,7 @@ function bindOrg(){
 async function mineDlg(){
   const inst=BUD.installMode(),last=BUD.lastBackup(),per=await BUD.persisted(),list=BUD.apps();
   const carn=BUD.get('carnet'),nbR=carn&&carn.rounds?Object.keys(carn.rounds).length:0,env=BUD.read('carnet-dernier-envoi',null);
-  const orga=list.filter(a=>ORGA.includes(a)),perso=list.filter(a=>!ORGA.includes(a));
+  const orga=admin()?list.filter(a=>ORGA.includes(a)):[],perso=list.filter(a=>!ORGA.includes(a)),nbS=perso.length+orga.length;
   const instHTML=inst==='installee'?'<p>✓ L’app est installée sur cet appareil.</p>'
     :inst==='bouton'?'<p>Installe l’app pour l’ouvrir comme une vraie app, même sans réseau.</p><button class="btn pri" id="mInst">Installer l’app</button>'
     :inst==='ios'?'<p>Sur iPhone / iPad, dans Safari : bouton <b>Partager</b> (carré avec une flèche), puis <b>« Sur l’écran d’accueil »</b>. Installée, l’app protège mieux tes données.</p>'
@@ -323,7 +357,7 @@ async function mineDlg(){
    <p>Une copie de tes données, à garder pour toi (mail à toi‑même, Drive…) ou pour tout retrouver sur un autre appareil.</p>
    ${perso.length?`<p class="small">Contenu : ${perso.map(a=>esc(APPNAMES[a]||a)).join(' · ')}</p>`:''}
    ${orga.length?`<p class="small" style="margin-bottom:2px"><b>Données d’organisation présentes sur cet appareil</b> : coche celles à inclure.</p>${orga.map(a=>`<label class="switch"><input type="checkbox" data-orga="${esc(a)}" checked> ${esc(APPNAMES[a]||a)}</label>`).join('')}`:''}
-   <button class="btn pri" id="mSave" ${list.length?'':'disabled'}>${list.length?'Créer ma sauvegarde':'Aucune donnée pour l’instant'}</button>
+   <button class="btn pri" id="mSave" ${nbS?'':'disabled'}>${nbS?'Créer ma sauvegarde':'Aucune donnée pour l’instant'}</button>
    <p class="small">Dernière sauvegarde : ${last?esc(fmtDT(last)):'jamais'}</p>
    <h4>Restaurer</h4>
    <p>Choisis un fichier de sauvegarde : son contenu est <b>ajouté</b> à ce qui est déjà ici, rien n’est écrasé.</p>
@@ -395,8 +429,31 @@ async function load(){
   try{PUB=await BUD.published('data/club.json');pubErr=null;cleanDraft()}catch(e){pubErr=e}
   renderInfos();
 }
-load();
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()});
+load();nouveautes();
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){load();nouveautes()}});
+/* ---------- « De nouvelles données sont en ligne ! » ---------- */
+const MEGA=`<svg class="megasm" aria-hidden="true" viewBox="0 0 232 158" stroke="#2b1d12" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"> <g transform="rotate(-12 110 80)"> <path d="M70 92 l-8 34 q-1 6 5 7 l10 2 q6 1 7-5 l6-34z" fill="#3a3f45"/> <path d="M86 96 q8 2 8 10 q-2 4 -8 2" fill="none" stroke-width="3"/> <path d="M28 68 h18 v24 h-18 q-6 0 -6-6 v-12 q0-6 6-6z" fill="#3a3f45"/> <path d="M46 66 L150 34 L150 126 L46 94z" fill="#e2442f"/> <path d="M100 50 L118 44 L118 116 L100 110z" fill="#ffffff"/> <ellipse cx="150" cy="80" rx="14" ry="46" fill="#f7f2ea"/> <ellipse cx="152" cy="80" rx="7" ry="26" fill="#c9c2b6" stroke-width="2"/> <path d="M58 72 L130 50" fill="none" stroke="#ff9b85" stroke-width="5"/> </g> <g fill="none" stroke="#f08a24" stroke-width="5"> <path d="M178 46 q10 12 8 28"/><path d="M192 34 q16 18 12 46"/><path d="M206 24 q20 24 14 62"/> </g> <path d="M186 104 l6 0 M189 101 l0 6 M200 120 l8 0 M204 116 l0 8" fill="none" stroke="#2f6fd6" stroke-width="3"/> </svg>`;
+async function nouveautes(){
+  const get=u=>BUD.published(u).catch(()=>null);
+  const [C,T,I]=await Promise.all([get('data/carnet.json'),get('data/tournoi.json'),get('data/club.json')]);
+  const now={carnet:C?{t:C.publieLe||'',ids:(C.rounds||[]).map(r=>r.id)}:null,tournoi:T?{t:T.updatedAt||''}:null,club:I?{t:I.publieLe||'',ids:(I.infos||[]).map(x=>x.id)}:null};
+  const vu=BUD.read('vu-en-ligne',null);
+  const save=()=>{const v=BUD.read('vu-en-ligne',{})||{};for(const k in now)if(now[k])v[k]=now[k];BUD.write('vu-en-ligne',v)};
+  if(!vu){save();return}            /* première ouverture : rien à annoncer */
+  const L=[];
+  if(now.carnet&&now.carnet.t&&(!vu.carnet||now.carnet.t>vu.carnet.t)){const old=new Set(vu.carnet?vu.carnet.ids:[]),n=now.carnet.ids.filter(id=>!old.has(id)).length;
+    L.push(`<li><a href="carnet/">Rondes du club</a> : ${n?`${n} nouvelle${n>1?'s':''} ronde${n>1?'s':''}`:'rondes mises à jour'}</li>`)}
+  if(now.tournoi&&now.tournoi.t&&(!vu.tournoi||now.tournoi.t>vu.tournoi.t))L.push(`<li><a href="tournoi/">Tournoi interne</a> : résultats et classement mis à jour</li>`);
+  if(now.club&&now.club.t&&(!vu.club||now.club.t>vu.club.t)){const old=new Set(vu.club?vu.club.ids:[]),n=now.club.ids.filter(id=>!old.has(id)).length;
+    L.push(`<li><a href="#infos" data-nv>Infos du club</a> : ${n?`${n} nouvelle${n>1?'s':''} info${n>1?'s':''}`:'infos mises à jour'}</li>`)}
+  const box=$('#nouv');
+  if(!L.length){box.hidden=true;return}
+  box.innerHTML=`${MEGA}<div class="nx"><h2>De nouvelles données sont en ligne !</h2><ul>${L.join('')}</ul><button class="btn" id="nouvOk">Vu !</button></div>`;
+  box.hidden=false;
+  const done=()=>{save();box.hidden=true};
+  $('#nouvOk').onclick=done;
+  box.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{save();if(a.hasAttribute('data-nv'))box.hidden=true}));
+}
 if(location.hash==='#mes-donnees'){try{history.replaceState(null,'',location.pathname)}catch(_){}setTimeout(mineDlg,100)}
 if(BUD.backupDue())BUD.bar('sauvegarde','Pas de sauvegarde de tes données depuis plus d’un mois.',[{label:'Sauvegarder',primary:true,run:()=>{mineDlg()}},{label:'Plus tard',run:()=>BUD.snoozeBackup(7)}]);
 })();
