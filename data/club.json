@@ -1,7 +1,7 @@
 {
  "format": "bud-club",
  "version": 1,
- "publieLe": "2026-12-01T12:35:16.150Z",
+ "publieLe": "2026-12-02T21:10:00.000Z",
  "presentation": "Toutes la vie du club au même endroit.",
  "infos": [
   {
@@ -12,9 +12,9 @@
   },
   {
    "id": "info-mx3tpua5-0afe74b8599c",
-   "titre": "4em test",
-   "date": "2026-11-30",
-   "texte": "il reste du taf"
+   "titre": "Tes résultats dans les statistiques du club",
+   "date": "2026-12-02",
+   "texte": "Les joueurs du club qui ne souhaitent pas que leurs résultats apparaissent dans les statistiques doivent me le dire."
   }
  ]
 }
