@@ -84,6 +84,8 @@ footer{color:var(--mute);font-size:13px;margin-top:40px}
 /* fenêtres */
 .ov{position:fixed;inset:0;background:rgba(5,15,10,.55);display:none;align-items:flex-start;justify-content:center;padding:max(4vh,env(safe-area-inset-top,0px)) 12px 24px;z-index:40;overflow-y:auto}
 .ov.on{display:flex}
+[hidden]{display:none!important}
+.pubsec{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:10px 0}.pubsec .row{gap:8px}
 .dlg{background:var(--bg);color:var(--ink);border-radius:18px;width:min(620px,100%);padding:20px;box-shadow:0 20px 60px rgba(0,0,0,.35)}
 .dlg h3{font-size:24px;margin-bottom:6px}
 .dlg h4{font:600 17px var(--display);margin:20px 0 6px}
@@ -136,6 +138,7 @@ textarea{min-height:150px;resize:vertical}
 
 <script src="lib/bud.js"></script>
 <script src="lib/merges.js"></script>
+<script src="lib/clubcarnet.js"></script>
 <script>
 (function(){
 'use strict';
@@ -265,29 +268,61 @@ function presDlg(){
   $('#pS').onclick=()=>{d.presentation=$('#pX').value.trim();close();saveDraft(d);BUD.toast('Présentation enregistrée (pas encore publiée)')};
 }
 
+const ORGA=['carnet-club','tournoi','club-brouillon'];
 const APPNAMES={carnet:'Carnet de statistiques','carnet-club':'Base du club (admin)',tournoi:'Tournoi interne','club-brouillon':'Infos du club (brouillon admin)'};
+/* ---------- mise en ligne (admin) : rondes du club, tournoi, infos ---------- */
+function orgHTML(){return`<h4>Mise en ligne</h4>
+  <p class="small">Les joueurs ne voient tes changements qu’après publication : tu télécharges le fichier, puis tu le déposes dans le dossier <b>data</b> sur GitHub (Commit changes).</p>
+  <div class="pubsec"><b>Rondes du club</b> <span class="small">(carnet de statistiques)</span><p class="small" id="oCar">…</p>
+   <div class="row"><button class="btn" id="oInt">Intégrer un envoi…</button><input type="file" id="oIntF" accept=".json,application/json" hidden><button class="btn" id="oMine">Intégrer mes propres rondes</button><button class="btn" id="oAcc">Joueurs et accords</button><button class="btn acc" id="oPubC">Vérifier et publier…</button></div>
+   <div id="oJour"></div>
+   <p class="small">Corriger ou supprimer une ronde déjà au club : ouvre le carnet et coche seulement <b>Club</b>.</p></div>
+  <div class="pubsec"><b>Tournoi interne</b><p class="small" id="oTou">…</p><div class="row"><button class="btn acc" id="oPubT" hidden>Télécharger tournoi.json</button></div><p class="small">Les résultats se saisissent dans Tournoi → Gestion.</p></div>
+  <div class="pubsec"><b>Infos du club</b><p class="small" id="oInf">${esc(pubState().t)}</p>${draft()?'<div class="row"><button class="btn acc" id="oPubI">Télécharger club.json</button></div>':''}</div>
+  <p><a class="btn" href="${esc(BUD.UPLOAD_URL)}" target="_blank" rel="noopener noreferrer">Ouvrir GitHub (dossier data) ↗</a></p>`}
+async function orgStatus(){
+  const c=$('#oCar');if(!c)return;
+  try{const s=await BUDCLUB.status();c.innerHTML=`${s.k==='ok'?'✓ ':'⚠ '}${esc(s.t)}<br>Base sur cet appareil : ${s.rondes} ronde${s.rondes>1?'s':''} · ${s.joueurs} joueur${s.joueurs>1?'s':''}${s.attente?` · <b>${s.attente} en attente d’accord</b>`:''}`;
+    const j=s.journal.slice(-3).reverse();$('#oJour').innerHTML=j.length?`<p class="small" style="margin-bottom:0"><b>Derniers envois intégrés :</b></p><ul class="list small">${j.map(x=>`<li>${esc(fmtDT(x.le))} · ${esc(x.nom)} : ${x.rondes} ronde${x.rondes>1?'s':''}${x.scores?` + ${x.scores} score${x.scores>1?'s':''}`:''}${x.message?` — « ${esc(x.message)} »`:''}</li>`).join('')}</ul>`:''}catch(_){c.textContent='État indisponible.'}
+  const t=$('#oTou'),tb=$('#oPubT'),T=BUD.get('tournoi');let P=null;try{P=await BUD.published('data/tournoi.json')}catch(_){}
+  if(!T||!T.updatedAt){t.textContent='Aucun tournoi géré sur cet appareil.';return}
+  const pv=P&&P.updatedAt;
+  if(pv===T.updatedAt){t.textContent='✓ À jour : les joueurs voient la même chose que toi.';tb.hidden=true}
+  else if(pv&&pv>T.updatedAt){t.textContent='⚠ Une version plus récente est en ligne : ouvre le tournoi pour la reprendre.';tb.hidden=true}
+  else{tb.hidden=false;t.textContent=BUD.read('tournoi-export',null)===T.updatedAt?'⚠ tournoi.json téléchargé, mais pas encore en ligne : dépose-le dans data sur GitHub.':'⚠ Modifications pas encore publiées'+(pv?' : les joueurs voient la version du '+fmtDT(pv)+'.':'.')}
+}
+function bindOrg(){
+  BUDCLUB.onChange=orgStatus;orgStatus();
+  $('#oInt').onclick=()=>$('#oIntF').click();
+  $('#oIntF').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)BUDCLUB.integrateFile(f)};
+  $('#oMine').onclick=()=>BUDCLUB.integrateMine();$('#oAcc').onclick=()=>BUDCLUB.accords();$('#oPubC').onclick=()=>BUDCLUB.publishDlg();
+  $('#oPubT').onclick=async()=>{const T=BUD.get('tournoi');if(!T)return;const r=await BUD.saveFile(T,'tournoi.json',{pretty:true});if(r==='annulé')return;BUD.write('tournoi-export',T.updatedAt);BUD.toast('tournoi.json téléchargé : dépose-le dans data/ sur GitHub');orgStatus()};
+  const pi=$('#oPubI');if(pi)pi.onclick=async()=>{await publish();$('#oInf').textContent=pubState().t};
+}
 async function mineDlg(){
   const inst=BUD.installMode(),last=BUD.lastBackup(),per=await BUD.persisted(),list=BUD.apps();
+  const carn=BUD.get('carnet'),nbR=carn&&carn.rounds?Object.keys(carn.rounds).length:0,env=BUD.read('carnet-dernier-envoi',null);
+  const orga=list.filter(a=>ORGA.includes(a)),perso=list.filter(a=>!ORGA.includes(a));
   const instHTML=inst==='installee'?'<p>✓ L’app est installée sur cet appareil.</p>'
     :inst==='bouton'?'<p>Installe l’app pour l’ouvrir comme une vraie app, même sans réseau.</p><button class="btn pri" id="mInst">Installer l’app</button>'
     :inst==='ios'?'<p>Sur iPhone / iPad, dans Safari : bouton <b>Partager</b> (carré avec une flèche), puis <b>« Sur l’écran d’accueil »</b>. Installée, l’app protège mieux tes données.</p>'
     :'<p>Dans le menu du navigateur, choisis <b>« Installer l’application »</b> ou <b>« Ajouter à l’écran d’accueil »</b>.</p>';
   open(`<h3 id="dlgT">Mes données</h3>
-   <p class="small">Tes saisies restent sur cet appareil. Personne d’autre ne les voit, sauf si tu envoies ta sauvegarde au club.</p>
+   <p class="small">Tes saisies restent sur cet appareil. Personne d’autre ne les voit, sauf si tu envoies tes rondes au club.</p>
    <h4>Installer sur cet appareil</h4>${instHTML}
-   <h4>Sauvegarder ou transmettre</h4>
-   <p>Crée un fichier avec les données de ton choix (tournoi, carnet…), puis envoie‑le :</p>
-   <ul class="small" style="margin-top:0"><li><b>à toi‑même</b> (mail, WhatsApp…) pour les garder en sécurité ou les retrouver sur un autre appareil ;</li><li><b>à l’organisateur du club</b> pour que tes rondes soient ajoutées aux statistiques du club.</li></ul>
-   <p class="small">Dernière sauvegarde : ${last?esc(fmtDT(last)):'jamais'}<br>Dernier envoi de mes rondes au club : ${BUD.read('carnet-dernier-envoi',null)?esc(fmtDT(BUD.read('carnet-dernier-envoi',null))):'jamais'}<br>Rondes du club mises à jour le : <span id="mClubMaj">…</span></p>
-   <button class="btn pri" id="mSave" ${list.length?'':'disabled'}>${list.length?'Sauvegarder / transmettre…':'Aucune donnée pour l’instant'}</button>
-   <div id="mPick" hidden>
-    <p style="margin:12px 0 4px"><b>Que veux‑tu mettre dans le fichier ?</b></p>
-    ${list.map(a=>`<label class="switch"><input type="checkbox" data-app="${esc(a)}" checked> ${esc(APPNAMES[a]||a)}</label>`).join('')}
-    <p style="margin:12px 0 4px"><b>Pour qui ?</b></p>
-    <label class="switch"><input type="radio" name="mDest" value="moi" checked> Pour moi (sauvegarde)</label>
-    <label class="switch"><input type="radio" name="mDest" value="club"> Pour l’organisateur du club</label>
-    <div class="row" style="margin-top:10px"><button class="btn pri" id="mGo">Créer le fichier</button></div>
-   </div>
+   <h4>Envoyer mes rondes au club</h4>
+   <p>Pour que tes rondes comptent dans les statistiques du club : crée le fichier puis envoie‑le à l’organisateur (WhatsApp, mail…). Il ne contient <b>que les rondes de ton carnet</b>. Renvoie quand tu veux : ce qui est déjà au club n’est pas compté deux fois.</p>
+   ${nbR?`<label for="mNom">Ton nom</label><input type="text" id="mNom" autocomplete="name" value="${esc(BUD.read('envoi-nom',''))}" placeholder="Prénom et nom" style="max-width:320px">
+   <label for="mMsg">Message pour l’organisateur <span class="small">(facultatif)</span></label><textarea id="mMsg" rows="3" style="min-height:80px" placeholder="ex. le 12/09 j’ai joué avec Denis H (pas Denis D)">${esc(BUD.read('envoi-message',''))}</textarea>`:''}
+   <button class="btn pri" id="mEnv" ${nbR?'':'disabled'}>${nbR?'Envoyer mes rondes à l’organisateur…':'Aucune ronde dans ton carnet'}</button>
+   <div id="mEnvChk" hidden></div>
+   <p class="small">Dernier envoi de mes rondes : ${env?esc(fmtDT(env)):'jamais'}<br>Rondes du club mises à jour le : <span id="mClubMaj">…</span></p>
+   <h4>Sauvegarder mes données</h4>
+   <p>Une copie de tes données, à garder pour toi (mail à toi‑même, Drive…) ou pour tout retrouver sur un autre appareil.</p>
+   ${perso.length?`<p class="small">Contenu : ${perso.map(a=>esc(APPNAMES[a]||a)).join(' · ')}</p>`:''}
+   ${orga.length?`<p class="small" style="margin-bottom:2px"><b>Données d’organisation présentes sur cet appareil</b> : coche celles à inclure.</p>${orga.map(a=>`<label class="switch"><input type="checkbox" data-orga="${esc(a)}" checked> ${esc(APPNAMES[a]||a)}</label>`).join('')}`:''}
+   <button class="btn pri" id="mSave" ${list.length?'':'disabled'}>${list.length?'Créer ma sauvegarde':'Aucune donnée pour l’instant'}</button>
+   <p class="small">Dernière sauvegarde : ${last?esc(fmtDT(last)):'jamais'}</p>
    <h4>Restaurer</h4>
    <p>Choisis un fichier de sauvegarde : son contenu est <b>ajouté</b> à ce qui est déjà ici, rien n’est écrasé.</p>
    <input type="file" id="mFile" accept=".json,application/json" hidden><button class="btn" id="mRest">Choisir une sauvegarde…</button>
@@ -295,23 +330,34 @@ async function mineDlg(){
    ${per===false?'<p class="small">Le navigateur n’a pas confirmé la protection des données : installe l’app et fais des sauvegardes régulières.</p>':''}
    <hr>
    <details${admin()?' open':''}><summary style="cursor:pointer;font-weight:600;min-height:36px">Organisation du club</summary>
-    ${admin()?`<p>✓ Mode admin activé sur cet appareil.</p><button class="btn" id="mAdmOff">Désactiver le mode admin</button>`
+    ${admin()?`<p>✓ Mode admin activé sur cet appareil. <button class="btn ghost" id="mAdmOff">Désactiver</button></p>${orgHTML()}`
       :`<p class="small">Réservé à l’organisateur : le mode admin affiche les outils pour modifier les infos, intégrer les envois des joueurs et publier.</p>
        <label for="mCode">Code admin</label><div class="row"><input id="mCode" type="password" autocomplete="off" style="max-width:220px"><button class="btn" id="mAdmOn">Activer</button></div><p class="err" id="mCodeErr" hidden>Code incorrect.</p>`}</details>
    <div class="row" style="margin-top:16px"><span style="flex:1"></span><button class="btn" data-close>Fermer</button></div>`);
   const ib=$('#mInst');if(ib)ib.onclick=async()=>{if(await BUD.install()){BUD.toast('App installée');close()}};
-  $('#mSave').onclick=()=>{const p=$('#mPick');p.hidden=!p.hidden};
   BUD.published('data/carnet.json').then(d=>{const e=$('#mClubMaj');if(e)e.textContent=d&&d.publieLe?fmtDT(d.publieLe):'pas encore publié'}).catch(()=>{const e=$('#mClubMaj');if(e)e.textContent='indisponible'});
-  const go=$('#mGo');if(go)go.onclick=async()=>{
-    const only=[...document.querySelectorAll('#mPick [data-app]')].filter(x=>x.checked).map(x=>x.dataset.app);
-    if(!only.length){BUD.toast('Coche au moins une donnée');return}
-    const dest=(document.querySelector('input[name=mDest]:checked')||{}).value||'moi';
-    const name=(dest==='club'?'bud-envoi-club-':'bud-sauvegarde-')+BUD.stamp()+'.json';
-    const r=await BUD.saveFile(BUD.backup(only),name,{share:true});
-    if(r==='annulé')return;
-    const now=new Date().toISOString();BUD.write('derniereSauvegarde',now);
-    if(dest==='club'&&only.includes('carnet'))BUD.write('carnet-dernier-envoi',now);
-    BUD.toast(dest==='club'?(r==='partagé'?'Fichier prêt : choisis l’organisateur dans la liste':'Fichier téléchargé : envoie‑le à l’organisateur'):(r==='partagé'?'Sauvegarde envoyée':'Sauvegarde téléchargée'));mineDlg()};
+  const sv=$('#mSave');if(sv)sv.onclick=async()=>{
+    const only=[...perso,...[...document.querySelectorAll('[data-orga]')].filter(x=>x.checked).map(x=>x.dataset.orga)];
+    if(!only.length){BUD.toast('Rien à sauvegarder : coche au moins une donnée');return}
+    const r=await BUD.saveFile(BUD.backup(only),'bud-sauvegarde-'+BUD.stamp()+'.json',{share:true});if(r==='annulé')return;
+    BUD.write('derniereSauvegarde',new Date().toISOString());BUD.toast(r==='partagé'?'Sauvegarde envoyée':'Sauvegarde téléchargée');mineDlg()};
+  const nomI=$('#mNom'),msgI=$('#mMsg');if(nomI)nomI.oninput=()=>BUD.write('envoi-nom',nomI.value.trim());if(msgI)msgI.oninput=()=>BUD.write('envoi-message',msgI.value);
+  const ev=$('#mEnv');if(ev)ev.onclick=()=>{
+    const nom=(nomI&&nomI.value||'').trim();if(!nom){BUD.toast('Indique ton nom : l’organisateur saura de qui vient l’envoi');nomI&&nomI.focus();return}
+    const cnt={};for(const r of Object.values(carn.rounds||{}))for(const e of r.entries||[])cnt[e.playerId]=(cnt[e.playerId]||0)+1;
+    const ps=Object.entries(cnt).map(([id,n])=>({n,name:((carn.players||{})[id]||{}).name||'?'})).sort((a,b)=>b.n-a.n||a.name.localeCompare(b.name,'fr'));
+    const box=$('#mEnvChk');box.hidden=false;ev.hidden=true;
+    box.innerHTML=`<div class="pubbox" style="margin:8px 0"><b>Avant d’envoyer : vérifie les noms</b><p class="small">Une ronde mise au mauvais nom fausse les statistiques de deux joueurs. Voici les joueurs de ton envoi : s’il y a une erreur ou un doublon (ex. « Nico » et « Nicolas »), corrige‑la d’abord dans le carnet (Réglages → Joueurs) ou explique‑la dans le message.</p>
+      <ul class="list small">${ps.map(p=>`<li><b>${esc(p.name)}</b> : ${p.n} ronde${p.n>1?'s':''}</li>`).join('')}</ul>
+      <label class="switch"><input type="checkbox" id="mEnvOk"> Les noms sont corrects</label>
+      <div class="row" style="margin-top:8px"><button class="btn ghost" id="mEnvNo">Annuler</button><button class="btn pri" id="mEnvGo" disabled>Créer le fichier et l’envoyer</button></div></div>`;
+    $('#mEnvOk').onchange=e=>$('#mEnvGo').disabled=!e.target.checked;
+    $('#mEnvNo').onclick=()=>{box.hidden=true;ev.hidden=false};
+    $('#mEnvGo').onclick=async()=>{const now=new Date().toISOString(),msg=(msgI&&msgI.value||'').trim();
+      const out={...BUD.backup(['carnet']),envoi:{nom,message:msg,envoyeLe:now}};
+      const r=await BUD.saveFile(out,'bud-envoi-club-'+BUD.stamp()+'.json',{share:true});if(r==='annulé')return;
+      BUD.write('carnet-dernier-envoi',now);BUD.remove('envoi-message');BUD.toast(r==='partagé'?'Fichier prêt : choisis l’organisateur dans la liste':'Fichier téléchargé : envoie‑le à l’organisateur');mineDlg()}};
+  if(admin())bindOrg();
   $('#mRest').onclick=()=>$('#mFile').click();
   $('#mFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;
     try{const rep=BUD.restore(await BUD.readFile(f));

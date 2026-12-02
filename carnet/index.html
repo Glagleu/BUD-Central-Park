@@ -186,6 +186,7 @@ table.cmp td{white-space:normal}table.cmp .sub{white-space:normal}table.lb td,ta
 <div id="tip"></div><div id="toast"></div>
 <script src="../lib/bud.js"></script>
 <script src="../lib/merges.js"></script>
+<script src="../lib/clubcarnet.js"></script>
 <script>
 {
 /* ---------- state ---------- */
@@ -603,6 +604,7 @@ function editorHTML(){
   <tr><th style="text-align:left" class="muted">Par ${P}</th>${pars.map((p,i)=>d.courseSel==='__new'?`<th><input class="sc-in" data-par="${i}" value="${p}" aria-label="Par trou ${i+1}"></th>`:`<th class="muted">${p}</th>`).join('')}<th colspan="5"></th></tr></thead>
   <tbody>${rows}</tbody></table></div>
   <p class="row"><button id="addrow">+ Ajouter un joueur</button></p>
+  ${nameCheckHTML(d)}
   <div class="row" style="justify-content:space-between;margin-top:8px"><button id="cancel">Annuler</button><button class="primary" id="save">${d.editId?'Enregistrer les modifications':'Enregistrer la ronde'}</button></div>
   <div id="ederr"></div></div>`;
 }
@@ -631,9 +633,10 @@ function bindEditor(){
   if($('#dnh'))$('#dnh').onchange=e=>{const k=Math.max(1,Math.min(36,+e.target.value||1));d.pars=Array.from({length:k},(_,i)=>d.pars[i]||3);render()};
   $('#dd').onchange=e=>{d.date=e.target.value;d.dateSure=true;render()};$('#dt').onchange=e=>{d.time=e.target.value;render()};$('#dw').oninput=e=>d.weather=e.target.value;document.querySelectorAll('[data-sky]').forEach(b=>b.onclick=()=>{d.sky=d.sky===b.dataset.sky?'':b.dataset.sky;render()});
   if($('#dupok'))$('#dupok').onchange=e=>d.dupOk=e.target.checked;
+  if($('#namesok'))$('#namesok').onchange=e=>d.namesOk=e.target.checked;
   v.querySelectorAll('[data-par]').forEach(inp=>inp.onchange=()=>{d.pars[+inp.dataset.par]=parseInt(inp.value)||3;render()});
   v.querySelectorAll('tr[data-ri]').forEach(tr=>{const r=d.rows[+tr.dataset.ri];
-    tr.querySelector('[data-k=assign]').onchange=e=>{r.assign=e.target.value;render()};
+    tr.querySelector('[data-k=assign]').onchange=e=>{r.assign=e.target.value;d.namesOk=false;render()};
     const nn=tr.querySelector('[data-k=newName]');if(nn)nn.oninput=()=>r.newName=nn.value;
     tr.querySelector('[data-k=active]').onchange=e=>r.active=e.target.checked;
     tr.querySelectorAll('[data-h]').forEach(inp=>inp.oninput=()=>{const i=+inp.dataset.h,x=parseInt(inp.value);r.scores[i]=x>0?x:null;
@@ -645,6 +648,18 @@ function bindEditor(){
   $('#cancel').onclick=()=>{S.draft=null;if(!retourVue())render()};
   $('#save').onclick=saveDraft;
 }
+/* contrôle des noms avant d'enregistrer : un score au mauvais nom fausse les stats de deux joueurs */
+function nameCheckHTML(d){
+  const known=[...S.players.map(p=>({name:p.name,al:p.aliases||[],src:'ton carnet'})),...((CLUBD&&CLUBD.players)||[]).filter(p=>p&&p.name&&!S.players.some(q=>norm(q.name)===norm(p.name))).map(p=>({name:p.name,al:[],src:'le club'}))];
+  const w=[];
+  for(const r of d.rows){if(r.assign==='__skip')continue;
+    if(r.assign==='__new'){const nm=(r.newName||r.card||'').trim();if(!nm)continue;
+      const sim=known.filter(k=>[k.name,...k.al].some(a=>BUDCLUB.similar(a,nm)));
+      if(sim.length)w.push(`« ${esc(nm)} » sera créé comme <b>nouveau joueur</b>, mais ressemble à ${sim.map(k=>`<b>${esc(k.name)}</b> (${k.src})`).join(', ')}. Si c’est la même personne, choisis‑la dans la liste.`);
+      else w.push(`« ${esc(nm)} » sera créé comme <b>nouveau joueur</b>.`)}
+    else if(r.card&&!r.assign.startsWith('__')){const p=player(r.assign);if(p&&![p.name,...(p.aliases||[])].some(a=>norm(a)===norm(r.card)))w.push(`Sur la carte « ${esc(r.card)} » → attribué à <b>${esc(p.name)}</b> (reconnu automatiquement) : est‑ce bien lui ?`)}}
+  return`<div class="warn" style="margin-top:12px"><b>Vérifie les joueurs</b> : chaque ligne de scores doit être au bon nom (attention aux prénoms identiques et aux diminutifs).${w.length?`<ul style="margin:6px 0 0;padding-left:20px">${w.map(x=>`<li>${x}</li>`).join('')}</ul>`:''}
+    <label style="display:flex;gap:8px;align-items:center;margin-top:8px;font-weight:600"><input type="checkbox" id="namesok"${d.namesOk?' checked':''} style="width:20px;height:20px;flex:none"> J’ai vérifié : chaque score est au bon joueur.</label></div>`}
 function editRound(id){const r=S.rounds.find(x=>x.id===id);if(!r)return;const c=course(r.courseId);
     S.draft={editId:r.id,courseSel:r.courseId,newCourse:'',pars:c.holes.map(h=>+h.par),date:r.date,time:r.time||'',weather:r.wx??r.weather??'',sky:r.sky||'',
       rows:r.entries.map(e=>({card:'',assign:e.playerId,newName:'',scores:[...e.scores],cardTotal:null,active:e.active!==false})),notes:'',fromCard:false,dupOk:true};location.hash='#importer'}
@@ -658,6 +673,7 @@ async function saveDraft(){
   const ids=rows.map(r=>r.assign).filter(a=>a!=='__new');if(new Set(ids).size!==ids.length)errs.push('Un même joueur apparaît deux fois.');
   if(findDup(d).length&&!d.dupOk)errs.push('Doublon possible : cochez « Enregistrer quand même » si c’est bien une autre ronde.');
   else if(findClubDup(d).length&&!d.dupOk)errs.push('Cette ronde semble déjà en ligne au club : cochez « L’enregistrer quand même » si vous voulez la garder aussi dans Mon carnet.');
+  if(!d.namesOk)errs.push('Vérifie les joueurs puis coche « J’ai vérifié : chaque score est au bon joueur ».');
   if(errs.length){$('#ederr').innerHTML=`<div class="err">${errs.map(esc).join('<br>')}</div>`;return}
   btn.disabled=true;btn.textContent='Enregistrement…';
   try{
@@ -1347,49 +1363,12 @@ function pubState(){
 }
 
 /* ---------- lecture d'un envoi (fichier d'envoi, sauvegarde BUD ou copie de la version Claude) ---------- */
-function readEnvoi(o){
-  if(o&&o.format==='bud-sauvegarde'){if(!o.apps||!o.apps.carnet)throw new Error('Cette sauvegarde ne contient pas de carnet.');o=o.apps.carnet.data}
-  if(o&&o.data&&!o.rounds)o=o.data;
-  if(!o||!o.rounds)throw new Error('Ce fichier n’est pas un envoi du carnet.');
-  return{courses:toArr(o.courses),players:toArr(o.players),rounds:toArr(o.rounds),nom:o.nom||''};
-}
+const readEnvoi=(o,dev)=>BUDCLUB.readEnvoi(o,dev);
 const same=(a,b)=>JSON.stringify((a||[]).map(Number))===JSON.stringify((b||[]).map(Number));
 const mins=t=>t&&/^\d{1,2}:\d{2}/.test(t)?(+t.split(':')[0])*60+(+t.split(':')[1]):null;
 
 /* Prépare l'intégration sans rien modifier : correspondances, ajouts, doublons, conflits */
-function planIntegration(base,inc){
-  const plan={newCourses:[],newPlayers:[],add:[],merge:[],conflicts:[],same:0,cmap:{},pmap:{}};
-  const names=x=>[x.name,...(x.aliases||[])].map(norm).filter(Boolean);
-  for(const c of inc.courses){
-    const n=(c.holes||[]).length,nm=names(c);
-    const hit=Object.entries(base.courses).find(([,b])=>(b.holes||[]).length===n&&names(b).some(a=>nm.includes(a)))
-      ||plan.newCourses.find(b=>(b.holes||[]).length===n&&names(b).some(a=>nm.includes(a)));
-    if(hit){plan.cmap[c.id]=Array.isArray(hit)?hit[0]:hit.id;continue}
-    const id=base.courses[c.id]?BUD.uid('c'):c.id;plan.cmap[c.id]=id;const{_maj,...x}=c;plan.newCourses.push({...x,id});
-  }
-  for(const p of inc.players){
-    const nm=names(p);
-    const hit=Object.entries(base.players).find(([,b])=>names(b).some(a=>nm.includes(a)))||plan.newPlayers.find(b=>names(b).some(a=>nm.includes(a)));
-    if(hit){plan.pmap[p.id]=Array.isArray(hit)?hit[0]:hit.id;continue}
-    const id=base.players[p.id]?BUD.uid('p'):p.id;plan.pmap[p.id]=id;const{_maj,excluded,...x}=p;plan.newPlayers.push({...x,id,_accord:'oui'});
-  }
-  const pool=Object.entries(base.rounds).map(([id,r])=>({...r,id,entries:[...(r.entries||[])],_base:true}));
-  for(const r of inc.rounds){
-    const courseId=plan.cmap[r.courseId];if(!courseId)continue;
-    const ents=(r.entries||[]).map(e=>({...e,playerId:plan.pmap[e.playerId]})).filter(e=>e.playerId&&Array.isArray(e.scores));
-    if(!ents.length)continue;
-    const m=pool.find(b=>b.courseId===courseId&&b.date===r.date&&(mins(b.time)==null||mins(r.time)==null||Math.abs(mins(b.time)-mins(r.time))<=120)&&b.entries.some(be=>ents.some(e=>e.playerId===be.playerId)));
-    if(!m){const id=base.rounds[r.id]||pool.some(p=>p.id===r.id)?BUD.uid('r'):r.id;const{_maj,...x}=r;const nr={...x,id,courseId,entries:ents};pool.push(nr);plan.add.push(nr);continue}
-    for(const e of ents){
-      const be=m.entries.find(x=>x.playerId===e.playerId);
-      if(!be){m.entries.push(e);if(m._base)plan.merge.push({roundId:m.id,entry:e});continue}
-      if(same(be.scores,e.scores)){plan.same++;continue}
-      if(plan.conflicts.some(c=>c.roundId===m.id&&c.playerId===e.playerId))continue;
-      plan.conflicts.push({roundId:m.id,courseId,date:m.date,playerId:e.playerId,club:be.scores,inc:e.scores,choice:'club',isNew:!m._base});
-    }
-  }
-  return plan;
-}
+const planIntegration=(base,inc)=>BUDCLUB.planIntegration(base,inc);
 function applyPlan(base,plan){
   const now=nowISO();
   for(const c of plan.newCourses){const{id,...x}=c;base.courses[id]={...x,_maj:now}}
@@ -1485,12 +1464,11 @@ function clubPanelHTML(){
      <div class="row"><button id="clean">Chercher les rondes déjà en ligne</button></div></div>`}
   if(!ADMIN)return'';
   const s=pubState(),b=getBase(),nb=Object.keys(b.rounds).length,att=Object.values(b.accords).filter(v=>v==='attente').length;
-  return`<div class="panel cadm"><h3>Club : intégration et publication</h3>
+  return`<div class="panel cadm"><h3>Club : mise en ligne</h3>
    <p class="pubst ${s.k}">${esc(s.t)}</p>
    <p class="small muted">Base du club sur cet appareil : ${nb} ronde${nb>1?'s':''} · ${Object.keys(b.players).length} joueur${Object.keys(b.players).length>1?'s':''}${att?` · <b>${att} en attente d’accord</b>`:''}</p>
-   <div class="row"><button class="primary" id="ciFile">Intégrer un envoi…</button><input type="file" id="ciFileI" accept=".json,application/json" hidden><button id="ciMine">Intégrer mes propres rondes</button><button id="ciAcc">Joueurs et accords</button></div>
-   <div class="row" style="margin-top:10px"><button class="primary" id="cPub">Télécharger carnet.json</button><a class="btn" href="${esc(BUD.UPLOAD_URL)}" target="_blank" rel="noopener noreferrer">Ouvrir GitHub (dossier data) ↗</a></div>
-   <p class="small muted">Publier : télécharge carnet.json, dépose-le dans le dossier data sur GitHub, puis Commit changes. Pour corriger ou supprimer une ronde du club, fais-le directement dans cette vue Club.</p></div>`;
+   <p class="small">L’intégration des envois des joueurs (avec la vérification des noms) et la publication se font dans <b>BUD Central Park → Mes données → Organisation du club</b>. Ici, en vue Club, tu peux corriger ou supprimer une ronde déjà au club.</p>
+   <div class="row"><a class="primary" href="../#mes-donnees" style="text-decoration:none;display:inline-flex;align-items:center;padding:10px 16px;border-radius:10px;font-weight:600;background:var(--accent);color:light-dark(#fff,#062014);min-height:44px">Ouvrir la mise en ligne</a></div></div>`;
 }
 /* Rondes de « Mon carnet » déjà publiées au club à l'identique (mêmes joueurs, mêmes scores) */
 function onlineRounds(local,pub){
