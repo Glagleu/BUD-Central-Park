@@ -348,6 +348,7 @@ async function mineDlg(){
    <h4>Installer sur cet appareil</h4>${instHTML}
    <h4>Envoyer mes rondes au club</h4>
    <p>Pour que tes rondes comptent dans les statistiques du club : crée le fichier puis envoie‑le à l’organisateur (WhatsApp, mail…). Il ne contient <b>que les rondes de ton carnet</b>. Renvoie quand tu veux : ce qui est déjà au club n’est pas compté deux fois.</p>
+   <p class="small">Seules les rondes jouées sur les parcours du Sailhet (<b>Chaton, Tigrou et Tigre</b>) sont publiées. Tes rondes sur d’autres parcours restent dans ton carnet, pour toi.</p>
    ${nbR?`<label for="mNom">Ton nom</label><input type="text" id="mNom" autocomplete="name" value="${esc(BUD.read('envoi-nom',''))}" placeholder="Prénom et nom" style="max-width:320px">
    <label for="mMsg">Message pour l’organisateur <span class="small">(facultatif)</span></label><textarea id="mMsg" rows="3" style="min-height:80px" placeholder="ex. le 12/09 j’ai joué avec Denis H (pas Denis D)">${esc(BUD.read('envoi-message',''))}</textarea>`:''}
    <button class="btn pri" id="mEnv" ${nbR?'':'disabled'}>${nbR?'Envoyer mes rondes à l’organisateur…':'Aucune ronde dans ton carnet'}</button>
