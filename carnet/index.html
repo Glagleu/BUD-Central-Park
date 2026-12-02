@@ -1355,6 +1355,7 @@ async function initClubBase(){
 function pubState(){
   const b=BUD.get(CLUB.BASE);
   if(!b||(!Object.keys(b.rounds||{}).length&&!PUBC))return{k:'ok',t:'Rien à publier pour l’instant : intègre des rondes.'};
+  if(PUBC&&BUDCLUB.samePub(b,PUBC))return{k:'ok',t:'À jour : tout le monde voit les mêmes stats du club que toi.'};
   if(b.exporteLe&&(b._modif||'')<=b.exporteLe){
     if(PUBC&&PUBC.publieLe===b.exporteLe)return{k:'ok',t:'À jour : tout le monde voit les mêmes stats du club que toi.'};
     return{k:'warn',t:'carnet.json téléchargé le '+fmtDT(b.exporteLe)+', mais pas encore en ligne : dépose-le dans le dossier data sur GitHub.'};
