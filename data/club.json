@@ -1,7 +1,7 @@
 {
  "format": "bud-club",
  "version": 1,
- "publieLe": "2026-12-02T22:40:07.541Z",
+ "publieLe": "2026-12-02T22:56:00.000Z",
  "presentation": "Toutes la vie du club au même endroit.",
  "infos": [
   {
@@ -15,6 +15,12 @@
    "titre": "Tes résultats dans les statistiques du club?",
    "date": "2026-12-02",
    "texte": "Les joueurs du club qui ne souhaitent pas que leurs résultats apparaissent dans les statistiques doivent me le dire."
+  },
+  {
+   "id": "info-parcours-sailhet",
+   "titre": "Statistiques du club : parcours du Sailhet uniquement",
+   "date": "2026-12-02",
+   "texte": "Seules les rondes jouées sur les parcours officiels du Sailhet (Chaton, Tigrou et Tigre) sont publiées dans les statistiques du club.\n\nTu peux garder dans ton carnet les rondes faites sur d'autres parcours : elles restent sur ton téléphone, pour toi, et ne sont pas diffusées. Quand tu m'envoies tes rondes, celles des autres parcours sont simplement ignorées."
   }
  ]
 }
