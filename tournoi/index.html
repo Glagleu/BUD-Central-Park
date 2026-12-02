@@ -858,7 +858,7 @@ function vGestion(){
   const pub=`<div class="sec panel"><h2>Publication pour les joueurs</h2>
   <p class="pubst ${ps.k}">${esc(ps.t)}</p>
   <p class="small">1. Télécharge <b>tournoi.json</b>. 2. Dépose-le dans le dossier <b>data</b> du site sur GitHub, puis <b>Commit changes</b>. Les joueurs voient la nouvelle version 1 à 2 minutes plus tard (éditions archivées comprises).</p>
-  <div class="row"><button class="btn acc" id="expPub" ${C.updatedAt?'':'disabled'}>Télécharger tournoi.json</button><a class="btn" href="${esc(BUD.UPLOAD_URL)}" target="_blank" rel="noopener noreferrer">Ouvrir GitHub (dossier data) ↗</a></div>
+  <div class="row"><button class="btn acc" id="expPub" ${C.updatedAt&&!sim?'':'disabled'}>Télécharger tournoi.json</button><a class="btn" href="${esc(BUD.UPLOAD_URL)}" target="_blank" rel="noopener noreferrer">Ouvrir GitHub (dossier data) ↗</a></div>
   <p class="small mute">Dernière modification : ${C.updatedAt?esc(fmtDT(C.updatedAt)):'–'}${PUBV?' · en ligne : version du '+esc(fmtDT(PUBV)):''}</p></div>`;
   const simBox=`<div class="sec panel"><h2>Simulation</h2><p class="small">Joue la suite du tournoi « pour voir » à partir de la situation actuelle : saisis les scores que tu veux, publie les tours suivants, lance la phase finale. Rien n’est enregistré ni publié.</p>
    <div class="row">${sim?'<button class="btn acc" id="simExit">Quitter la simulation</button>':'<button class="btn acc" id="simStart">Lancer une simulation</button>'}</div></div>`;
@@ -1017,6 +1017,7 @@ function announce(r){
 }
 
 async function publishFile(){
+  if(sim){toast('Quitte d’abord la simulation : seule la situation réelle peut être publiée.');return}
   const C=curS();if(!C.updatedAt)return;
   await BUD.saveFile(clone(C),'tournoi.json',{pretty:true});
   BUD.write(EXPK,C.updatedAt);render();toast('tournoi.json téléchargé : dépose-le dans data/ sur GitHub');
