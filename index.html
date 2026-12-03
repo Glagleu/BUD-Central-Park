@@ -254,7 +254,7 @@ async function publish(){
 function cleanDraft(){const d=draft();if(d&&d.exporteLe&&PUB&&PUB.publieLe===d.exporteLe&&d.modifieLe<=d.exporteLe)BUD.remove('app:club-brouillon')}
 
 /* ---------- fenêtres ---------- */
-function open(html){$('#dlg').innerHTML=html;$('#ov').classList.add('on');const f=$('#dlg').querySelector('input,textarea,button');if(f)f.focus()}
+function open(html){const d=$('#dlg');d.innerHTML=html;$('#ov').classList.add('on');d.scrollTop=0;d.setAttribute('tabindex','-1');d.focus({preventScroll:true})}
 function close(){$('#ov').classList.remove('on');$('#dlg').innerHTML=''}
 
 function infoDlg(id){
@@ -354,6 +354,9 @@ async function mineDlg(){
    <button class="btn pri" id="mEnv" ${nbR?'':'disabled'}>${nbR?'Envoyer mes rondes à l’organisateur…':'Aucune ronde dans ton carnet'}</button>
    <div id="mEnvChk" hidden></div>
    <p class="small">Dernier envoi de mes rondes : ${env?esc(fmtDT(env)):'jamais'}<br>Rondes du club mises à jour le : <span id="mClubMaj">…</span></p>
+   ${nbR?`<h4>Nettoyer mon carnet</h4>
+   <p>Une fois tes rondes publiées par l’organisateur, tu peux les retirer de cet appareil : elles restent visibles dans les stats du club. Seules les rondes <b>en ligne à l’identique</b> sont proposées ; celles des autres parcours ou pas encore publiées restent toujours chez toi.</p>
+   <button class="btn" id="mClean">Nettoyer mon carnet…</button>`:''}
    <h4>Sauvegarder mes données</h4>
    <p>Une copie de tes données, à garder pour toi (mail à toi‑même, Drive…) ou pour tout retrouver sur un autre appareil.</p>
    ${perso.length?`<p class="small">Contenu : ${perso.map(a=>esc(APPNAMES[a]||a)).join(' · ')}</p>`:''}
@@ -394,6 +397,7 @@ async function mineDlg(){
       const out={...BUD.backup(['carnet']),envoi:{nom,message:msg,envoyeLe:now}};
       const r=await BUD.saveFile(out,'bud-envoi-club-'+BUD.stamp()+'.json',{share:true});if(r==='annulé')return;
       BUD.write('carnet-dernier-envoi',now);BUD.remove('envoi-message');BUD.toast(r==='partagé'?'Fichier prêt : choisis l’organisateur dans la liste':'Fichier téléchargé : envoie‑le à l’organisateur');mineDlg()}};
+  const mcl=$('#mClean');if(mcl)mcl.onclick=()=>{BUDCLUB.onChange=()=>{BUDCLUB.onChange=admin()?orgStatus:null;mineDlg()};BUDCLUB.cleanDlg()};
   if(admin())bindOrg();
   $('#mRest').onclick=()=>$('#mFile').click();
   $('#mFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;
