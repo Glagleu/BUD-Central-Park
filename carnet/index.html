@@ -1494,6 +1494,21 @@ function adminPanelHTML(){
    <div class="row"><a class="primary" href="../#mes-donnees" style="text-decoration:none;display:inline-flex;align-items:center;padding:10px 16px;border-radius:10px;font-weight:600;background:var(--accent);color:light-dark(#fff,#062014);min-height:44px">Ouvrir la mise en ligne</a></div></div>`;
 }
 /* Rondes de « Mon carnet » déjà publiées au club à l'identique (mêmes joueurs, mêmes scores) */
+function playerDupDlg(){
+  if(!window.BUDPLAYERDUPS)return;const st=BUD.get('carnet');if(!st)return;
+  const ign=BUD.read('carnet-homonymes',[]),G=window.BUDPLAYERDUPS(st,ign);if(!G.length)return;
+  const ov=clubDlg(`<h3>Même nom, même joueur ?</h3><p>Ton carnet contient ${G.length>1?'des joueurs':'un joueur'} en double, sans doute créé${G.length>1?'s':''} sur deux appareils. Indique s’il s’agit de la même personne : rien n’est fusionné sans ton accord.</p>
+   ${G.map((g,k)=>`<div style="border:1px solid var(--line);border-radius:10px;padding:10px;margin:8px 0"><b>${esc(g[0].name)}</b> : ${g.length} fiches
+     <ul class="small" style="margin:4px 0 6px;padding-left:18px">${g.map(x=>`<li>${x.rounds} ronde${x.rounds>1?'s':''}${x.last?' · dernière le '+dfr(x.last):''}</li>`).join('')}</ul>
+     <label class="row" style="gap:8px"><input type="radio" name="hg${k}" value="oui"> Même personne : fusionner</label>
+     <label class="row" style="gap:8px"><input type="radio" name="hg${k}" value="non"> Deux personnes différentes <span class="small muted">(pense à renommer l’une dans Réglages → Joueurs)</span></label></div>`).join('')}
+   <div class="row" style="margin-top:12px"><span style="flex:1"></span><button data-cclose>Plus tard</button><button class="primary" id="hgGo">Valider</button></div>`);
+  ov.querySelector('#hgGo').onclick=()=>{
+    const merge=[],diff=[];G.forEach((g,k)=>{const v=(ov.querySelector(`input[name="hg${k}"]:checked`)||{}).value;if(v==='oui')merge.push(g.map(x=>x.id));else if(v==='non')diff.push(g.map(x=>x.id))});
+    if(diff.length)BUD.write('carnet-homonymes',[...ign,...diff]);
+    if(merge.length){const r=window.BUDDEDUPE(BUD.get('carnet'),{players:merge});BUD.set('carnet',r.data,1);closeClubDlg();toast(merge.length+' joueur'+(merge.length>1?'s':'')+' fusionné'+(merge.length>1?'s':''));setTimeout(()=>location.reload(),900)}
+    else closeClubDlg()};
+}
 function bindClubPanel(){
   const q=id=>document.getElementById(id);
   if(q('clubSend'))q('clubSend').onclick=sendToClub;
@@ -1550,6 +1565,9 @@ function mixData(base,perso){
   document.body.classList.toggle('club',isClub());document.body.classList.toggle('admin',ADMIN);
   document.querySelectorAll('[data-vue]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.vue==='perso'?VUEV()!=='club':VUEV()!=='perso')));
   let db;
+  /* répare les doublons évidents (même parcours, rondes identiques) ; les joueurs au même nom sont proposés à la fusion */
+    try{const st=BUD.get('carnet');if(st&&window.BUDDEDUPE){const r=window.BUDDEDUPE(st,{players:false});const k=r.n.courses+r.n.players+r.n.rounds;if(k){BUD.set('carnet',r.data,1);setTimeout(()=>toast(k+' doublon'+(k>1?'s':'')+' fusionné'+(k>1?'s':'')+' dans ton carnet'),1500)}}}catch(_){}
+  setTimeout(playerDupDlg,1800);
   if(!isClub())db=LocalDB('carnet');
   else if(isMix()){let base;
     if(ADMIN){await initClubBase();base=getBase()}
