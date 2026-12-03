@@ -490,7 +490,7 @@ const skyIcon=k=>SKYSVG[k]||'';
 function skyGuess(pr){if(!pr)return'';const hit=bestPrint(pr,(S.learn.sky||[]).filter(it=>it.w<2.2).map(it=>({...it,p:it})));return hit?hit.label:''}
 function draftFromCard(o,fname){
   const z=n=>String(n).padStart(2,'0'),today=new Date().toISOString().slice(0,10),notes=[];
-  const pars=o.pars.map(v=>v||3);let cid=courseByPars(pars,true);const c=cid&&course(cid);const n=c?c.holes.length:o.holes;
+  const pars=o.pars.map(v=>v||3);let cid=courseByPars(pars,true);if(!cid){const k=clubCourseByPars(pars);if(k)cid='__clubc:'+k}const c=cid&&course(cid);const n=c?c.holes.length:o.holes;
   if(c&&c.holes.length!==o.holes)notes.push(`la carte a ${o.holes} trous, le parcours ${c.name} en a ${c.holes.length}`);
   if(c&&c.holes.length===o.holes){const df=c.holes.map((h,i)=>+h.par!==pars[i]?i+1:0).filter(Boolean);if(df.length)notes.push(`les pars de la carte diffèrent de ceux de ${c.name} aux trous ${df.join(', ')} : vérifiez le parcours (ou corrigez ses pars dans Joueurs & parcours)`)}
   if(!cid)notes.push('parcours inconnu : donnez-lui un nom, il sera créé avec les pars et distances de la carte puis reconnu automatiquement ensuite');
@@ -569,15 +569,15 @@ function bindCsv(){const C=S.imp.csv;
       S.imp={stage:'idle'};toast(`${todo.length} ronde${todo.length>1?'s':''} ajoutée${todo.length>1?'s':''}`);location.hash='#rondes';render();
     }catch(e){b.disabled=false;b.textContent='Réessayer';$('#ederr').innerHTML=`<div class="err">Échec pendant l'ajout${e?.code==='quota_exceeded'?' : base pleine':''}. Les rondes déjà ajoutées sont conservées ; décochez-les avant de réessayer.</div>`}}}
 
-function draftCourseHoles(d){const c=d.courseSel!=='__new'&&course(d.courseSel);return c?c.holes.map(h=>+h.par):d.pars}
+function draftCourseHoles(d){const cc=clubCourse(d.courseSel);if(cc)return cc.holes.map(h=>+h.par);const c=d.courseSel!=='__new'&&course(d.courseSel);return c?c.holes.map(h=>+h.par):d.pars}
 function editorHTML(){
   const d=S.draft,pars=draftCourseHoles(d),n=pars.length,P=sum(pars);
-  const cOpts=S.courses.map(c=>opt(c.id,`${c.name} (${c.holes.length} trous, par ${par(c)})`,d.courseSel)).join('')+opt('__new','+ Nouveau parcours…',d.courseSel);
+  const cOpts=S.courses.map(c=>opt(c.id,`${c.name} (${c.holes.length} trous, par ${par(c)})`,d.courseSel)).join('')+(()=>{const L=clubOnlyCourses();return L.length?`<optgroup label="Parcours du club">${L.map(c=>opt('__clubc:'+c.id,`${c.name} (${c.holes.length} trous, par ${c.holes.reduce((a,h)=>a+(+h.par||0),0)})`,d.courseSel)).join('')}</optgroup>`:''})()+opt('__new','+ Nouveau parcours…',d.courseSel);
   let w='';
   if(d.notes)w+=`<div class="warn">Remarque de lecture : ${esc(d.notes)}</div>`;
   if(d.fromCard&&d.courseSel!=='__new'&&d.cardHoles&&d.cardHoles!==n)w+=`<div class="warn">La carte comporte ${d.cardHoles} trous, le parcours choisi en a ${n}. Vérifiez le parcours.</div>`;
   const dup=findDup(d),cdup=findClubDup(d);if(dup.length)w+=`<div class="warn">Doublon possible : une ronde du ${dfr(d.date)} sur ce parcours contient déjà ${esc(dup.join(', '))}. <label><input type="checkbox" id="dupok"${d.dupOk?' checked':''}> Enregistrer quand même</label></div>`;
-  else if(cdup.length)w+=`<div class="warn"><b>Cette ronde semble déjà en ligne au club</b> (${dfr(d.date)}, même parcours, avec ${esc(cdup.join(', '))}). Inutile de la ressaisir : coche <b>Mon carnet</b> et <b>Club</b> en haut pour la voir dans tes statistiques. <label><input type="checkbox" id="dupok"${d.dupOk?' checked':''}> L’enregistrer quand même dans Mon carnet</label></div>`;
+  else if(cdup.length)w+=`<div class="warn"><b>Cette ronde semble déjà en ligne au club</b> (${dfr(d.date)}, même parcours, avec ${esc(cdup.join(', '))}). ${cdup.missing&&cdup.missing.length?`Mais <b>${esc(cdup.missing.join(', '))}</b> n’${cdup.missing.length>1?'y sont':'y est'} pas : coche la case ci‑dessous pour garder ${cdup.missing.length>1?'leurs':'ses'} scores dans Mon carnet.`:'Inutile de la ressaisir : coche <b>Mon carnet</b> et <b>Club</b> en haut pour la voir dans tes statistiques.'} <label><input type="checkbox" id="dupok"${d.dupOk?' checked':''}> L’enregistrer quand même dans Mon carnet</label></div>`;
   w+=knownNamesList();
   const pOpts=sel=>playersByUse().map(p=>opt(p.id,p.name,sel)).join('');
   const rows=d.rows.map((r,ri)=>{const sc=[...r.scores];while(sc.length<n)sc.push(null);
@@ -597,7 +597,7 @@ function editorHTML(){
     ${d.courseSel==='__new'?`<label class="f">Nom du nouveau parcours<input type="text" id="dnc" value="${esc(d.newCourse)}"></label><label class="f">Trous<input type="number" id="dnh" min="1" max="36" value="${n}" style="width:80px"></label>`:''}
     <label class="f">Date${d.dateSure===false?' <span style="color:var(--bad)">(à vérifier)</span>':''}<input type="date" id="dd" value="${esc(d.date)}"${d.dateSure===false?' class="miss" style="border:2px solid var(--bad)"':''}></label>
     <label class="f">Heure<input type="time" id="dt" value="${esc(d.time)}"></label>
-    <label class="f">Ciel${d.skyPrint&&!d.sky?' <span style="color:var(--bad)">(à choisir)</span>':''}<span class="row" style="gap:6px;align-items:center">${d.skyImg?`<img src="${d.skyImg}" alt="Icône météo de la carte" title="Sur la carte" style="height:34px;border-radius:6px;margin-right:4px">`:''}<span class="skyp" role="radiogroup" aria-label="Ciel">${SKIES.map(k=>`<button type="button" role="radio" aria-checked="${d.sky===k}" aria-label="${k}" title="${k}" data-sky="${k}">${skyIcon(k)}</button>`).join('')}</span></span>${d.sky?`<span class="small">${esc(d.sky)}</span>`:''}</label>
+    <label class="f">Ciel${d.skyPrint&&!d.sky?' <span style="color:var(--bad)">(à choisir)</span>':''}<span class="row" style="gap:8px;align-items:center">${d.skyImg?`<span style="display:inline-flex;flex-direction:column;align-items:center;gap:2px;padding:4px 8px;border:1px dashed var(--line);border-radius:8px"><span class="small muted" style="font-size:11px;line-height:1">Sur la carte</span><img src="${d.skyImg}" alt="Icône météo lue sur la carte" style="height:30px;border-radius:6px"></span><span aria-hidden="true" style="font-size:18px" class="muted">→</span>${!d.sky?'<span class="small" style="flex-basis:100%;order:3">Choisis l’icône qui correspond à celle de la carte : elle sera reconnue les prochaines fois.</span>':''}`:''}<span class="skyp" role="radiogroup" aria-label="Ciel">${SKIES.map(k=>`<button type="button" role="radio" aria-checked="${d.sky===k}" aria-label="${k}" title="${k}" data-sky="${k}">${skyIcon(k)}</button>`).join('')}</span></span>${d.sky?`<span class="small">${esc(d.sky)}</span>`:''}</label>
     <label class="f">Température et vent<input type="text" id="dw" value="${esc(d.weather)}" placeholder="ex. 18°C · 1,2 m/s NE"></label>
   </div>${w}
   <div class="scroll"><table class="sc"><thead><tr><th style="text-align:left">Joueur</th>${pars.map((p,i)=>`<th>T${i+1}</th>`).join('')}<th class="n">Total</th><th class="n">+/-</th><th></th><th></th><th></th></tr>
@@ -609,20 +609,26 @@ function editorHTML(){
   <div id="ederr"></div></div>`;
 }
 /* Joueurs connus du club (en ligne) mais pas encore dans Mon carnet : proposés à la saisie */
+function clubOnlyCourses(){if(isClub()||!CLUBD)return[];const mine=new Set(S.courses.flatMap(c=>[c.name,...(c.aliases||[])]).map(norm));
+  return(CLUBD.courses||[]).filter(c=>c&&c.name&&!mine.has(norm(c.name)))}
+const clubCourse=sel=>sel&&sel.startsWith('__clubc:')?(CLUBD&&CLUBD.courses||[]).find(c=>c.id===sel.slice(8)):null;
+function clubCourseByPars(pars){if(!pars?.length)return null;const L=clubOnlyCourses().filter(c=>(c.holes||[]).length===pars.length&&c.holes.every((h,i)=>+h.par===pars[i]));return L.length===1?L[0].id:null}
 function clubOnlyPlayers(){if(isClub()||!CLUBD)return[];const mine=new Set(S.players.flatMap(p=>[p.name,...(p.aliases||[])]).map(norm));
   return(CLUBD.players||[]).filter(p=>p&&p.name&&!mine.has(norm(p.name))).sort((a,b)=>a.name.localeCompare(b.name,'fr'))}
 function clubOpts(sel){const L=clubOnlyPlayers();return L.length?`<optgroup label="Joueurs du club">${L.map(p=>opt('__club:'+p.name,p.name,sel)).join('')}</optgroup>`:''}
 function knownNamesList(){const n=new Set([...S.players.map(p=>p.name),...((CLUBD&&CLUBD.players)||[]).map(p=>p.name)].filter(Boolean));return`<datalist id="knownNames">${[...n].sort((a,b)=>a.localeCompare(b,'fr')).map(x=>`<option value="${esc(x)}">`).join('')}</datalist>`}
 /* Ronde déjà en ligne au club ? (même date, même parcours, au moins un même joueur) */
 function findClubDup(d){if(isClub()||!CLUBD||!d.date)return[];
-  const cname=d.courseSel==='__new'?d.newCourse:(course(d.courseSel)||{}).name;if(!cname)return[];
+  const cname=d.courseSel==='__new'?d.newCourse:(clubCourse(d.courseSel)||course(d.courseSel)||{}).name;if(!cname)return[];
   const cids=(CLUBD.courses||[]).filter(c=>[c.name,...(c.aliases||[])].some(a=>norm(a)===norm(cname))).map(c=>c.id);if(!cids.length)return[];
   const names=new Set(d.rows.filter(r=>r.assign!=='__skip').map(r=>r.assign==='__new'?r.newName:r.assign.startsWith('__club:')?r.assign.slice(7):(player(r.assign)||{}).name).filter(Boolean).map(norm));
   const pn=id=>((CLUBD.players||[]).find(p=>p.id===id)||{}).name||'';
   const out=new Set();
-  for(const r of CLUBD.rounds||[])if(r.date===d.date&&cids.includes(r.courseId))for(const e of r.entries||[]){const n=pn(e.playerId);if(names.has(norm(n)))out.add(n)}
-  return[...out]}
-function findDup(d){if(!d.date||d.courseSel==='__new')return[];
+  const seen=new Set();
+  for(const r of CLUBD.rounds||[])if(r.date===d.date&&cids.includes(r.courseId)){const rn=(r.entries||[]).map(e=>pn(e.playerId));if(rn.some(n=>names.has(norm(n)))){rn.forEach(n=>{if(names.has(norm(n)))out.add(n);seen.add(norm(n))})}}
+  const res=[...out];res.missing=d.rows.filter(r=>r.assign!=='__skip').map(r=>r.assign==='__new'?r.newName:r.assign.startsWith('__club:')?r.assign.slice(7):(player(r.assign)||{}).name).filter(n=>n&&!seen.has(norm(n)));
+  return res}
+function findDup(d){if(!d.date||d.courseSel.startsWith('__'))return[];
   const ids=d.rows.map(r=>r.assign).filter(a=>a&&!a.startsWith('__'));
   return[...new Set(S.rounds.filter(r=>r.id!==d.editId&&r.date===d.date&&r.courseId===d.courseSel&&(!d.time||!r.time||r.time===d.time))
     .flatMap(r=>r.entries.filter(e=>ids.includes(e.playerId)).map(e=>pname(e.playerId))))]}
@@ -678,8 +684,10 @@ async function saveDraft(){
   btn.disabled=true;btn.textContent='Enregistrement…';
   try{
     let cid=d.courseSel;
-    if(cid==='__new'){const ex=S.courses.find(c=>norm(c.name)===norm(d.newCourse));
-      if(ex)cid=ex.id;else{cid=uid('c');await put('courses',cid,{name:d.newCourse.trim(),holes:d.pars.map((p,i)=>({par:p,dist:d.dists?.[i]||null})),color:EXTRA[S.courses.length%EXTRA.length],aliases:[]})}}
+    {const cc=clubCourse(cid);if(cc){const ex=S.courses.find(c=>norm(c.name)===norm(cc.name));
+      if(ex)cid=ex.id;else{cid=course(cc.id)?uid('c'):cc.id;await put('courses',cid,{name:cc.name,holes:cc.holes.map(h=>({par:+h.par,dist:h.dist||null})),color:cc.color||EXTRA[S.courses.length%EXTRA.length],aliases:cc.aliases||[]})}}}
+    if(cid==='__new'){const ex=S.courses.find(c=>norm(c.name)===norm(d.newCourse)),cc=!ex&&(CLUBD&&CLUBD.courses||[]).find(c=>norm(c.name)===norm(d.newCourse)&&(c.holes||[]).length===d.pars.length);
+      if(ex)cid=ex.id;else if(cc){cid=course(cc.id)?uid('c'):cc.id;await put('courses',cid,{name:cc.name,holes:cc.holes.map(h=>({par:+h.par,dist:h.dist||null})),color:cc.color||EXTRA[S.courses.length%EXTRA.length],aliases:cc.aliases||[]})}else{cid=uid('c');await put('courses',cid,{name:d.newCourse.trim(),holes:d.pars.map((p,i)=>({par:p,dist:d.dists?.[i]||null})),color:EXTRA[S.courses.length%EXTRA.length],aliases:[]})}}
     {const c=course(cid);if(c&&d.dists&&c.holes.some((h,i)=>!h.dist&&d.dists[i])){const {id:_i,...cr}=c;await put('courses',cid,{...cr,holes:c.holes.map((h,i)=>({...h,dist:h.dist||d.dists[i]||null}))})}}
     const n=(course(cid)?.holes.length)||d.pars.length;const entries=[];
     for(const r of rows){let pid=r.assign;
@@ -815,6 +823,7 @@ function statsFilters(allV){const F=S.f,sp=F.sp,A=S.avail;
 function bindStatsFilters(){const F=S.f;$('#fp').onchange=e=>{F.player=e.target.value;render()};$('#fc').onchange=e=>{F.course=e.target.value;render()};bindPeriod()}
 function wxOf(r){const w=r.weather||'';const t=r.temp??(w.match(/(-?\d+)\s?°/)||[])[1],v=r.wind??((w.match(/(\d+(?:[.,]\d+)?)\s?m\/s/)||[])[1]||'').replace(',','.');
   return{temp:t==null||t===''?null:+t,wind:v===''||v==null?null:+v,sky:r.sky||null}}
+function bindTous(){document.querySelectorAll('[data-tous]').forEach(a=>a.onclick=e=>{e.preventDefault();S.f.tous=a.dataset.tous==='1';render()})}
 function vStats(){
   const F=S.f;if(F.player&&(!player(F.player)||player(F.player).excluded))F.player='';F.course=cnorm(F.course,true);
   const allV=parts().filter(p=>p.valid);
@@ -822,14 +831,22 @@ function vStats(){
   if(F.player&&!all.some(p=>p.pid===F.player)){F.player='';win=statsWindow(allV);all=allV.filter(p=>inWin(p,win))}
   F.course=cnorm(F.course,true,new Set(all.map(p=>p.c.id)));
   S.avail={p:new Set(all.map(p=>p.pid)),c:new Set(all.map(p=>p.c.id))};
-  let L=all;if(F.player)L=L.filter(p=>p.pid===F.player);const LC=F.course?L.filter(p=>cmatch(F.course,p.c.id)):L;
+  /* stats « tous les joueurs » : comme pour le classement, seuls les joueurs ayant au moins N rondes comptent (sauf si on demande tout le monde) */
+  const MRs=S.cfg.minRounds||3;let L=all,excl=[];
+  if(F.player)L=L.filter(p=>p.pid===F.player);
+  else{const cc=csingle(F.course),cnt={};for(const p of all)if(!cc||p.c.id===cc.id)cnt[p.pid]=(cnt[p.pid]||0)+1;
+    const elig=new Set(Object.keys(cnt).filter(k=>cnt[k]>=MRs));excl=Object.keys(cnt).filter(k=>!elig.has(k));
+    if(!F.tous&&elig.size)L=all.filter(p=>elig.has(p.pid));else if(!elig.size)excl=[]}
+  const LC=F.course?L.filter(p=>cmatch(F.course,p.c.id)):L;
   const c=csingle(F.course);const rounds=new Set(LC.map(p=>p.r.id));
   let h=`<h2>Statistiques</h2>${statsFilters(allV)}`;
   h+=periodLine(all,win);
   if(!all.length){$('#view').innerHTML=h+`<div class="panel">Aucune ronde valide sur cette période.</div>`;bindStatsFilters();return}
+  const tousNote=!excl.length?'':F.tous?`<p class="small muted" style="margin:-6px 0 10px">Tous les joueurs sont pris en compte, y compris ceux qui ont moins de ${MRs} ronde${MRs>1?'s':''}. <a href="#stats" data-tous="0">Revenir au calcul habituel</a></p>`
+    :`<p class="small muted" style="margin:-6px 0 10px">Comme pour le classement, les statistiques ne prennent en compte que les joueurs ayant au moins <b>${MRs} ronde${MRs>1?'s':''}</b>${csingle(F.course)?' sur ce parcours':''} · non pris en compte : ${esc(excl.map(pname).sort((a,b)=>a.localeCompare(b,'fr')).join(', '))}. <a href="#stats" data-tous="1">Inclure tout le monde</a></p>`;
   const who=F.player?esc(pname(F.player)):'Tous les joueurs',where=c?courseChip(c):'tous parcours';
-  h+=`<p class="muted" style="margin:-4px 0 10px">${who} · ${where} · rondes actives et complètes uniquement${S.players.some(p=>p.excluded)?` · joueurs exclus : ${esc(S.players.filter(p=>p.excluded).map(p=>p.name).join(', '))}`:''}${S.courses.some(c=>c.excluded)?` · parcours exclus : ${esc(S.courses.filter(c=>c.excluded).map(c=>c.name).join(', '))}`:''}</p><div class="grid">`;
-  if(!LC.length){$('#view').innerHTML=h+`</div><div class="panel">Aucune ronde valide pour cette sélection.</div>`;bindStatsFilters();return}
+  h+=`<p class="muted" style="margin:-4px 0 10px">${who} · ${where} · rondes actives et complètes uniquement${S.players.some(p=>p.excluded)?` · joueurs exclus : ${esc(S.players.filter(p=>p.excluded).map(p=>p.name).join(', '))}`:''}${S.courses.some(c=>c.excluded)?` · parcours exclus : ${esc(S.courses.filter(c=>c.excluded).map(c=>c.name).join(', '))}`:''}</p>${tousNote}<div class="grid">`;
+  if(!LC.length){$('#view').innerHTML=h+`</div><div class="panel">Aucune ronde valide pour cette sélection.</div>`;bindStatsFilters();bindTous();return}
   const best=LC.reduce((a,b)=>(c?b.total<a.total:b.diff<a.diff)?b:a),worst=LC.reduce((a,b)=>(c?b.total>a.total:b.diff>a.diff)?b:a);
   const fmtS=p=>c?`${sg(p.diff)} <span style="font-size:.6em">(${p.total})</span>`:sg(p.diff);
   h+=tile('Rondes',rounds.size,F.player?'':`${LC.length} partie${LC.length>1?'s':''}`);
@@ -876,7 +893,7 @@ function vStats(){
      const miss=W.filter(o=>g==='Vent'?o.w.wind==null:g==='Température'?o.w.temp==null:!o.w.sky).length;
      body+=`<tr><td colspan="7" style="padding-top:14px"><span style="position:sticky;left:8px;display:inline-block;white-space:nowrap"><b>${g}</b>${miss?` <span class="small muted">· ${miss} partie${miss>1?'s':''} sans donnée</span>`:''}</span></td></tr>`+(rows||`<tr><td colspan="7" class="small muted"><span style="position:sticky;left:8px;display:inline-block">Pas encore de données.</span></td></tr>`)}
    h+=`<div class="panel" data-pn="wx"><div class="rhead" style="margin-bottom:6px">${tHead('Selon la météo','player','course')}</div><p class="small muted">Score moyen${c?'':' (écart au par)'} selon les conditions de jeu, sur la période analysée. À lire avec prudence tant qu'il y a peu de rondes par catégorie.</p><div class="scroll"><table class="cmp"><thead><tr><th>Conditions</th><th class="c">Rondes</th><th class="c">Parties</th><th class="c">Score moyen</th><th class="c">Birdies ou mieux</th><th class="c">Par</th><th class="c">Bogey ou pire</th></tr></thead><tbody>${body}</tbody></table></div></div>`}
-  $('#view').innerHTML=h;bindStatsFilters();
+  $('#view').innerHTML=h;bindStatsFilters();bindTous();
   document.querySelectorAll('[data-pl]').forEach(a=>a.onclick=e=>{e.preventDefault();const y=a.closest('[data-pn]').getBoundingClientRect().top;F.player=F.player===a.dataset.pl?'':a.dataset.pl;render();const n=document.querySelector('[data-pn="lb"]');if(n)scrollBy(0,n.getBoundingClientRect().top-y)});
   if($('#minr'))$('#minr').onchange=async e=>{const v=Math.max(1,Math.min(99,parseInt(e.target.value)||3));const y=$('[data-pn="lb"]').getBoundingClientRect().top;S.cfg={...S.cfg,minRounds:v};try{await S.db.doc('learn/settings').set({minRounds:v})}catch{}render();const n=$('[data-pn="lb"]');if(n)scrollBy(0,n.getBoundingClientRect().top-y)};
   document.querySelectorAll('[data-f]').forEach(sel=>sel.onchange=()=>{const pn=sel.closest('[data-pn]').dataset.pn,y=sel.closest('[data-pn]').getBoundingClientRect().top;S.f[sel.dataset.f]=sel.value;render();const n=document.querySelector(`[data-pn="${pn}"]`);if(n)scrollBy(0,n.getBoundingClientRect().top-y)});
@@ -1458,12 +1475,17 @@ function accordsDlg(){
 
 /* ---------- panneaux ajoutés en tête de Réglages ---------- */
 function clubPanelHTML(){
-  if(!isClub()){
-    return`<div class="panel"><h3>Partager tes rondes</h3><p class="small muted">L’envoi de tes rondes à l’organisateur (pour les stats du club) et la sauvegarde de tes données se font au même endroit pour toute l’app : <b>BUD Central Park → Mes données</b>. Renvoie quand tu veux : ce qui est déjà au club n’est pas compté deux fois.</p>
-     <div class="row"><a class="primary" href="../#mes-donnees" style="text-decoration:none;display:inline-flex;align-items:center;padding:10px 16px;border-radius:10px;font-weight:600;background:var(--accent);color:light-dark(#fff,#062014);min-height:44px">Ouvrir Mes données</a></div></div>
-     <div class="panel"><h3>Nettoyer mon carnet</h3><p class="small muted">Supprime de cet appareil les rondes qui sont <b>déjà en ligne au club, à l’identique</b>. Les rondes envoyées mais pas encore publiées par l’organisateur, ou différentes de la version du club, sont conservées. Tu choisis lesquelles supprimer avant de confirmer.</p>
-     <div class="row"><button id="clean">Chercher les rondes déjà en ligne</button></div></div>`}
-  if(!ADMIN)return'';
+  const perso=VUEV()==='club'?'':persoPanelsHTML();
+  if(!isClub())return perso;
+  if(!ADMIN)return perso;
+  return perso+adminPanelHTML();
+}
+function persoPanelsHTML(){
+  {
+    return`<div class="panel"><h3>Partager tes rondes</h3><p class="small muted">L’envoi de tes rondes à l’organisateur (pour les stats du club), le nettoyage de ton carnet et la sauvegarde de tes données se font au même endroit pour toute l’app : <b>BUD Central Park → Mes données</b>. Renvoie quand tu veux : ce qui est déjà au club n’est pas compté deux fois.</p>
+     <div class="row"><a class="primary" href="../#mes-donnees" style="text-decoration:none;display:inline-flex;align-items:center;padding:10px 16px;border-radius:10px;font-weight:600;background:var(--accent);color:light-dark(#fff,#062014);min-height:44px">Ouvrir Mes données</a></div></div>`}
+}
+function adminPanelHTML(){
   const s=pubState(),b=getBase(),nb=Object.keys(b.rounds).length,att=Object.values(b.accords).filter(v=>v==='attente').length;
   return`<div class="panel cadm"><h3>Club : mise en ligne</h3>
    <p class="pubst ${s.k}">${esc(s.t)}</p>
@@ -1472,33 +1494,8 @@ function clubPanelHTML(){
    <div class="row"><a class="primary" href="../#mes-donnees" style="text-decoration:none;display:inline-flex;align-items:center;padding:10px 16px;border-radius:10px;font-weight:600;background:var(--accent);color:light-dark(#fff,#062014);min-height:44px">Ouvrir la mise en ligne</a></div></div>`;
 }
 /* Rondes de « Mon carnet » déjà publiées au club à l'identique (mêmes joueurs, mêmes scores) */
-function onlineRounds(local,pub){
-  const base={courses:toMap(pub.courses),players:toMap(pub.players),rounds:toMap(pub.rounds)},out=[];
-  for(const [id,r] of Object.entries(local.rounds||{})){
-    const n=(r.entries||[]).filter(e=>Array.isArray(e.scores)).length;if(!n)continue;
-    let plan;try{plan=planIntegration(base,readEnvoi({courses:local.courses,players:local.players,rounds:{[id]:r}}))}catch(_){continue}
-    if(!plan.add.length&&!plan.merge.length&&!plan.conflicts.length&&plan.same===n)out.push({id,...r});
-  }
-  return out.sort((a,b)=>(b.date||'').localeCompare(a.date||''));
-}
-async function cleanDlg(){
-  const local=BUD.get('carnet');if(!local||!Object.keys(local.rounds||{}).length){toast('Ton carnet est vide');return}
-  let pub;try{pub=await BUD.published(CLUB.PUB)}catch(_){toast('Données du club introuvables (connexion ?)',5000);return}
-  const list=onlineRounds(local,pub);
-  if(!list.length){toast('Aucune de tes rondes n’est encore en ligne à l’identique : rien à nettoyer',5000);return}
-  const cn=id=>((local.courses||{})[id]||{}).name||'?',pn=id=>((local.players||{})[id]||{}).name||'?';
-  const ov=clubDlg(`<h3>Nettoyer mon carnet</h3><p>${list.length} ronde${list.length>1?'s sont':' est'} déjà en ligne au club à l’identique. Décoche celles que tu veux garder sur cet appareil.</p>
-   <div class="plist">${list.map(r=>`<label class="row" style="gap:10px;padding:6px 0;border-bottom:1px solid var(--line)"><input type="checkbox" data-cl="${esc(r.id)}" checked style="width:20px;height:20px"><span><b>${esc(r.date||'')}</b> · ${esc(cn(r.courseId))} · <span class="muted">${esc((r.entries||[]).map(e=>pn(e.playerId)).join(', '))}</span></span></label>`).join('')}</div>
-   <p class="small muted" style="margin-top:10px">Elles resteront visibles dans la vue <b>Club</b>. Pour les retrouver dans tes statistiques, coche <b>Mon carnet</b> et <b>Club</b> en haut de l’écran.</p>
-   <div class="row" style="margin-top:12px"><span style="flex:1"></span><button data-cclose>Annuler</button><button class="primary" id="cleanGo">Supprimer de cet appareil</button></div>`);
-  ov.querySelector('#cleanGo').onclick=async e=>{e.target.disabled=true;
-    const ids=[...ov.querySelectorAll('[data-cl]')].filter(x=>x.checked).map(x=>x.dataset.cl);
-    try{for(const id of ids)await DBREF.doc('rounds/'+id).delete();closeClubDlg();toast(ids.length+' ronde'+(ids.length>1?'s supprimées':' supprimée')+' de cet appareil')}
-    catch(err){e.target.disabled=false;toast('Suppression impossible')}};
-}
 function bindClubPanel(){
   const q=id=>document.getElementById(id);
-  if(q('clean'))q('clean').onclick=cleanDlg;
   if(q('clubSend'))q('clubSend').onclick=sendToClub;
   if(q('ciFile')){q('ciFile').onclick=()=>q('ciFileI').click();
     q('ciFileI').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
@@ -1511,12 +1508,12 @@ const _vSettingsPerso=vSettings;
 function vSettingsClubJoueur(){
   const mr=S.cfg&&S.cfg.minRounds||3;
   $('#view').innerHTML=`<h2>Réglages</h2>
-  <div class="panel"><h3>Classements du club</h3><p class="small muted">Nombre minimum de rondes jouées pour apparaître dans les classements des stats. Ce réglage ne concerne que ton appareil.</p>
+  <div class="panel"><h3>Classements et statistiques du club</h3><p class="small muted">Nombre minimum de rondes jouées pour apparaître dans le classement et compter dans les statistiques « tous les joueurs ». Ce réglage ne concerne que ton appareil.</p>
    <div class="row"><label class="f">Minimum de rondes<input type="number" id="cminr" min="1" max="99" value="${mr}" style="width:110px"></label></div></div>
-  <div class="panel"><h3>Partager tes rondes</h3><p class="small muted">La vue Club est en lecture seule : on y voit les rondes que les joueurs ont envoyées et que l’organisateur a publiées. Pour y ajouter les tiennes, envoie‑les à l’organisateur depuis <b>BUD Central Park → Mes données</b>.</p>
-    <div class="row"><a class="primary" href="../#mes-donnees" style="text-decoration:none;display:inline-flex;align-items:center;padding:10px 16px;border-radius:10px;font-weight:600;background:var(--accent);color:light-dark(#fff,#062014);min-height:44px">Ouvrir Mes données</a></div></div>`+glossary();
+  ${isMix()?persoPanelsHTML():`<div class="panel"><h3>Partager tes rondes</h3><p class="small muted">La vue Club est en lecture seule : on y voit les rondes que les joueurs ont envoyées et que l’organisateur a publiées. Pour y ajouter les tiennes, envoie‑les à l’organisateur depuis <b>BUD Central Park → Mes données</b>.</p>
+    <div class="row"><a class="primary" href="../#mes-donnees" style="text-decoration:none;display:inline-flex;align-items:center;padding:10px 16px;border-radius:10px;font-weight:600;background:var(--accent);color:light-dark(#fff,#062014);min-height:44px">Ouvrir Mes données</a></div></div>`}`+glossary();
   $('#cminr').onchange=e=>{const v=Math.max(1,Math.min(99,parseInt(e.target.value)||3));e.target.value=v;S.cfg={...S.cfg,minRounds:v};DBREF.doc('learn/settings').set({minRounds:v});toast('Réglage enregistré sur cet appareil')};
-
+  bindClubPanel();
 }
 vSettings=function(){if(isClub()&&!ADMIN){vSettingsClubJoueur();return}_vSettingsPerso();const html=clubPanelHTML();if(html){const box=document.createElement('div');box.innerHTML=html;$('#view').prepend(box);bindClubPanel()}};
 
