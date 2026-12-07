@@ -1321,7 +1321,8 @@ const VUEV=()=>{const v=BUD.read(CLUB.VUE,'mix');return v==='club'||v==='perso'?
 function retourVue(){const r=BUD.read(CLUB.RET,null);if(!r)return false;BUD.remove(CLUB.RET);if(r===VUEV())return false;BUD.write(CLUB.VUE,r);BUD.write('carnet-ouvrir','rondes');history.replaceState(null,'',location.pathname);location.reload();return true}
 const isClub=()=>VUEV()!=='perso';
 const isMix=()=>VUEV()==='mix';
-const ADMIN=BUD.isAdmin();
+/* base du club : seulement sur l'appareil principal ; ailleurs, même en mode admin, le club s'affiche tel qu'il est en ligne */
+const ADMIN=BUD.isAdmin()&&BUD.read('base-principale',null)!==false;
 let PUBC=null,DBREF=null,MIXLOC={},CLUBD=null;
 /* Correspondance « ronde affichée (club ou fusion) → ronde de Mon carnet » pour pouvoir la modifier dans Mon carnet */
 function buildLocMap(base){
@@ -1364,9 +1365,9 @@ async function initClubBase(){
   if(!cur||!Object.keys(cur.rounds||{}).length){BUD.set(CLUB.BASE,fromPub(),1);return}
   /* version en ligne plus récente que la dernière publication faite depuis cet appareil */
   if(PUBC.publieLe&&PUBC.publieLe>(cur.exporteLe||'')){
-    const local=(cur._modif||'')>(cur.exporteLe||'');
-    BUD.bar('club-plusrecent','Une version des stats du club <b>plus récente que celle de cet appareil</b> est en ligne (publiée depuis un autre appareil ?)'+(local?'. Attention : cet appareil a des modifications non publiées, elles seraient perdues.':'.'),
-      [{label:'La reprendre',primary:true,run:()=>{BUD.set(CLUB.BASE,fromPub(),1);location.reload()}},{label:'Garder celle-ci',run:()=>{}}]);
+    /* on fusionne (rien de la base de cet appareil n'est perdu : joueurs sans accord, autres parcours…) */
+    BUD.bar('club-plusrecent','Les stats du club en ligne sont <b>plus récentes que la dernière publication faite depuis cet appareil</b> (publiées depuis un autre appareil ?). Les ajouter à la base de cet appareil ? Rien de ce qui est ici ne sera perdu.',
+      [{label:'Ajouter à ma base',primary:true,run:()=>{BUD.secours(CLUB.BASE,'avant ajout des stats en ligne');const r=window.BUDMERGECARNET(BUD.get(CLUB.BASE),fromPub());const b=r.data;b.exporteLe=PUBC.publieLe;b._modif=new Date().toISOString();BUD.set(CLUB.BASE,b,1);location.reload()}},{label:'Plus tard',run:()=>{}}]);
   }
 }
 function pubState(){
