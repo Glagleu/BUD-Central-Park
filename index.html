@@ -394,6 +394,15 @@ function bindOrg(){
     $('#sNo').onclick=()=>mineDlg();
     $('#sYes').onclick=()=>{BUD.secoursRestore(a);if(a==='tournoi')BUD.write('tournoi-sync','9999'); /* la copie reprise compte comme une modification non publiée : pas de reprise automatique */renderInfos();BUD.toast('Copie de sécurité reprise');mineDlg()}});
 }
+/* Empreinte d'un carnet : calculée sur le contenu (parcours, date, heure, joueurs et scores), pas sur les identifiants.
+   Même empreinte sur deux appareils = mêmes rondes, au score près. */
+function empreinte(parts){let h=0x811c9dc5;const str=parts.sort().join('\n');for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619)>>>0}
+  const c=h.toString(36).toUpperCase().padStart(7,'0').slice(-5);return c.slice(0,2)+'-'+c.slice(2)}
+function carnetEmpreinte(st){if(!st||!st.rounds)return null;const C=st.courses||{},P=st.players||{},nm=s=>String(s||'').trim().toLowerCase();
+  const rs=Object.values(st.rounds).filter(r=>r&&!r.deleted);
+  return{n:rs.length,code:empreinte(rs.map(r=>[nm((C[r.courseId]||{}).name),r.date||'',r.time||'',(r.entries||[]).map(e=>nm((P[e.playerId]||{}).name)+':'+(e.scores||[]).join(',')).sort().join('|')].join('#')))}}
+function puttEmpreinte(st){if(!st||!st.sessions)return null;const ss=Object.entries(st.sessions);if(!ss.length)return null;
+  return{n:ss.length,code:empreinte(ss.map(([id,x])=>id+'#'+JSON.stringify(x.putts||[])+'#'+(x.score==null?'':x.score)))}}
 async function mineDlg(){
   const inst=BUD.installMode(),last=BUD.lastBackup(),per=await BUD.persisted(),list=BUD.apps();
   const carn=BUD.get('carnet'),nbR=carn&&carn.rounds?Object.keys(carn.rounds).length:0,env=BUD.read('carnet-dernier-envoi',null);
@@ -422,6 +431,9 @@ async function mineDlg(){
    ${admin()?'<p class="small">Les données d’organisation (base du club, tournoi, infos) n’y sont pas : elles ont leur propre sauvegarde dans <b>Organisation du club</b>, plus bas.</p>':''}
    <button class="btn pri" id="mSave" ${nbS?'':'disabled'}>${nbS?'Créer ma sauvegarde':'Aucune donnée pour l’instant'}</button>
    <p class="small">Dernière sauvegarde : ${last?esc(fmtDT(last)):'jamais'}</p>
+   ${(()=>{const c=carnetEmpreinte(carn),q=puttEmpreinte(BUD.get('putt'));if(!c&&!q)return'';
+     return`<div class="pubbox" style="margin:6px 0"><b>Empreinte de mes données</b><p class="small" style="margin:4px 0">${c?`Mon carnet : ${c.n} ronde${c.n>1?'s':''} · <b style="font-family:ui-monospace,monospace;font-size:1.1em;letter-spacing:.05em">${esc(c.code)}</b>`:''}${c&&q?'<br>':''}${q?`Putt Training : ${q.n} séance${q.n>1?'s':''} · <b style="font-family:ui-monospace,monospace;font-size:1.1em;letter-spacing:.05em">${esc(q.code)}</b>`:''}</p>
+     <p class="small" style="margin:0">Même code sur ton autre appareil = mêmes données. Code différent : crée ta sauvegarde ici et restaure‑la là‑bas (puis dans l’autre sens).</p></div>`})()}
    <h4>Restaurer</h4>
    <p>Choisis un fichier de sauvegarde : son contenu est <b>ajouté</b> à ce qui est déjà ici, rien n’est écrasé.</p>
    <input type="file" id="mFile" accept=".json,application/json" hidden><button class="btn" id="mRest">Choisir une sauvegarde…</button>
