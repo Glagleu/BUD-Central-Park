@@ -291,37 +291,62 @@ function presDlg(){
 const ORGA=['carnet-club','tournoi','club-brouillon'];
 const APPNAMES={carnet:'Carnet de statistiques',putt:'Putt Training','carnet-club':'Base du club (admin)',tournoi:'Tournoi interne','club-brouillon':'Infos du club (brouillon admin)'};
 /* ---------- mise en ligne (admin) : rondes du club, tournoi, infos ---------- */
-function orgHTML(){return`<p><button class="btn" id="oMemo">📋 Pense‑bête de l’organisateur</button></p><h4>Mise en ligne</h4>
-  <p class="small">Les joueurs ne voient tes changements qu’après publication : tu télécharges le fichier, puis tu le déposes dans le dossier <b>data</b> sur GitHub (Commit changes).</p>
-  <div class="pubsec"><b>Rondes du club</b> <span class="small">(carnet de statistiques)</span><p class="small" id="oCar">…</p>
+const principal=()=>BUD.read('base-principale',null); /* true : cet appareil gère la base du club ; false : un autre ; null : pas encore choisi */
+function rondesHTML(){
+  const pr=principal();
+  if(pr===null)return`<div class="pubsec"><b>Rondes du club</b> <span class="small">(carnet de statistiques)</span>
+   <p>La base du club contient des rondes qui ne sont pas en ligne (joueurs sans accord, autres parcours…) : elle ne peut vivre que sur <b>un seul appareil</b>, celui où tu intègres les envois des joueurs.</p>
+   <p><b>Est‑ce cet appareil ?</b></p><div class="row"><button class="btn pri" id="oPrOui">Oui, c’est mon appareil principal</button><button class="btn" id="oPrNon">Non, c’est un autre appareil</button></div></div>`;
+  if(pr===false)return`<div class="pubsec"><b>Rondes du club</b> <span class="small">(carnet de statistiques)</span>
+   <p class="small">Les envois des joueurs s’intègrent sur ton <b>appareil principal</b>. Ici, le carnet affiche les stats du club telles qu’elles sont en ligne, comme pour les autres joueurs.</p>
+   <p class="small">Tes propres rondes saisies ici : « Envoyer mes rondes » (plus haut), puis intègre le fichier sur l’appareil principal comme celui d’un joueur.</p>
+   <div class="row"><button class="btn ghost" id="oPrOui">En fait, c’est cet appareil qui est le principal</button></div></div>`;
+  return`<div class="pubsec"><b>Rondes du club</b> <span class="small">(carnet de statistiques · ✓ appareil principal)</span><p class="small" id="oCar">…</p>
    <div class="row"><button class="btn" id="oInt">Intégrer un envoi…</button><input type="file" id="oIntF" accept=".json,application/json" hidden><button class="btn" id="oMine">Intégrer mes propres rondes</button><button class="btn" id="oAcc">Joueurs et accords</button><button class="btn acc" id="oPubC">Vérifier et publier…</button></div>
    <div id="oJour"></div>
-   <p class="small">Corriger ou supprimer une ronde déjà au club : ouvre le carnet et coche seulement <b>Club</b>.</p></div>
-  <div class="pubsec"><b>Tournoi interne</b><p class="small" id="oTou">…</p><div class="row"><button class="btn acc" id="oPubT" hidden>Télécharger tournoi.json</button></div><p class="small">Les résultats se saisissent dans Tournoi → Gestion.</p></div>
+   <p class="small">Corriger ou supprimer une ronde déjà au club : ouvre le carnet et coche seulement <b>Club</b>. <button class="btn ghost" id="oPrNon" style="min-height:28px;padding:2px 8px">Ce n’est plus mon appareil principal</button></p></div>`}
+function adminApps(){return BUD.ORGA.filter(a=>BUD.get(a)!=null&&(a!=='carnet-club'||principal()!==false))}
+function orgHTML(){const sec=BUD.secoursList().filter(x=>x.app!=='carnet-club'||principal()!==false);
+  return`<p><button class="btn" id="oMemo">📋 Pense‑bête de l’organisateur</button></p><h4>Mise en ligne</h4>
+  <p class="small">Les joueurs ne voient tes changements qu’après publication : tu télécharges le fichier, puis tu le déposes dans le dossier <b>data</b> sur GitHub (Commit changes). <b>La version en ligne fait foi</b> : tes autres appareils en mode admin la reprennent tout seuls.</p>
+  ${rondesHTML()}
+  <div class="pubsec"><b>Tournoi interne</b><p class="small" id="oTou">…</p><div class="row"><button class="btn acc" id="oPubT" hidden>Télécharger tournoi.json</button></div><p class="small">Les résultats se saisissent dans Tournoi → Gestion, sur n’importe lequel de tes appareils : publie juste après.</p></div>
   <div class="pubsec"><b>Infos du club</b><p class="small" id="oInf">${esc(pubState().t)}</p>${draft()?'<div class="row"><button class="btn acc" id="oPubI">Télécharger club.json</button></div>':''}</div>
-  <p><a class="btn" href="${esc(BUD.UPLOAD_URL)}" target="_blank" rel="noopener noreferrer">Ouvrir GitHub (dossier data) ↗</a></p>`}
+  <p><a class="btn" href="${esc(BUD.UPLOAD_URL)}" target="_blank" rel="noopener noreferrer">Ouvrir GitHub (dossier data) ↗</a></p>
+  <h4>Sauvegarde administrateur</h4>
+  <p class="small">Séparée de ta sauvegarde de joueur : c’est le filet de sécurité de l’organisation (${adminApps().map(a=>esc(APPNAMES[a]||a)).join(' · ')||'rien pour l’instant'}). Garde‑la pour toi : elle contient des scores de joueurs sans accord.</p>
+  <div class="row"><button class="btn pri" id="oBk" ${adminApps().length?'':'disabled'}>Créer la sauvegarde administrateur</button><input type="file" id="oRsF" accept=".json,application/json" hidden><button class="btn" id="oRs">Restaurer une sauvegarde administrateur…</button></div>
+  <p class="small">Dernière sauvegarde administrateur : ${BUD.read('derniereSauvegardeAdmin',null)?esc(fmtDT(BUD.read('derniereSauvegardeAdmin',null))):'jamais'}</p>
+  <div id="oRsRep"></div>
+  ${sec.length?`<p class="small" style="margin-bottom:2px"><b>Copies de sécurité automatiques</b> (faites juste avant chaque remplacement) :</p><ul class="list small">${sec.map(x=>`<li>${esc(APPNAMES[x.app]||x.app)} · ${esc(fmtDT(x.le))} (${esc(x.raison)}) <button class="btn ghost" data-secours="${esc(x.app)}" style="min-height:28px;padding:2px 8px">Revenir à cette copie</button></li>`).join('')}</ul>`:''}`}
 async function orgStatus(){
-  const c=$('#oCar');if(!c)return;
-  try{const s=await BUDCLUB.status();c.innerHTML=`${s.k==='ok'?'✓ ':'⚠ '}${esc(s.t)}<br>Base sur cet appareil : ${s.rondes} ronde${s.rondes>1?'s':''} · ${s.joueurs} joueur${s.joueurs>1?'s':''}${s.attente?` · <b>${s.attente} en attente d’accord</b>`:''}`;
-    const j=s.journal.slice(-3).reverse();$('#oJour').innerHTML=j.length?`<p class="small" style="margin-bottom:0"><b>Derniers envois intégrés :</b></p><ul class="list small">${j.map(x=>`<li>${esc(fmtDT(x.le))} · ${esc(x.nom)} : ${x.rondes} ronde${x.rondes>1?'s':''}${x.scores?` + ${x.scores} score${x.scores>1?'s':''}`:''}${x.message?` — « ${esc(x.message)} »`:''}</li>`).join('')}</ul>`:''}catch(_){c.textContent='État indisponible.'}
-  const t=$('#oTou'),tb=$('#oPubT'),T=BUD.get('tournoi');let P=null;try{P=await BUD.published('data/tournoi.json')}catch(_){}
-  if(!T||!T.updatedAt){t.textContent='Aucun tournoi géré sur cet appareil.';return}
+  const c=$('#oCar');
+  if(c){try{const s=await BUDCLUB.status();c.innerHTML=`${s.k==='ok'?'✓ ':'⚠ '}${esc(s.t)}<br>Base sur cet appareil : ${s.rondes} ronde${s.rondes>1?'s':''} · ${s.joueurs} joueur${s.joueurs>1?'s':''}${s.attente?` · <b>${s.attente} en attente d’accord</b>`:''}`;
+    const j=s.journal.slice(-3).reverse();$('#oJour').innerHTML=j.length?`<p class="small" style="margin-bottom:0"><b>Derniers envois intégrés :</b></p><ul class="list small">${j.map(x=>`<li>${esc(fmtDT(x.le))} · ${esc(x.nom)} : ${x.rondes} ronde${x.rondes>1?'s':''}${x.scores?` + ${x.scores} score${x.scores>1?'s':''}`:''}${x.message?` — « ${esc(x.message)} »`:''}</li>`).join('')}</ul>`:''}catch(_){c.textContent='État indisponible.'}}
+  const t=$('#oTou'),tb=$('#oPubT');if(!t)return;
+  let P=null;try{P=await BUD.published('data/tournoi.json')}catch(_){}
+  const r=P?syncTournoi(P):'none',T=BUD.get('tournoi');
+  if(!T||!T.updatedAt){t.textContent='Aucun tournoi sur cet appareil.';tb.hidden=true;return}
   const pv=P&&P.updatedAt;
-  if(pv===T.updatedAt){t.textContent='✓ À jour : les joueurs voient la même chose que toi.';tb.hidden=true}
-  else if(pv&&pv>T.updatedAt){t.textContent='⚠ Une version plus récente est en ligne : ouvre le tournoi pour la reprendre.';tb.hidden=true}
+  if(pv===T.updatedAt){t.textContent=r==='taken'?'✓ Mis à jour avec la version en ligne.':'✓ À jour : les joueurs voient la même chose que toi.';tb.hidden=true}
+  else if(r==='conflict'){t.textContent='⚠ Modifications non publiées sur cet appareil, et une version plus récente publiée depuis un autre appareil : ouvre le tournoi pour choisir laquelle garder.';tb.hidden=true}
   else{tb.hidden=false;t.textContent=BUD.read('tournoi-export',null)===T.updatedAt?'⚠ tournoi.json téléchargé, mais pas encore en ligne : dépose-le dans data sur GitHub.':'⚠ Modifications pas encore publiées'+(pv?' : les joueurs voient la version du '+fmtDT(pv)+'.':'.')}
 }
+/* tournoi : reprise automatique de la version en ligne (mode admin) */
+function syncTournoi(P){const r=BUD.tournoiSync(P);if(r==='taken')BUD.toast('Tournoi de cet appareil mis à jour avec la version en ligne');return r}
 function memoDlg(){
   open(`<h3 id="dlgT">📋 Pense‑bête de l’organisateur</h3>
-  <h4>Un seul appareil « organisateur »</h4>
-  <p>La base du club n’existe que sur l’appareil où tu l’as construite : intègre et publie toujours depuis le même.</p>
+  <h4>Mes données de joueur ≠ données d’organisation</h4>
+  <p><b>Tes rondes et tes séances</b> fonctionnent comme pour tout le monde : « Créer ma sauvegarde » / « Restaurer » entre tes appareils, « Envoyer mes rondes » pour le club.</p>
+  <p><b>Tournoi et infos</b> : saisis‑les sur n’importe lequel de tes appareils en mode admin, et <b>publie juste après</b>. La version en ligne fait foi : tes autres appareils la reprennent tout seuls à l’ouverture (une copie de sécurité est gardée).</p>
+  <p><b>Base du club</b> (rondes, accords) : uniquement sur ton <b>appareil principal</b>, car elle contient des rondes qui ne sont pas en ligne.</p>
   <h4>Quand un joueur t’envoie ses rondes</h4>
   <ol><li>Mes données → Organisation du club → <b>Intégrer un envoi…</b></li>
   <li><b>① Qui est qui ?</b> Vérifie chaque nom : même prénom ≠ même personne, et un diminutif peut tromper.</li>
   <li><b>② Vérifie les rondes</b> : regarde les alertes en rouge et lis le message du joueur.</li>
   <li>Nouveau joueur : « Publier » seulement avec son accord, sinon « Pas encore ».</li></ol>
   <h4>Tes propres rondes</h4>
-  <p>Ramène d’abord celles de tes autres appareils (sur chacun : « Envoyer mes rondes » vers toi‑même, puis ici « Intégrer un envoi… »), puis <b>Intégrer mes propres rondes</b>.</p>
+  <p>Comme un joueur : sur ton autre appareil, « Envoyer mes rondes » (à toi‑même), puis sur l’appareil principal « Intégrer un envoi… ». Les rondes saisies directement sur l’appareil principal : <b>Intégrer mes propres rondes</b>.</p>
   <h4>Mettre en ligne</h4>
   <ol><li><b>Vérifier et publier…</b> → relis → Télécharger <b>carnet.json</b> (et/ou tournoi.json, club.json).</li>
   <li>GitHub → dossier <b>data</b> → Add file → Upload files → <b>Commit changes</b>. Garde exactement ces noms de fichiers.</li>
@@ -329,7 +354,8 @@ function memoDlg(){
   <h4>Corriger une erreur déjà publiée</h4>
   <p>Carnet → coche seulement <b>Club</b> → modifie ou supprime la ronde → Vérifier et publier.</p>
   <h4>Sauvegarder (après chaque grosse session, et au moins une fois par mois)</h4>
-  <p>En mode admin : <b>Créer ma sauvegarde</b> avec toutes les cases cochées, puis garde‑la pour toi (mail à toi‑même, Drive). <b>Ne l’envoie à personne</b> : elle contient des scores de joueurs qui n’ont pas donné leur accord.</p>
+  <p>Sur l’appareil principal : <b>Créer la sauvegarde administrateur</b> (Organisation du club), puis garde‑la pour toi (mail à toi‑même, Drive). <b>Ne l’envoie à personne</b> : elle contient des scores de joueurs qui n’ont pas donné leur accord.</p>
+  <p>Avant chaque remplacement automatique ou restauration, l’appli garde une <b>copie de sécurité</b> : « Revenir à cette copie » si quelque chose ne va pas.</p>
   <h4>Nouvelle version de l’appli</h4>
   <p>Chaque fichier dans son dossier (racine, carnet, tournoi, lib), <b>sw.js en dernier</b>, puis « Mettre à jour » sur le téléphone ou Ctrl + F5 sur PC. Les fichiers du dossier data n’en ont pas besoin.</p>
   <div class="row" style="margin-top:14px"><button class="btn" id="memoBack">← Retour à Mes données</button><span style="flex:1"></span><button class="btn ghost" data-close>Fermer</button></div>`);
@@ -337,17 +363,41 @@ function memoDlg(){
 }
 function bindOrg(){
   $('#oMemo').onclick=memoDlg;
+  const po=$('#oPrOui'),pn=$('#oPrNon');
+  if(po)po.onclick=()=>{BUD.write('base-principale',true);BUD.toast('Cet appareil gère la base du club');mineDlg()};
+  if(pn)pn.onclick=()=>{BUD.write('base-principale',false);BUD.toast('La base du club se gère sur ton appareil principal');mineDlg()};
   BUDCLUB.onChange=orgStatus;orgStatus();
-  $('#oInt').onclick=()=>$('#oIntF').click();
-  $('#oIntF').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)BUDCLUB.integrateFile(f)};
-  $('#oMine').onclick=()=>BUDCLUB.integrateMine();$('#oAcc').onclick=()=>BUDCLUB.accords();$('#oPubC').onclick=()=>BUDCLUB.publishDlg();
+  if($('#oInt')){
+    $('#oInt').onclick=()=>$('#oIntF').click();
+    $('#oIntF').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)BUDCLUB.integrateFile(f)};
+    $('#oMine').onclick=()=>BUDCLUB.integrateMine();$('#oAcc').onclick=()=>BUDCLUB.accords();$('#oPubC').onclick=()=>BUDCLUB.publishDlg();
+  }
   $('#oPubT').onclick=async()=>{const T=BUD.get('tournoi');if(!T)return;const r=await BUD.saveFile(T,'tournoi.json',{pretty:true});if(r==='annulé')return;BUD.write('tournoi-export',T.updatedAt);BUD.toast('tournoi.json téléchargé : dépose-le dans data/ sur GitHub');orgStatus()};
   const pi=$('#oPubI');if(pi)pi.onclick=async()=>{await publish();$('#oInf').textContent=pubState().t};
+  $('#oBk').onclick=async()=>{const only=adminApps();if(!only.length)return;
+    const r=await BUD.saveFile({...BUD.backup(only),admin:true},'bud-admin-'+BUD.stamp()+'.json',{share:true});if(r==='annulé')return;
+    BUD.write('derniereSauvegardeAdmin',new Date().toISOString());BUD.toast(r==='partagé'?'Sauvegarde administrateur envoyée':'Sauvegarde administrateur téléchargée');mineDlg()};
+  $('#oRs').onclick=()=>$('#oRsF').click();
+  $('#oRsF').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+    try{const obj=await BUD.readFile(f);
+      const ok=a=>BUD.ORGA.includes(a)&&(a!=='carnet-club'||principal()!==false);
+      const touched=Object.keys((obj&&obj.apps)||{}).filter(ok);
+      if(!touched.length)throw new Error('Ce fichier ne contient pas de données d’organisation'+(obj&&obj.apps&&obj.apps['carnet-club']&&principal()===false?' utilisables ici (la base du club se restaure sur ton appareil principal).':'. Pour tes rondes de joueur, utilise « Choisir une sauvegarde… » plus haut.'));
+      for(const a of touched)BUD.secours(a,'avant restauration d’une sauvegarde administrateur');
+      const rep=BUD.restore(obj,ok);
+      const shown=rep.filter(x=>!x.skipped),skip=rep.filter(x=>x.skipped);
+      $('#oRsRep').innerHTML='<p class="status ok">Sauvegarde administrateur intégrée (copie de sécurité faite avant) :</p><ul class="list">'+shown.map(x=>`<li>${esc(APPNAMES[x.app]||x.app)} : ${esc(x.report)}</li>`).join('')+'</ul>'+(skip.length?`<p class="small">Ignoré ici : ${skip.map(x=>esc(APPNAMES[x.app]||x.app)).join(', ')} (données de joueur → « Choisir une sauvegarde… » plus haut${skip.some(x=>x.app==='carnet-club')?' ; base du club → appareil principal':''}).</p>`:'');
+      renderInfos();orgStatus()}
+    catch(err){$('#oRsRep').innerHTML=`<p class="err">${esc(err.message)}</p>`}};
+  document.querySelectorAll('[data-secours]').forEach(b=>b.onclick=()=>{const a=b.dataset.secours;
+    open(`<h3 id="dlgT">Revenir à la copie de sécurité ?</h3><p>${esc(APPNAMES[a]||a)} reprend l’état d’avant le dernier remplacement. L’état actuel devient à son tour la copie de sécurité : tu pourras encore changer d’avis.</p><div class="row"><span style="flex:1"></span><button class="btn ghost" id="sNo">Non</button><button class="btn acc" id="sYes">Oui, revenir</button></div>`);
+    $('#sNo').onclick=()=>mineDlg();
+    $('#sYes').onclick=()=>{BUD.secoursRestore(a);if(a==='tournoi')BUD.write('tournoi-sync','9999'); /* la copie reprise compte comme une modification non publiée : pas de reprise automatique */renderInfos();BUD.toast('Copie de sécurité reprise');mineDlg()}});
 }
 async function mineDlg(){
   const inst=BUD.installMode(),last=BUD.lastBackup(),per=await BUD.persisted(),list=BUD.apps();
   const carn=BUD.get('carnet'),nbR=carn&&carn.rounds?Object.keys(carn.rounds).length:0,env=BUD.read('carnet-dernier-envoi',null);
-  const orga=admin()?list.filter(a=>ORGA.includes(a)):[],perso=list.filter(a=>!ORGA.includes(a)),nbS=perso.length+orga.length;
+  const perso=BUD.persoApps(),nbS=perso.length;
   const instHTML=inst==='installee'?'<p>✓ L’app est installée sur cet appareil.</p>'
     :inst==='bouton'?'<p>Installe l’app pour l’ouvrir comme une vraie app, même sans réseau.</p><button class="btn pri" id="mInst">Installer l’app</button>'
     :inst==='ios'?'<p>Sur iPhone / iPad, dans Safari : bouton <b>Partager</b> (carré avec une flèche), puis <b>« Sur l’écran d’accueil »</b>. Installée, l’app protège mieux tes données.</p>'
@@ -369,7 +419,7 @@ async function mineDlg(){
    <h4>Sauvegarder mes données</h4>
    <p>Une copie de tes données, à garder pour toi (mail à toi‑même, Drive…) ou pour tout retrouver sur un autre appareil.</p>
    ${perso.length?`<p class="small">Contenu : ${perso.map(a=>esc(APPNAMES[a]||a)).join(' · ')}</p>`:''}
-   ${orga.length?`<p class="small" style="margin-bottom:2px"><b>Données d’organisation présentes sur cet appareil</b> : coche celles à inclure.</p>${orga.map(a=>`<label class="switch"><input type="checkbox" data-orga="${esc(a)}" checked> ${esc(APPNAMES[a]||a)}</label>`).join('')}`:''}
+   ${admin()?'<p class="small">Les données d’organisation (base du club, tournoi, infos) n’y sont pas : elles ont leur propre sauvegarde dans <b>Organisation du club</b>, plus bas.</p>':''}
    <button class="btn pri" id="mSave" ${nbS?'':'disabled'}>${nbS?'Créer ma sauvegarde':'Aucune donnée pour l’instant'}</button>
    <p class="small">Dernière sauvegarde : ${last?esc(fmtDT(last)):'jamais'}</p>
    <h4>Restaurer</h4>
@@ -386,9 +436,7 @@ async function mineDlg(){
   const ib=$('#mInst');if(ib)ib.onclick=async()=>{if(await BUD.install()){BUD.toast('App installée');close()}};
   BUD.published('data/carnet.json').then(d=>{const e=$('#mClubMaj');if(e)e.textContent=d&&d.publieLe?fmtDT(d.publieLe):'pas encore publié'}).catch(()=>{const e=$('#mClubMaj');if(e)e.textContent='indisponible'});
   const sv=$('#mSave');if(sv)sv.onclick=async()=>{
-    const only=[...perso,...[...document.querySelectorAll('[data-orga]')].filter(x=>x.checked).map(x=>x.dataset.orga)];
-    if(!only.length){BUD.toast('Rien à sauvegarder : coche au moins une donnée');return}
-    const r=await BUD.saveFile(BUD.backup(only),'bud-sauvegarde-'+BUD.stamp()+'.json',{share:true});if(r==='annulé')return;
+    const r=await BUD.saveFile(BUD.backup(perso),'bud-sauvegarde-'+BUD.stamp()+'.json',{share:true});if(r==='annulé')return;
     BUD.write('derniereSauvegarde',new Date().toISOString());BUD.toast(r==='partagé'?'Sauvegarde envoyée':'Sauvegarde téléchargée');mineDlg()};
   const nomI=$('#mNom'),msgI=$('#mMsg');if(nomI)nomI.oninput=()=>BUD.write('envoi-nom',nomI.value.trim());if(msgI)msgI.oninput=()=>BUD.write('envoi-message',msgI.value);
   const ev=$('#mEnv');if(ev)ev.onclick=()=>{
@@ -410,8 +458,11 @@ async function mineDlg(){
   if(admin())bindOrg();
   $('#mRest').onclick=()=>$('#mFile').click();
   $('#mFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;
-    try{const rep=BUD.restore(await BUD.readFile(f));
-      $('#mRep').innerHTML='<p class="status ok">Sauvegarde intégrée :</p><ul class="list">'+rep.map(r=>`<li>${esc(APPNAMES[r.app]||r.app)} : ${esc(r.report)}</li>`).join('')+'</ul>';renderInfos()}
+    e.target.value='';
+    try{const rep=BUD.restore(await BUD.readFile(f),a=>!BUD.ORGA.includes(a));
+      const shown=rep.filter(r=>!r.skipped),skip=rep.filter(r=>r.skipped);
+      $('#mRep').innerHTML=(shown.length?'<p class="status ok">Sauvegarde intégrée :</p><ul class="list">'+shown.map(r=>`<li>${esc(APPNAMES[r.app]||r.app)} : ${esc(r.report)}</li>`).join('')+'</ul>':'<p class="small">Aucune donnée de joueur dans ce fichier.</p>')
+        +(skip.length?`<p class="small">Données d’organisation ignorées ici (${skip.map(r=>esc(APPNAMES[r.app]||r.app)).join(', ')})${admin()?' : pour les reprendre, « Restaurer une sauvegarde administrateur… » dans Organisation du club.':'.'}</p>`:'');renderInfos()}
     catch(err){$('#mRep').innerHTML=`<p class="err">${esc(err.message)}</p>`}};
   const on=$('#mAdmOn');if(on)on.onclick=async()=>{if(await BUD.checkAdminCode($('#mCode').value)){BUD.setAdmin(true);renderInfos();renderTiles();BUD.toast('Mode admin activé');mineDlg()}else{$('#mCodeErr').hidden=false}};
   const mc=$('#mCode');if(mc)mc.onkeydown=e=>{if(e.key==='Enter')on.click()};
@@ -440,8 +491,16 @@ renderTiles();renderInfos();
 BUD.persist();
 BUD.initUpdates('sw.js');
 async function load(){
-  try{PUB=await BUD.published('data/club.json');pubErr=null;cleanDraft()}catch(e){pubErr=e}
+  try{PUB=await BUD.published('data/club.json');pubErr=null;cleanDraft();checkDraft()}catch(e){pubErr=e}
   renderInfos();
+  if(admin())BUD.published('data/tournoi.json').then(syncTournoi).catch(()=>{});
+}
+/* Infos : brouillon non publié fait sur une version plus ancienne que celle en ligne (publiée depuis un autre appareil) */
+function checkDraft(){
+  const d=draft();if(!admin()||!d||!PUB||!PUB.publieLe||PUB.publieLe<=[d.exporteLe||'',d.base||''].sort().pop()){BUD.closeBar('infos-plusrecent');return}
+  BUD.bar('infos-plusrecent','Tu as des <b>modifications des infos non publiées</b> sur cet appareil, mais une version plus récente a été publiée depuis un autre appareil. Laquelle garder ?',
+    [{label:'Prendre la version en ligne',primary:true,run:()=>{BUD.secours('club-brouillon','avant reprise de la version en ligne');BUD.remove('app:club-brouillon');renderInfos();BUD.toast('Version en ligne reprise (copie de sécurité gardée)')}},
+     {label:'Garder la mienne',run:()=>{const x=draft();if(x){x.base=PUB.publieLe;BUD.set('club-brouillon',x);renderInfos()}BUD.toast('Gardée : publie‑la pour qu’elle devienne la version en ligne')}}]);
 }
 load();nouveautes();
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){load();nouveautes()}});
