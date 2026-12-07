@@ -756,7 +756,7 @@ function crossGrid(){
 }
 
 function buchBox(r,open){
-  const rows=r.buchDetail.map(d=>{const why=[];if(d.forfR.length)why.push('forfait au tour'+(d.forfR.length>1?'s ':' ')+d.forfR.sort((a,b)=>a-b).join(', '));if(d.absR.length)why.push('absent au tour'+(d.absR.length>1?'s ':' ')+d.absR.sort((a,b)=>a-b).join(', '));if(d.ret!=null)why.push('retiré après le tour '+d.ret);
+  const rows=r.buchDetail.map(d=>{const why=[];const lst=L=>{L=L.slice().sort((a,b)=>a-b);return(L.length>1?'aux tours ':'au tour ')+(L.length>1?L.slice(0,-1).join(', ')+' et '+L[L.length-1]:L[0])};if(d.forfR.length)why.push('forfait '+lst(d.forfR));if(d.absR.length)why.push('absent '+lst(d.absR));if(d.ret!=null)why.push('retiré après le tour '+d.ret);
     return `<tr><td>T${d.round}</td><td>${esc(nm(d.id))}${why.length?`<span class="abs" style="text-align:left">${esc(why.join(' · '))} : ${d.pts} pts + ${esc(fmtN(d.v-d.pts))} de moyenne</span>`:''}</td><td class="num">${fmtN(d.v)}</td></tr>`}).join('')
    +r.byeDetail.map(d=>`<tr><td>T${d.round}</td><td>Bye <span class="mute small">(moyenne des adversaires)</span></td><td class="num">${fmtN(d.v)}</td></tr>`).join('');
   return `<details class="bz"${open?' open':''}><summary>Détail du Buchholz (${fmtN(r.buch)})</summary>${rows?`<table><tbody>${rows}<tr><td></td><td><b>Total</b></td><td class="num"><b>${fmtN(r.buch)}</b></td></tr></tbody></table><p class="small mute" style="margin:4px 0 0">Points de match actuels de chaque adversaire rencontré. Si un adversaire a été absent, forfait ou s’est retiré, sa valeur inclut sa moyenne par match joué pour chaque tour manqué (art. 11, 12 et 14).</p>`:'<p class="small mute">Aucun adversaire rencontré pour l’instant.</p>'}</details>`;
@@ -1083,8 +1083,15 @@ BUD.initUpdates('../sw.js');
     if(loc)S=normalize(loc);
     render();
     const refreshPub=async()=>{try{const p=await pull();PUBV=p.updatedAt||null;
-        if(!BUD.get('tournoi')&&p.players.length){if(ARCH>=0)switchArch(-1);S=p;BUD.set('tournoi',clone(S))}
-        else if(PUBV&&curS().updatedAt&&PUBV>curS().updatedAt)BUD.bar('tournoi-plusrecent','Une version du tournoi <b>plus récente que celle de cet appareil</b> est en ligne (publiée depuis un autre appareil ?).',[{label:'La reprendre',primary:true,run:()=>{if(sim||ARCH>=0)switchArch(-1);S=p;BUD.set('tournoi',clone(S));proposal=null;render();toast('Version en ligne reprise')}},{label:'Garder celle-ci',run:()=>{}}]);
+        /* la version en ligne fait foi : reprise automatique si cet appareil n'a pas de modifications non publiées */
+        if(PUBV&&(BUD.get('tournoi')||p.players.length)){
+          const take=()=>{if(sim||ARCH>=0)switchArch(-1);S=normalize(BUD.get('tournoi'));proposal=null;undoStack=[];render()};
+          const r=BUD.tournoiSync(p,{noTake:sim});
+          if(r==='taken'){take();BUD.closeBar('tournoi-plusrecent');toast('Tournoi mis à jour avec la version en ligne')}
+          else if(r==='conflict')BUD.bar('tournoi-plusrecent',sim?'Une version du tournoi <b>plus récente</b> est en ligne. Quitte la simulation pour la reprendre.':'Cet appareil a des <b>modifications du tournoi non publiées</b>, mais une version plus récente a été publiée depuis un autre appareil. Laquelle garder ?',
+            sim?[{label:'OK',run:()=>{}}]:[{label:'Prendre la version en ligne',primary:true,run:()=>{BUD.tournoiTake(p);take();toast('Version en ligne reprise (copie de sécurité gardée)')}},{label:'Garder celle de cet appareil',run:()=>{BUD.tournoiKeep(p);toast('Gardée : publie‑la pour qu’elle devienne la version en ligne')}}]);
+          else BUD.closeBar('tournoi-plusrecent');
+        }
       }catch(_){PUBV=null}
       render()};
     await refreshPub();
