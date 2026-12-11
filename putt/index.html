@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Putt Training · BUD Central Park</title>
-<meta name="theme-color" content="#0f3b2c">
+<meta name="theme-color" content="#b8235f">
 <link rel="manifest" href="../manifest.webmanifest">
 <link rel="icon" href="../icons/icon-192.png">
 <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
@@ -18,8 +18,8 @@
    Couleur propre au putt : framboise (--putt), bien distincte du bleu du carnet et de l’orange du tournoi. Rentré = vert, raté = rouge brique. */
 :root{color-scheme:light dark;
 --bg:light-dark(#f4f6f1,#0e1612);--panel:light-dark(#ffffff,#17221c);--ink:light-dark(#13241b,#e8efe9);--mute:light-dark(#5b6b61,#9aaba0);
---line:light-dark(#dfe5dc,#2a3830);--band:light-dark(#0f3b2c,#0a2a1f);--bandInk:#eaf4ee;--accent:light-dark(#0f7a4f,#4cc98a);
---putt:light-dark(#c2276b,#ff7ab0);--puttSoft:light-dark(#fbe4ee,#3a1a28);--in:light-dark(#1f8a52,#4cc98a);--out:light-dark(#b5341c,#f08b70);
+--line:light-dark(#dfe5dc,#2a3830);--band:light-dark(#b8235f,#6a1a3d);--bandInk:#fff;--accent:light-dark(#0f7a4f,#4cc98a);
+--putt:light-dark(#c2276b,#ff7ab0);--puttSoft:light-dark(#fbe4ee,#3a1a28);--in:light-dark(#1f8a52,#4cc98a);--out:light-dark(#b5341c,#f08b70);--rclair:light-dark(#f2a493,#e8907d);--vclair:light-dark(#93dcaa,#8fe3ab);--vbout:light-dark(#00a04a,#2ec96e);
 --c1:light-dark(#1d58c4,#7ea6ff);--c2:light-dark(#d2691e,#f0a060)}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
@@ -29,10 +29,10 @@ h2{font-size:28px;line-height:1.1;margin:0 0 12px;font-weight:600}
 h3{font-size:21px;margin:0 0 8px;font-weight:600}
 header{background:var(--band);color:var(--bandInk);padding:22px max(4vw,16px) 0}
 .hwrap,.wrap{max-width:1100px;margin:0 auto}
-.hsub{color:#b9d4c5;margin:6px 0 16px;font-size:15px}
-.back{display:inline-flex;align-items:center;min-height:44px;margin:-8px 0 2px -10px;padding:0 10px;color:#cfe3d7;text-decoration:none;font-weight:600;font-size:15px;border-radius:8px}.back:hover{color:#fff}
+.hsub{color:rgba(255,255,255,.85);margin:6px 0 16px;font-size:15px}
+.back{display:inline-flex;align-items:center;min-height:44px;margin:-8px 0 2px -10px;padding:0 10px;color:rgba(255,255,255,.9);text-decoration:none;font-weight:600;font-size:15px;border-radius:8px}.back:hover{color:#fff}
 nav{display:flex;gap:4px;overflow-x:auto}
-nav a{flex:none;color:#cfe3d7;text-decoration:none;padding:12px 16px;border-radius:10px 10px 0 0;font-weight:600;font-size:15px;min-height:44px;display:flex;align-items:center;gap:8px}
+nav a{flex:none;color:rgba(255,255,255,.88);text-decoration:none;padding:12px 16px;border-radius:10px 10px 0 0;font-weight:600;font-size:15px;min-height:44px;display:flex;align-items:center;gap:8px}
 nav a[aria-current=page]{background:var(--bg);color:var(--ink)}
 nav a:focus-visible,.back:focus-visible{outline:2px solid #fff;outline-offset:-4px}
 nav .ni{display:none}
@@ -51,9 +51,33 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mu
 .ex{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
 .exc{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:6px;padding:16px;border:1px solid var(--line);border-left:5px solid var(--putt);border-radius:14px;background:var(--panel);min-height:150px}
 .exc:hover{border-color:var(--putt)}
+.excw{position:relative;display:flex}.excw>.exc{flex:1;padding-right:48px}
+.ibtn{all:unset;box-sizing:border-box;cursor:pointer;width:28px;height:28px;border-radius:50%;border:1.5px solid var(--putt);color:var(--putt);font:italic 700 15px Georgia,serif;display:inline-grid;place-items:center;background:var(--panel);flex:none}
+.ibtn:hover,.ibtn:focus-visible{background:var(--putt);color:#fff}
+.excw>.ibtn{position:absolute;top:12px;right:12px}
+h2 .ibtn{margin-left:8px;vertical-align:3px}
 .exc b{font:700 22px "Barlow Condensed",Inter,sans-serif}
 .exc span{font-weight:400;color:var(--mute);font-size:14px;line-height:1.4}
-.exc em{font-style:normal;font-size:12.5px;font-weight:600;color:var(--putt);background:var(--puttSoft);border-radius:99px;padding:2px 9px}
+.exc.gt{min-height:0;gap:0}.exc.gt>b{display:flex;justify-content:space-between;align-items:center;width:100%}.gcard .duo b{font-size:30px;white-space:nowrap}.exc.gt .chev{color:var(--mute);font-size:26px;line-height:1}.exc.gt .xs{margin-top:8px}
+.exc .xs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;width:calc(100% + 32px);margin-top:auto;padding-top:10px;border-top:1px dashed var(--line)}
+.exc .xs i{font-style:normal;display:flex;flex-direction:column;align-items:center;text-align:center;min-width:0}
+.exc .xs small{font-size:11.5px;color:var(--mute);line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.exc .xs b{font:700 19px "Barlow Condensed",Inter,sans-serif;color:var(--ink);line-height:1.15}
+.exc .xs b .z2{display:block;font:700 17px "Barlow Condensed",Inter,sans-serif;color:var(--ink)}
+.exc .xs b .nw{white-space:nowrap;font:inherit;font-size:16.5px;color:inherit;letter-spacing:-.01em}
+.leg .nw{white-space:nowrap}
+.exc .xs b .zs{display:block;font:500 12.5px Inter,sans-serif;color:var(--mute);margin-top:1px}
+.exc .xs b .u{font:600 13px Inter,sans-serif;color:var(--mute)}
+.exc .xs .xcap{grid-column:1/-1;text-align:center;font-size:12px;font-weight:700;color:var(--putt);text-transform:uppercase;letter-spacing:.06em;margin-bottom:-4px}
+.exc .xs.none{display:block;font-size:12.5px;color:var(--mute);font-style:italic}
+.lastc{display:block;text-decoration:none;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin:0 0 16px}
+.lastc:hover{border-color:var(--putt)}
+.lastc .l{display:block;font-size:11.5px;font-weight:600;color:var(--mute);text-transform:uppercase;letter-spacing:.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lastc .r{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-top:2px;flex-wrap:wrap}
+.lastc .t{font:700 21px "Barlow Condensed",Inter,sans-serif;white-space:nowrap}
+.lastc .v{font:700 26px "Barlow Condensed",Inter,sans-serif;color:var(--ink);white-space:nowrap;margin-left:auto}
+.lastc .s{display:block;font-size:13.5px;color:var(--mute);margin-top:2px}
+.exc em{font-style:normal;font-size:12.5px;font-weight:600;color:var(--putt);background:var(--puttSoft);border-radius:10px;padding:2px 9px;line-height:1.45}
 /* jeu en cours */
 .big{font:700 64px/1 "Barlow Condensed",Inter,sans-serif;font-variant-numeric:tabular-nums}
 .mid{font:600 26px/1.1 "Barlow Condensed",Inter,sans-serif}
@@ -64,23 +88,77 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mu
 .yn button{min-height:84px;font-size:22px;border-radius:16px;border-width:2px}
 .yn .in{background:color-mix(in srgb,var(--in) 14%,var(--panel));border-color:var(--in);color:var(--in)}
 .yn .out{background:color-mix(in srgb,var(--out) 12%,var(--panel));border-color:var(--out);color:var(--out)}
-.nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(56px,1fr));gap:8px;margin:12px 0}
+.nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(56px,1fr));gap:8px;margin:12px 0}.nums.k6{grid-template-columns:repeat(3,1fr)}.nums.k4,.nums.k3,.nums.k2{grid-template-columns:repeat(var(--k),1fr)}.nums.k11{grid-template-columns:repeat(6,1fr)}
 .nums button{min-height:60px;font:700 24px "Barlow Condensed",Inter,sans-serif;border-radius:12px}
 .nums button[aria-pressed=true]{background:var(--putt);border-color:var(--putt);color:#fff}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chips button{min-height:40px;padding:6px 12px;border-radius:99px;font-size:14px}
 .chips button[aria-pressed=true]{background:var(--putt);border-color:var(--putt);color:#fff}
+.zgrid{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.zgrid button{grid-column:span 2;min-height:56px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);border-radius:12px;padding:6px 4px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15;font:inherit}
+.zgrid button.combo{grid-column:span 3}
+.zgrid button b{font:700 18px "Barlow Condensed",Inter,sans-serif;white-space:nowrap}
+.zgrid button small{font-size:12.5px;color:var(--mute)}
+.zgrid button[aria-pressed=true]{background:var(--putt);border-color:var(--putt);color:#fff}.zgrid button[aria-pressed=true] small{color:#fde7f0}
+.zgrid button:focus-visible{outline:2px solid var(--putt);outline-offset:2px}
+.chips select.more{min-height:40px;padding:6px 30px 6px 12px;border-radius:99px;font-size:14px;width:auto}
+.chips select.more.on{background-color:var(--putt);border-color:var(--putt);color:#fff;font-weight:600}
+.chips select.more option{color:var(--ink);background:var(--panel)}
 .trail{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;margin:8px 0}
 .dot{width:22px;height:22px;border-radius:6px;display:inline-grid;place-items:center;font-size:11px;font-weight:700;color:#fff}
+.sdots{position:sticky;bottom:calc(72px + env(safe-area-inset-bottom));display:flex;justify-content:center;align-items:center;gap:6px;flex-wrap:wrap;margin:14px -6px 0;padding:8px 6px;background:var(--panel);border-radius:99px;z-index:5}
+.sdots button{all:unset;cursor:pointer;width:9px;height:9px;border-radius:50%;background:var(--line);box-shadow:0 0 0 1px rgba(0,0,0,.08) inset}
+.sdots button.f{background:color-mix(in srgb,var(--putt) 45%,var(--line))}
+.sdots button.c{background:var(--putt);transform:scale(1.35)}
+.sdots button.v{outline:2px solid var(--putt);outline-offset:2px}
+.sdots button:focus-visible{outline:2px solid var(--putt);outline-offset:2px}
+.sdots .dg{display:grid;gap:9px 8px;justify-content:center}.sdots.two{flex-direction:column;gap:6px;border-radius:16px}.sdots.two .hint{margin-left:0}
+.sdots .hint{font-size:11.5px;color:var(--mute);margin-left:6px}
+.askov{position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.45);display:grid;place-items:center;padding:18px}
+.askov .askd{background:var(--panel);color:var(--ink);border-radius:16px;padding:18px;max-width:420px;width:100%;box-shadow:0 10px 30px rgba(0,0,0,.3)}
+.askov p{margin:0 0 14px;font-size:16px;line-height:1.4}.askov input{width:100%;margin:0 0 14px}
+.askov .row{display:flex;gap:8px;justify-content:flex-end}.askov .row button{flex:1}
+.viewc{border:2px dashed color-mix(in srgb,var(--putt) 50%,var(--line));border-radius:14px;padding:10px 12px;margin-top:6px}
+@media (min-width:821px){.sdots{bottom:8px}}
 .dot.i{background:var(--in)}.dot.o{background:var(--out)}.dot.n{background:var(--line);color:var(--mute)}
 .ring{display:block;margin:6px auto;max-width:240px;width:100%;height:auto}
 .series{width:100%;border-collapse:collapse;font-size:15px;margin-top:8px}
 .series td,.series th{padding:7px 6px;border-bottom:1px solid var(--line);text-align:center}
 .series th{font-size:13px;color:var(--mute);font-weight:600}
 .series td:first-child,.series th:first-child{text-align:left}
+.series.postes{table-layout:fixed}.series.postes td,.series.postes th{padding:5px 2px;text-align:center}.series.postes th{text-align:left;width:68px;font-size:12px}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:6px 0 10px}
+.duo>div{background:var(--puttSoft);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;align-items:center;text-align:center}
+.duo small{font-size:12.5px;font-weight:600;color:var(--putt);text-transform:uppercase;letter-spacing:.04em}
+.duo b{font:700 38px "Barlow Condensed",Inter,sans-serif;line-height:1.1;color:var(--ink)}
+.duo span{font-size:12.5px;color:var(--mute);line-height:1.3}
+.vb{display:flex;align-items:flex-end;gap:11px;height:200px;padding:4px 0 0;border-bottom:0}
+.vc{flex:1;display:flex;flex-direction:column;align-items:center;min-width:0;height:100%;background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.vt{position:relative;flex:1;width:100%;max-width:38px;display:flex;align-items:flex-end;border-bottom:2px solid var(--ink)}
+.vt i{display:flex;justify-content:center;align-items:flex-start;width:100%;border-radius:5px 5px 0 0}
+.vp{font:700 13px Inter,sans-serif;color:#fff;white-space:nowrap;writing-mode:vertical-rl;transform:rotate(180deg);margin-top:5px}
+.vp.dk{color:#14201a}
+.vp.ext{position:absolute;left:50%;translate:-50% 0;color:var(--ink);margin:0 0 4px}
+.vn{display:none;position:absolute;left:50%;transform:translateX(-50%);text-align:left;line-height:1.35;font-weight:500 !important;background:var(--ink);color:var(--panel);font:700 11.5px Inter,sans-serif;padding:3px 6px;border-radius:6px;white-space:nowrap;z-index:2;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+.vn.l{left:0;transform:none}.vn.r{left:auto;right:0;transform:none}.vn b{font-weight:700}
+.vm{position:absolute;left:-5px;right:-5px;height:3px;margin-bottom:-1.5px;background:var(--ink);border-radius:2px;z-index:0;pointer-events:none}
+.vt i{position:relative;z-index:1}.vt.cx i{outline:2.5px dashed var(--ink);outline-offset:2px}
+.vc.on .vn{display:block}.vc.on .vt i{filter:brightness(1.08)}
+.vd{font-size:12px;font-weight:600;margin-top:4px;white-space:nowrap}
+.chd{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}.chd .big{font:700 30px "Barlow Condensed",Inter,sans-serif}
+.chips.perrow{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.chips.perrow button{padding-left:4px;padding-right:4px;white-space:nowrap;min-width:0}
+.series tfoot th{color:var(--ink);font-size:15px;font-weight:700;border-top:2px solid var(--ink);border-bottom:0}
 /* stats */
 .tiles{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-bottom:18px}
 .tile{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.leg2{font-size:13.5px;color:var(--mute);margin:0 0 14px;display:grid;gap:4px}.leg2>div{display:flex;align-items:center;gap:8px}.leg2 span{flex:none;display:inline-block;width:16px}.leg2 .lb{height:16px;width:7px!important;margin:0 4.5px;border-radius:2px 2px 0 0}.leg2 .lt{height:3px;background:var(--ink);border-radius:2px}.leg2 .lc{height:12px;border:2px dashed var(--ink);border-radius:3px}
+.vol{display:flex;justify-content:space-between;align-items:center;gap:12px}.vz{display:grid;gap:4px;text-align:right}.vz span{font-size:13px;color:var(--mute);margin-right:8px}.vz b{font:700 22px/1.1 'Barlow Condensed',Inter,sans-serif}
+.fv{font:600 15px/1.3 Inter,sans-serif;margin:8px 0 0}
+.clg{display:grid;grid-template-columns:max-content 4.2em max-content;column-gap:12px;align-items:baseline;font-size:15px}.clg span{color:var(--mute)}.clg b{font:700 22px/1.3 'Barlow Condensed',Inter,sans-serif;text-align:right}.clg small{color:var(--mute);font-size:13px}
+.sth{display:flex;justify-content:space-between;align-items:center;gap:8px}.sth>span{min-width:0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:4px}.two>div{display:flex;flex-direction:column}.two span{font-size:13px;color:var(--mute)}.two b{font:700 30px/1.1 'Barlow Condensed',Inter,sans-serif}.two small{font-size:12.5px;color:var(--mute)}
+:is(#view[data-r=stats],#view[data-r=plan],#view[data-r=seances]) :is(.tile,.panel:not(.empty),.gcard,.sess){border-left:5px solid var(--putt)}
+#view .panel .tile.tile{border-left:1px solid var(--line)!important}
 .tile .v{font:700 34px/1.05 "Barlow Condensed",Inter,sans-serif;font-variant-numeric:tabular-nums}
 .tile .l{font-weight:600;font-size:14px}.tile .s{font-size:12.5px;color:var(--mute);line-height:1.35}
 .tile.c1 .v{color:var(--c1)}.tile.c2 .v{color:var(--c2)}
@@ -90,21 +168,41 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mu
 .bar .t i{display:block;height:100%;border-radius:6px}
 .bar .d{font-weight:600}.bar .p{text-align:right;color:var(--mute)}.bar .p b{color:var(--ink)}
 .sess{border:1px solid var(--line);border-radius:12px;margin:8px 0;background:var(--panel)}
-.sess summary{list-style:none;cursor:pointer;padding:12px 14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.sess summary{list-style:none;cursor:pointer;padding:12px 14px;display:flex;flex-wrap:wrap;column-gap:10px;row-gap:6px;align-items:center}.sess summary .ty{white-space:nowrap}.sess summary .rs{flex-basis:100%}
 .sess summary::-webkit-details-marker{display:none}
 .sess .ty{font-size:12.5px;font-weight:600;color:var(--putt);background:var(--puttSoft);border-radius:99px;padding:2px 9px}
 .sess .in{padding:0 14px 12px}
+.grp{margin:6px 0}.grp>summary{list-style:none;cursor:pointer;display:flex;align-items:baseline;gap:10px;padding:10px 4px;border-bottom:1.5px solid var(--line);font-size:17px}
+.grp>summary::-webkit-details-marker{display:none}
+.grp>summary::before{content:'▸';color:var(--putt);font-size:14px;transition:transform .15s}.grp[open]>summary::before{transform:rotate(90deg)}
+.grp>summary{flex-wrap:wrap;row-gap:2px}.grp>summary b{text-transform:capitalize;white-space:nowrap}.grp>summary span{white-space:nowrap;margin-left:auto}.grp.an>summary{font-size:20px;border-bottom-width:2px}
+.grp.an>.grp{margin-left:12px}
+.sb{display:grid;gap:7px}.sbr{display:grid;grid-template-columns:40px 1fr;align-items:center;gap:4px 8px;background:none;border:0;padding:0;min-height:0;box-shadow:none;font:inherit;color:inherit;text-align:left;cursor:pointer;width:100%;-webkit-tap-highlight-color:transparent}
+.sbt{position:relative}.sbp{position:absolute;left:8px;top:0;bottom:0;display:flex;align-items:center;font:700 13px Inter,sans-serif;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.35)}
+.sbx{display:none;grid-column:2;font-size:13px;line-height:1.4;background:var(--ink);color:var(--panel);border-radius:8px;padding:6px 10px}.sbr.on .sbx{display:block}.sbd{font-weight:600;font-size:13px;white-space:nowrap}
+.sbt{display:flex;height:26px;border-radius:6px;overflow:hidden;background:var(--line)}.sbt i{display:flex;align-items:center;justify-content:center;font:700 12px Inter,sans-serif;font-style:normal;color:#fff;white-space:nowrap;overflow:hidden}
+.sbt i.ok{background:var(--vbout)}.sbt i.ko{background:var(--out,#c9524d)}
 .note{border-left:4px solid var(--putt);background:var(--puttSoft);border-radius:10px;padding:10px 12px;margin:10px 0;font-size:14.5px}
 .chart{width:100%;height:auto;display:block}
-.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin:4px 0 0}
-.legend i{display:inline-block;width:14px;height:4px;border-radius:2px;vertical-align:middle;margin-right:5px}
+.legend{display:flex;gap:6px 14px;flex-wrap:wrap;font-size:13px;color:var(--ink);margin:6px 0 0}
+.legend button{min-height:0;background:none;border:0;padding:2px 0;font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.chw.hl g[data-s]{opacity:.12}.chw.hl g[data-s].on{opacity:1}.chw.hl g[data-s].on path{stroke-width:3.5}.chw.hl .legend button{opacity:.4}.chw.hl .legend button.on{opacity:1;font-weight:700}
+.legend i{display:inline-block;width:16px;height:5px;border-radius:2px;vertical-align:middle;margin-right:5px}
 .empty{text-align:center;padding:30px 10px;color:var(--mute)}
 /* joueur courant, confrontation */
 .hrow{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;justify-content:space-between;margin:6px 0 12px}
 .hrow .hsub{margin:0}
-.whob{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:#cfe3d7;font-weight:600}
+.whob{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:rgba(255,255,255,.88);font-weight:600}
 .whob select{min-height:38px;padding:4px 10px;border-radius:99px;background:rgba(255,255,255,.12);color:#fff;border:1.5px solid rgba(255,255,255,.45);font-weight:600}
 .whob select option{color:#13241b;background:#fff}
+.whob .whos{font-size:16px;color:#fff;font-weight:700}
+body.inplay header{padding-top:4px}
+body.inplay .htop{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+body.inplay .back{min-height:34px;margin:0 0 0 -10px;font-size:14px}
+body.inplay h1{font-size:20px}
+body.inplay .hrow{margin:0 0 6px}body.inplay .hsub{display:none}
+body.inplay .panel.play{padding:12px}body.inplay .play .big{font-size:48px}
+body.inplay .play .nums button{min-height:52px}
 .board{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:2px 0 10px}
 .board .pl{border:1.5px solid var(--line);border-radius:12px;padding:6px 12px;min-width:90px;display:flex;flex-direction:column;align-items:center;line-height:1.2}
 .board .pl span{font:600 18px "Barlow Condensed",Inter,sans-serif;color:var(--mute)}
@@ -119,7 +217,9 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mu
 .step{display:grid;grid-template-columns:34px 1fr auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
 .step:last-child{border-bottom:0}
 .step .n{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--puttSoft);color:var(--putt);font-weight:700}
-.step b{display:block}.step span{color:var(--mute);font-size:14px}
+.step.cur .n{background:var(--putt);color:#fff;box-shadow:0 0 0 3px var(--puttSoft)}.step.ok .n{background:var(--putt);color:#fff}.step.ok b{color:var(--mute)}
+.lvh{margin:12px 0 2px;font-size:14px;font-family:Inter,sans-serif;font-weight:700}.lv{margin:0;font-size:14.5px}.lv>div{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px solid var(--line)}.lv>div:last-child{border-bottom:0}.lv span{color:var(--mute)}.lv b{text-align:right}.lv .ob{display:block}.lv .ob>span{display:block}.lv .nt{font-size:13px;color:var(--mute);margin-top:2px}.lv .kv{display:flex;justify-content:space-between;gap:10px}.lv .kv span{color:var(--mute)}.lv .kv b{display:inline;text-align:right}.lv .ob b{display:block;text-align:left}.lv .ob span b{display:inline;color:var(--ink)}
+.step b{display:block}.step span b{display:inline}.step span{color:var(--mute);font-size:14px}
 .week{display:flex;gap:6px;margin:6px 0 2px}.week i{flex:1;height:10px;border-radius:5px;background:var(--line)}.week i.on{background:var(--putt)}
 .ref{font-size:13.5px;color:var(--mute)}.ref a{color:inherit}
 .gcard{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
@@ -128,10 +228,12 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mu
 .gcard .s{font-size:13px;color:var(--mute)}
 @media(max-width:640px){
 header{padding:12px 14px 0}h1{font-size:28px}.hsub{margin:2px 0 10px;font-size:13px}.hrow{margin:2px 0 10px}
-nav{position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--band);gap:2px;padding:5px 4px calc(5px + env(safe-area-inset-bottom));box-shadow:0 -2px 10px rgba(0,0,0,.18)}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--panel);border-top:1px solid var(--line);gap:2px;padding:5px 4px calc(5px + env(safe-area-inset-bottom));box-shadow:0 -2px 10px rgba(0,0,0,.07)}
 nav a{flex:1 1 0;flex-direction:column;justify-content:center;gap:2px;padding:6px 1px;font-size:11.5px;border-radius:10px;min-height:54px;line-height:1.1}
-nav a[aria-current=page]{background:rgba(255,255,255,.16);color:#fff}
+nav a{color:var(--mute)}nav a[aria-current=page]{background:var(--puttSoft);color:var(--putt)}
 nav .ni{display:block}
+nav a span{display:block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:clamp(9.5px,2.75vw,11.5px);letter-spacing:-.01em}
+nav{gap:0;padding-left:2px;padding-right:2px}
 main{padding:14px 12px 100px}
 .panel{padding:13px;border-radius:12px;margin-bottom:12px}
 h2{font-size:24px}.big{font-size:56px}
@@ -142,12 +244,12 @@ h2{font-size:24px}.big{font-size:56px}
 </head>
 <body>
 <header><div class="hwrap">
-<a class="back" href="../" aria-label="Retour à BUD Central Park">← BUD Central Park</a>
-<h1>Putt Training</h1>
-<div class="hrow"><p class="hsub" id="hsub">Tes entraînements au putt, tes stats par distance et tes progrès</p><label class="whob">Joueur <select id="who" aria-label="Joueur"></select></label></div>
+<div class="htop"><a class="back" href="../" aria-label="Retour à BUD Central Park">← BUD Central Park</a>
+<h1>Putt Training</h1></div>
+<div class="hrow"><p class="hsub" id="hsub">Tes entraînements au putt, tes stats par distance et tes progrès</p><label class="whob">Joueur <select id="who" aria-label="Joueur"></select><span class="whos" id="whos" hidden></span></label></div>
 <nav id="nav">
 <a href="#jouer"><svg class="ni" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M10 8l6 4-6 4z"/></svg><span>S’entraîner</span></a>
-<a href="#duel"><svg class="ni" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="7" r="3"/><circle cx="16" cy="7" r="3"/><path d="M2 20c0-3 3-5 6-5s6 2 6 5M14 15c3 0 8 1 8 5"/></svg><span>Confrontation</span></a>
+<a href="#duel"><svg class="ni" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="7" r="3"/><circle cx="16" cy="7" r="3"/><path d="M2 20c0-3 3-5 6-5s6 2 6 5M14 15c3 0 8 1 8 5"/></svg><span>Match</span></a>
 <a href="#plan"><svg class="ni" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4M8 14l2 2 4-4"/></svg><span>Plan</span></a>
 <a href="#stats"><svg class="ni" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Stats</span></a>
 <a href="#seances"><svg class="ni" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg><span>Séances</span></a>
@@ -162,7 +264,7 @@ h2{font-size:24px}.big{font-size:56px}
    BUD 'putt' = { players:{ id:{name,_maj} },
                   sessions:{ id:{ pid, date, time, type, putts:[{d,n,m,k?}], score?, extra?, note?, _maj } },
                   suppr:{sessions:{},players:{}} }
-   d = distance (m), n = putts tentés, m = rentrés, k = rang du putt dans la série (Premier & dernier) */
+   d = distance (m), n = putts tentés, m = rentrés, k = rang du putt dans la série (First & Last) */
 const KEY='putt',RUN='putt-encours',ME='p-moi';
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -175,6 +277,18 @@ const nowT=()=>new Date().toTimeString().slice(0,5);
 const dfr=d=>d?d.split('-').reverse().join('/'):'';
 const MOIS=['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'];
 const toast=(t,ms)=>BUD.toast(t,ms);
+/* confirmation et saisie dans la page (les fenêtres du navigateur ne s'affichent pas partout, ex. dans Claude) */
+function ask(msg,{ok='Oui',no='Non',danger=false,input=null}={}){return new Promise(res=>{
+  const ov=document.createElement('div');ov.className='askov';
+  ov.innerHTML=`<div class="askd" role="dialog" aria-modal="true"><p></p>${input!=null?'<input type="text" autocomplete="off">':''}<div class="row"><button class="ghost" data-a="0"></button><button class="pri" data-a="1"></button></div></div>`;
+  ov.querySelector('p').textContent=msg;ov.querySelector('[data-a="0"]').textContent=no;const b1=ov.querySelector('[data-a="1"]');b1.textContent=ok;if(danger)b1.style.background='var(--out)';
+  const inp=ov.querySelector('input');if(inp){inp.placeholder=input}
+  const end=v=>{ov.remove();removeEventListener('keydown',kd);res(v)};
+  const kd=e=>{if(e.key==='Escape')end(input!=null?null:false);if(e.key==='Enter'&&inp)end(inp.value.trim()||null)};addEventListener('keydown',kd);
+  ov.onclick=e=>{if(e.target===ov)end(input!=null?null:false)};
+  ov.querySelector('[data-a="0"]').onclick=()=>end(input!=null?null:false);
+  b1.onclick=()=>end(inp?(inp.value.trim()||null):true);
+  document.body.appendChild(ov);(inp||b1).focus()})}
 function load(){const s=BUD.get(KEY)||{};s.sessions=s.sessions||{};s.players=s.players||{};s.suppr=s.suppr||{};s.suppr.sessions=s.suppr.sessions||{};s.suppr.players=s.suppr.players||{};
   if(!Object.keys(s.players).length)s.players[ME]={name:'Moi',_maj:'2026-01-01T00:00:00Z'};return s}
 function save(s){s._modif=new Date().toISOString();BUD.set(KEY,s,1)}
@@ -186,39 +300,67 @@ const allSessions=()=>Object.entries(load().sessions).map(([id,x])=>({id,...x,pi
 const sessions=()=>allSessions().filter(s=>s.pid===who());
 const tot=s=>({n:s.putts.reduce((a,p)=>a+p.n,0),m:s.putts.reduce((a,p)=>a+p.m,0)});
 
-/* zones (PDGA) : C1 = jusqu'à 10 m (C1X = de 3 à 10 m), C2 = de 10 à 20 m */
-const zone=d=>d<=10?'C1':d<=20?'C2':'Long';
+/* zones (PDGA) : C1 = jusqu'à 10 m (C1 = de 4 à 10 m : au-delà des 11 pieds ≈ 3,3 m officiels), C2 = de 10 à 20 m */
+const zone=d=>d<4?'P':d<=10?'C1':d<=20?'C2':'Long';/* P : moins de 4 m, affiché à part, hors moyennes */
 const isC1X=d=>d>3&&d<=10;
 
 /* ================= les jeux ================= */
-const PD_MARKS=[4,6,8,10,12];
+const PD_MARKS=[6,7,8,9,10]; /* jusqu'au 8/12/2026 : 4, 6, 8, 10, 12 m */
 /* Putting golf : 9 postes, par 2 chacun ; on rejoue depuis le disque raté (5 coups au plus par poste) */
-const RT_SETS={c1:{nom:'Cercle 1 · 4 à 10 m',m:[5,7,9,4,10,8,6,9,7]},mix:{nom:'Cercles 1 et 2 · 5 à 15 m',m:[6,9,12,5,15,10,7,13,11]},c2:{nom:'Cercle 2 · 11 à 20 m',m:[11,14,12,17,13,20,15,12,16]}};
+/* 18 trous : les 9 postes, puis les mêmes dans l'ordre inverse */
+const rtHoles=c=>{const m=(RT_SETS[c.set]||RT_SETS.c1).m;return c.trous===18?[...m,...m.slice().reverse()]:m};
+const RT_SETS={c1:{nom:'C1 · 4–10 m',m:[5,7,9,4,10,8,6,9,7]},c2c:{nom:'C2 court · 11–15 m',m:[11,13,12,15,14,11,13,15,12]},c2:{nom:'C2 · 11–20 m',m:[11,14,12,17,13,20,15,12,16]},mix:{nom:'C1 + C2 court · 4–15 m',m:[6,9,12,4,15,10,7,13,11]},mixl:{nom:'C1 + C2 · 4–20 m',m:[6,12,9,17,4,14,8,20,11]}};
 /* après un raté, on ne mesure pas : on choisit une tranche de distance */
 const RT_BANDS=[['pres','Tout près','≤ 2 m',2],['court','Court','3 à 5 m',4],['moyen','Moyen','6 à 10 m',8],['long','Long','plus de 10 m',12]];
 const RT_MAX=5;
-/* Distances au hasard : la distance de chaque série est tirée au sort dans la zone choisie */
-const AL_MODES={c1:{nom:'Cercle 1',lo:4,hi:10},c2:{nom:'Cercle 2',lo:11,hi:20},mix:{nom:'Cercles 1 et 2',lo:4,hi:20}};
+/* Random : la distance de chaque série est tirée au sort dans la zone choisie */
+/* chaque zone qui va au-delà de 15 m a sa version « jusqu'à 15 m » */
+/* ordre commun à tous les jeux : C1, C2 court (11–15), C2 (11–20), C1 + C2 court, C1 + C2 (C1 = 4 à 10 m partout) */
+const AL_MODES={c1:{nom:'C1',lo:4,hi:10},c2c:{nom:'C2 court',lo:11,hi:15},c2:{nom:'C2',lo:11,hi:20},mixc:{nom:'C1 + C2 court',lo:4,hi:15},mix:{nom:'C1 + C2',lo:4,hi:20}};
 function alSeq(c){const M=AL_MODES[c.mode],out=[];let prev=0;for(let i=0;i<c.s;i++){let d;do{d=M.lo+Math.floor(Math.random()*(M.hi-M.lo+1))}while(d===prev&&M.hi>M.lo);out.push(d);prev=d}return out}
 const pdMarkPts=(arr,v,n)=>{let p=0;arr.forEach((ok,i)=>{if(ok)p+=v*(i===0||i===n-1?2:1)});if(arr.length===n&&arr.every(Boolean))p+=n;return p};
 const pdMax=n=>PD_MARKS.reduce((a,_,k)=>a+(k+1)*(n+2)+n,0);
 const EX={
-  classique:{nom:'Classique',tag:'Séries',desc:'Tu choisis la distance, le nombre de disques et le nombre de séries. Après chaque série, tu notes combien sont rentrés.'},
-  echelle:{nom:'Échelle',tag:'Putt par putt',desc:'Putt rentré : tu recules d’un mètre. Putt raté : tu avances d’un mètre. Jusqu’où iras-tu ?'},
-  jyly1:{nom:'JYLY · Cercle 1',tag:'5 à 10 m · /1000',desc:'20 tours de 5 putts. Points = rentrés × distance. Distance suivante = 5 m + nombre de rentrés.'},
-  jyly2:{nom:'JYLY · Cercle 2',tag:'10 à 15 m · /1500',desc:'La même règle, décalée au Cercle 2 : distance suivante = 10 m + nombre de rentrés.'},
-  pd:{nom:'Premier & dernier',tag:'Putt par putt · 5 ou 10 disques',desc:'5 postes de 4 à 12 m. Chaque putt rentré vaut la valeur du poste ; le premier et le dernier comptent double. Série complète : bonus.'},
-  alea:{nom:'Distances au hasard',tag:'C1 · C2 · C1 et C2',desc:'L’appli tire au sort la distance de chaque série : impossible de s’installer dans un rythme, comme en partie. Points = rentrés × distance.'},
-  retour:{nom:'Putting golf',tag:'9 postes · par 18 · rattrapage',desc:'Comme un mini-parcours : 1 disque par poste, et si tu rates, tu rejoues depuis là où il est tombé, jusqu’à le rentrer. Par 2 à chaque poste.'},
+  classique:{nom:'Classique',tag:'Travail ciblé & volume',desc:'Distance au choix : 3 à 20 m.\nTu enchaînes les séries.\nTu notes les putts rentrés.'},
+  echelle:{nom:'Échelle',tag:'Distance max & zone critique',desc:'40 putts, de 4 à 20 m max.\nRentré : recule de 1 m.\nRaté : avance de 1 m.\nJusqu’où iras‑tu ?\nOù est ta zone critique ?'},
+  jyly1:{nom:'JYLY · Cercle 1',tag:'Score de référence',desc:'Au Cercle 1 ou au Cercle 2.\n20 tours de 5 putts.\nDistance selon tes rentrés.\nScore sur 1000 ou 1500.',carte:'JYLY'},
+  jyly2:{nom:'JYLY · Cercle 2',tag:'Score de référence',desc:'Au Cercle 2 (10 à 15 m). 20 tours de 5 putts : la distance suit tes résultats. Score sur 1500.',hide:true},
+  pd:{nom:'First & Last',tag:'Gestion de la pression',desc:'Cercle 1 : de 6 à 10 m.\n5 postes × 5 disques.\n1er et dernier putt : × 2.\nSérie complète : bonus.'},
+  alea:{nom:'Random',tag:'Comme en partie',desc:'Cercle 1, 2 ou les deux.\nChoisis le nombre de séries.\nChaque série : distance tirée au sort.'},
+  retour:{nom:'Putting golf',tag:'Putts de retour',desc:'Cercle 1, 2 ou les deux.\n9 ou 18 postes en par 2.\nRaté → putt de retour.'},
   /* anciens types (version d'essai) : seulement pour l'historique */
   libre:{nom:'Série libre',old:1},ladder:{nom:'Échelle',old:1},jyly:{nom:'JYLY · Cercle 1',old:1},d360:{nom:'Défi 360°',old:1},tour:{nom:'Tour du panier',old:1}
 };
 const exName=t=>(EX[t]||{nom:t}).nom;
-/* clé de jeu pour les stats (JYLY C1 et C2 séparés, Premier & dernier séparé selon 5 ou 10 disques) */
-const gkey=s=>s.type==='alea'?'alea-'+((s.extra&&s.extra.mode)||'c1'):s.type==='jyly'?'jyly1':s.type==='ladder'?'echelle':s.type==='pd'?'pd'+((s.extra&&s.extra.n)||5):s.type;
-const GNAME={'alea-c1':'Hasard · Cercle 1','alea-c2':'Hasard · Cercle 2','alea-mix':'Hasard · Cercles 1 et 2',retour:'Putting golf',jyly1:'JYLY · Cercle 1',jyly2:'JYLY · Cercle 2',pd5:'Premier & dernier · 5 disques',pd10:'Premier & dernier · 10 disques',echelle:'Échelle'};
-const GUNIT={'alea-c1':' pts','alea-c2':' pts','alea-mix':' pts',retour:' coups',jyly1:' pts',jyly2:' pts',pd5:' pts',pd10:' pts',echelle:' m'};
-const GMAX={'alea-c1':'','alea-c2':'','alea-mix':'',retour:'',jyly1:'/1000',jyly2:'/1500',pd5:'/'+pdMax(5),pd10:'/'+pdMax(10),echelle:''};
+/* clé de jeu pour les stats (JYLY C1 et C2 séparés, First & Last séparé selon 5 ou 10 disques) */
+const gkey=s=>s.type==='alea'?'alea-'+((s.extra&&s.extra.mode)||'c1'):s.type==='jyly'?'jyly1':s.type==='ladder'?'echelle':s.type==='pd'?'pd'+((s.extra&&s.extra.n)||5):s.type==='retour'&&s.extra&&s.extra.holes&&s.extra.holes.length===18?'retour18':s.type;
+/* Zone critique de l'Échelle : distance où le joueur rentre 1 putt sur 2.
+   Méthode des « paliers » : moyenne des distances aux changements de résultat (rentré→raté ou raté→rentré),
+   en ignorant le premier (le temps d'arriver dans sa zone). Il faut au moins 3 changements utiles. */
+/* Échelle : les deux valeurs principales, côte à côte */
+function echDuo(score,putts){const z=zoneCrit(putts);
+  return`<div class="duo"><div><small>Distance max</small><b>${score||'–'} m</b><span>distance la plus longue rentrée</span></div><div><small>Zone critique</small><b>${z?'≈ '+fr(z)+' m':'–'}</b><span>${z?'là où tu rentres 1 putt sur 2':'pas assez d’allers-retours pour l’estimer'}</span></div></div>`}
+function zoneCrit(putts){if(!putts||putts.length<8)return null;const r=[];
+  for(let i=1;i<putts.length;i++)if(!!putts[i].m!==!!putts[i-1].m)r.push(putts[i].d);
+  const u=r.slice(1);if(u.length<3)return null;return Math.round(10*u.reduce((a,b)=>a+b,0)/u.length)/10}
+/* Distance à 1 putt sur 2, tous exercices : là où la réussite passe sous 50 % (distances avec au moins 5 putts) */
+/* Tendance de réussite selon la distance : courbe lissée (régression logistique pondérée par le nombre de putts).
+   « 1 putt sur 2 » = là où la courbe croise 50 %. Creux = distance nettement sous la courbe (≥ 10 pts, ≥ 8 putts). */
+function trend(by){const ds=Object.keys(by).map(Number).sort((a,b)=>a-b).filter(d=>d>=4&&by[d].n>=5);if(ds.length<2)return null;
+  let a=0,b=-0.2;
+  for(let it=0;it<30;it++){let g0=0,g1=0,h00=0,h01=0,h11=0;
+    for(const d of ds){const n=by[d].n,m=by[d].m,p=1/(1+Math.exp(-(a+b*d))),w=n*p*(1-p)+1e-9,r=m-n*p;g0+=r;g1+=r*d;h00+=w;h01+=w*d;h11+=w*d*d}
+    const det=h00*h11-h01*h01;if(Math.abs(det)<1e-12)break;const da=(h11*g0-h01*g1)/det,db=(h00*g1-h01*g0)/det;a+=da;b+=db;if(Math.abs(da)+Math.abs(db)<1e-7)break}
+  const fit=d=>1/(1+Math.exp(-(a+b*d)));
+  const creux=ds.filter(d=>by[d].n>=8&&fit(d)-by[d].m/by[d].n>=0.10).map(d=>({d,p:pc(by[d].m,by[d].n),att:Math.round(fit(d)*100)})).sort((x,y)=>(y.att-y.p)-(x.att-x.p)).slice(0,3);
+  const lo=ds[0],hi=ds[ds.length-1];let res;
+  if(!(b<0)||!isFinite(a)||!isFinite(b)){const P=d=>by[d].m/by[d].n;res=ds.every(d=>P(d)>=.5)?{d:hi,haut:true}:ds.every(d=>P(d)<.5)?{d:lo,bas:true}:{d:ds.find(d=>P(d)<.5)}}
+  else{const d50=-a/b;res=d50<lo?{d:lo,bas:true}:d50>hi?{d:hi,haut:true}:{d:Math.round(d50*10)/10}}
+  res.creux=creux;res.fit=fit;return res}
+const dist50=trend;
+const GNAME={'alea-c1':'Random · C1 (4–10 m)','alea-c2c':'Random · C2 court (11–15 m)','alea-c2':'Random · C2 (11–20 m)','alea-mixc':'Random · C1 + C2 court (4–15 m)','alea-mix':'Random · C1 + C2 (4–20 m)',retour:'Putting golf · 9 trous',retour18:'Putting golf · 18 trous',jyly1:'JYLY · Cercle 1',jyly2:'JYLY · Cercle 2',pd5:'First & Last · 5 disques',pd10:'First & Last · 10 disques',echelle:'Échelle'};
+const GUNIT={'alea-c1':' pts','alea-c2c':' pts','alea-c2':' pts','alea-mixc':' pts','alea-mix':' pts',retour:' coups',retour18:' coups',jyly1:' pts',jyly2:' pts',pd5:' pts',pd10:' pts',echelle:' m'};
+const GMAX={'alea-c1':'','alea-c2c':'','alea-c2':'','alea-mixc':'','alea-mix':'',retour:'',retour18:'',jyly1:'/1000',jyly2:'/1500',pd5:'/'+pdMax(5),pd10:'/'+pdMax(10),echelle:''};
 
 /* moteur : un état par joueur ; apply() renvoie true quand le joueur a fini son « tour » (on passe au suivant) */
 const G={
@@ -248,38 +390,39 @@ const G={
     apply:(g,c,m)=>{const d=c.seq[g.k];g.putts.push({d,n:c.n,m});g.score+=m*d;g.k++;return true},
     score:g=>g.score,fmt:v=>v+' pts'},
   retour:{input:'rt',low:true,
-    init:c=>({putts:[],st:0,strokes:0,cur:RT_SETS[c.set].m[0],ret:false,need:false,holes:[]}),done:g=>g.st>=9,
+    init:c=>({putts:[],st:0,strokes:0,cur:rtHoles(c)[0],ret:false,need:false,holes:[]}),done:(g,c)=>g.st>=rtHoles(c).length,
     apply:(g,c,v)=>{
       if(v&&v.b){const B=RT_BANDS.find(x=>x[0]===v.b);g.cur=B[3];g.band=v.b;g.need=false;return false}   /* tranche du putt de retour */
       const ok=!!v;g.putts.push(g.ret?{d:g.cur,n:1,m:ok?1:0,k:'retour',b:g.band}:{d:g.cur,n:1,m:ok?1:0,k:'premier'});g.strokes++;
       const n=g.holes.length,used=g.putts.length-g.holes.reduce((a,h)=>a+h,0);
-      if(ok||used>=RT_MAX){g.holes.push(used);g.st++;g.ret=false;g.need=false;if(g.st<9)g.cur=RT_SETS[c.set].m[g.st];return true}
+      if(ok||used>=RT_MAX){g.holes.push(used);g.st++;g.ret=false;g.need=false;if(g.st<rtHoles(c).length)g.cur=rtHoles(c)[g.st];return true}
       g.ret=true;g.need=true;return false},
     score:g=>g.strokes,fmt:v=>v+' coups',rel:g=>g.strokes-2*g.holes.length}
 };
 const eng=t=>G[t==='jyly1'||t==='jyly2'?'jyly':t];
 const relTxt=r=>r===0?'par':(r>0?'+':'−')+Math.abs(r);
-const DEF={alea:{mode:'c1',n:5,s:10},retour:{set:'c1'},classique:{d:5,n:5,s:6},echelle:{start:4,total:20,min:3,max:15},jyly1:{base:5,first:10},jyly2:{base:10,first:15},pd:{n:5}};
+const relAvg=r=>Math.abs(r)<.05?'par':(r>0?'+':'−')+fr(Math.abs(r));
+const DEF={alea:{mode:'c1',n:5,s:10},retour:{set:'c1',trous:9},classique:{d:5,n:5,s:5},echelle:{start:4,total:40,min:3,max:20} /* règles fixes : 40 putts, de 4 m, entre 3 et 20 m */,jyly1:{base:5,first:10},jyly2:{base:10,first:15},pd:{n:5}};
 
 let R=BUD.read(RUN,null);
 const keep=()=>{if(R)BUD.write(RUN,R);else BUD.remove(RUN)};
 /* démarre un jeu ; duel = plusieurs joueurs sur ce téléphone */
 function start(type,preset,opts){
-  opts=opts||{};const cfg={...DEF[type],...(preset||{})};delete cfg.go;
-  R={type,cfg,date:today(),time:nowT(),pids:opts.pids||[who()],duel:!!opts.duel,turn:0,hist:[],setup:!(preset&&preset.go)&&type!=='jyly1'&&type!=='jyly2',m:null};
+  opts=opts||{};const cfg={...DEF[type],...(preset||{})};delete cfg.go;if(type==='echelle')Object.assign(cfg,DEF.echelle);if(type==='alea'&&!(cfg.s>=5))cfg.s=5;
+  R={type,cfg,date:today(),time:nowT(),pids:opts.pids||[who()],duel:!!opts.duel,turn:0,hist:[],setup:!(preset&&preset.go),m:null,entr:opts.entr||null};
   R.ps=R.pids.map(()=>eng(type).init(cfg));keep();location.hash=R.duel?'#duel':'#jouer';render();
 }
 const allDone=()=>R.ps.every(g=>eng(R.type).done(g,R.cfg));
 function nextTurn(){const n=R.ps.length;for(let i=1;i<=n;i++){const j=(R.turn+i)%n;if(!eng(R.type).done(R.ps[j],R.cfg)){R.turn=j;return}}}
 function act(v){const E=eng(R.type),g=R.ps[R.turn];if(E.done(g,R.cfg))return;
-  R.hist.push({i:R.turn,snap:JSON.stringify(g)});const unit=E.apply(g,R.cfg,v);R.m=null;if(unit&&R.ps.length>1)nextTurn();else if(unit&&E.done(g,R.cfg))nextTurn();keep();render()}
-function undo(){if(!R.hist.length)return;const h=R.hist.pop();R.ps[h.i]=JSON.parse(h.snap);R.turn=h.i;R.m=null;keep();render()}
+  R.hist.push({i:R.turn,snap:JSON.stringify(g)});const unit=E.apply(g,R.cfg,v);R.m=null;R.view=null;if(unit&&R.ps.length>1)nextTurn();else if(unit&&E.done(g,R.cfg))nextTurn();keep();render()}
+function undo(){if(!R.hist.length)return;const h=R.hist.pop();R.ps[h.i]=JSON.parse(h.snap);R.turn=h.i;R.m=null;R.view=null;R.stop=false;keep();render()}
 function finish(){
-  if(!R)return;const st=load(),E=eng(R.type),dId=R.duel?BUD.uid('d'):null;
+  if(!R||!(allDone()||(R.stop&&R.type==='classique')))return;const st=load(),E=eng(R.type),dId=R.duel?BUD.uid('d'):null;
   const ranking=R.pids.map((pid,i)=>({pid,i,sc:E.score(R.ps[i])})).sort((a,b)=>E.low?a.sc-b.sc:b.sc-a.sc);
   let saved=0;
   R.pids.forEach((pid,i)=>{const g=R.ps[i],n=g.putts.reduce((a,p)=>a+p.n,0);if(!n)return;
-    const x={pid,date:R.date,time:R.time,type:R.type,putts:g.putts,_maj:new Date().toISOString(),extra:{}};
+    const x={pid,date:R.date,time:R.time,type:R.type,putts:g.putts,_maj:new Date().toISOString(),extra:{},v:2};
     if(R.type!=='classique')x.score=E.score(g);
     if(R.type==='classique')x.extra={d:R.cfg.d,n:R.cfg.n};
     if(R.type==='echelle')x.extra={start:R.cfg.start};
@@ -289,98 +432,263 @@ function finish(){
     if(R.type==='jyly1'||R.type==='jyly2')x.extra={tours:g.round-1};
     if(dId){const rank=ranking.findIndex(r=>r.pid===pid)+1;x.extra.duel={id:dId,rang:rank,joueurs:R.pids.map(pname),scores:R.pids.map((_,j)=>E.score(R.ps[j]))}}
     if(R.note)x.note=R.note;
+    if(R.entr){const e=BUD.read(ENTR,null);x.extra.entr={id:R.entr.id,step:R.entr.step,fin:!!(e&&e.id===R.entr.id&&R.entr.step>=e.steps.length-1)}}
     st.sessions[BUD.uid('s')]=x;saved++});
-  save(st);R=null;keep();toast(saved>1?saved+' séances enregistrées (une par joueur)':'Séance enregistrée');location.hash='#seances';render();
+  save(st);
+  if(R.entr){const e=BUD.read(ENTR,null);if(e&&e.id===R.entr.id){e.step=R.entr.step+1;if(e.step>=e.steps.length){BUD.remove(ENTR);toast('Entraînement terminé, bravo !')}else{BUD.write(ENTR,e);toast('Étape enregistrée : place à « '+e.steps[e.step].t+' »')}}
+    R=null;keep();location.hash='#plan';render();return}
+  R=null;keep();toast(saved>1?saved+' séances enregistrées (une par joueur)':'Séance enregistrée');location.hash='#seances';render();
 }
-function quit(){if(R&&R.hist.length&&!confirm('Abandonner cette partie ? Les putts déjà notés seront perdus.'))return;R=null;keep();render()}
+async function quit(){if(R&&R.hist.length&&!await ask('Abandonner cette partie ? Les putts déjà notés seront perdus.',{ok:'Abandonner',no:'Continuer',danger:true}))return;R=null;keep();render()}
 
 /* ---------- écran : accueil S'entraîner ---------- */
 function vJouer(){
   if(R)return vRun();
   const S=sessions(),last=S[0];
   return`<h2>S’entraîner</h2>
-  ${last?`<p class="muted small">Dernière séance de ${esc(pname(who()))} : ${dfr(last.date)} · ${esc(exName(last.type))} · ${resume(last)}</p>`:`<p class="muted">Choisis un exercice, ou suis le <a href="#plan">plan de la semaine</a>. Les séances restent sur ce téléphone : pense à les sauvegarder de temps en temps dans <b>Mes données</b>.</p>`}
-  <div class="ex">${Object.entries(EX).filter(([,e])=>!e.old).map(([k,e])=>`<button class="exc" data-start="${k}"><em>${esc(e.tag)}</em><b>${esc(e.nom)}</b><span>${esc(e.desc)}</span>${bestLine(k,S)}</button>`).join('')}
+  <p class="muted" style="display:flex;align-items:center;gap:10px;justify-content:space-between"><span>Choisis un exercice, ou suis le <a href="#plan">plan de la semaine</a>.</span><button type="button" class="ibtn" data-appinfo aria-label="À propos de Putt Training">i</button></p>
+  <div class="ex">${Object.entries(EX).filter(([,e])=>!e.old&&!e.hide).map(([k,e])=>`<div class="excw"><button class="exc" data-start="${k}"><em>${esc(e.tag)}</em><b>${esc(e.carte||e.nom)}</b><span>${esc(e.desc).replace(/ (m|%|pts|putts|disques|tours|trous)\b/g,'&nbsp;$1').replace(/× /g,'×&nbsp;').replace(/tirée au sort/g,'tirée&nbsp;au&nbsp;sort').replace(/\n/g,'<br>')}</span>${bestLine(k,S)}</button>${infoBtn(k)}</div>`).join('')}
 </div>`;
 }
+/* encadré « Dernière séance » en haut de S'entraîner */
+function lastCard(s){const t=tot(s),k=gkey(s);let main,sub=`${t.m}/${t.n} rentrés · ${pcs(t.m,t.n)}`;
+  if(s.type==='classique'){main=pcs(t.m,t.n);sub=`${t.m}/${t.n} rentrés`}
+  else if(k==='echelle'){const z=zoneCrit(s.putts);main=`${s.score||'–'} m${z?`/≈${fr(z)} m`:''}`}
+  else if(k.startsWith('retour'))main=relTxt(s.score-(s.extra&&s.extra.par||18));
+  else main=(s.score||0)+' pts';
+  const titre=esc(exName(s.type))+(s.type==='classique'&&s.extra&&s.extra.d?' '+s.extra.d+' m':'');
+  return`<a class="lastc" href="#seances"><span class="l">${ago(s.date)}${s.time?' · '+esc(s.time):''}</span>
+    <span class="r"><b class="t">${titre}</b><b class="v">${main}</b></span>
+    <span class="s">${sub}${s.note?' · « '+esc(s.note)+' »':''}</span></a>`}
+/* mini-stats d'une carte d'exercice : 3 chiffres au plus (record, moyenne ou repère, dernière partie) */
+function ago(d){const n=Math.round((new Date(today())-new Date(d))/864e5);return n<=0?'aujourd’hui':n===1?'hier':n<7?`il y a ${n} j`:dfr(d).slice(0,5)}
 function bestLine(type,S){
-  const L=S.filter(s=>s.type===type||(type==='jyly1'&&s.type==='jyly'));if(!L.length)return'';
-  if(type==='alea'){const by={};for(const s of L){const m=(s.extra&&s.extra.mode)||'c1';by[m]=Math.max(by[m]||0,s.score||0)}return`<span>Records : ${Object.entries(by).map(([m,v])=>`${AL_MODES[m].nom} <b style="color:var(--ink)">${v}</b>`).join(' · ')}</span>`}
-  if(type==='retour'){const b=Math.min(...L.map(s=>s.score-(s.extra&&s.extra.par||18)));return`<span>Record : <b style="color:var(--ink)">${relTxt(b)}</b> · ${L.length} partie${L.length>1?'s':''}</span>`}
-  if(type==='classique'){const n=L.reduce((a,s)=>a+tot(s).n,0),m=L.reduce((a,s)=>a+tot(s).m,0);return`<span>${L.length} séance${L.length>1?'s':''} · ${pcs(m,n)} de réussite</span>`}
-  const b=Math.max(...L.map(s=>s.score||0));return`<span>Record : <b style="color:var(--ink)">${type==='echelle'?(b?b+' m':'–'):b+' pts'}</b> · ${L.length} partie${L.length>1?'s':''}</span>`;
+  let L=S.filter(s=>s.type===type||(type==='jyly1'&&(s.type==='jyly'||s.type==='jyly2')));if(!L.length)return'<span class="xs none">Pas encore joué</span>';
+  /* JYLY (Cercle 1 / 2) et Putting golf (9 / 18 trous) : on montre la variante de la dernière partie */
+  let tagV='',cap='';const LA=L;if(type==='jyly1'||type==='retour'){const k0=gkey(L[0]);L=L.filter(s=>gkey(s)===k0);tagV=type==='jyly1'?(k0==='jyly2'?'Cercle 2 · /1500':'Cercle 1 · /1000'):(k0==='retour18'?'18 trous':'9 trous');}
+  const c=(l,v)=>`<i><small>${l}</small><b>${v}</b></i>` /* pas de précisions entre parenthèses : le détail est dans Stats */,last=L[0],n=L.length,parts=`${n} ${type==='classique'?'séance':'partie'}${n>1?'s':''}`;
+  const avg=a=>a.reduce((x,y)=>x+y,0)/a.length,R5=L.slice(0,5),pt=v=>`${v}<span class="u"> pts</span>`;let cells;
+  if(type==='classique'){const t=L.reduce((a,s)=>({n:a.n+tot(s).n,m:a.m+tot(s).m}),{n:0,m:0}),tl=tot(last);
+    cells=[c('Moyenne',pcs(t.m,t.n)),c('Séances',n),c('Dernière',`${pcs(tl.m,tl.n)}<span class="zs">(${(last.extra&&last.extra.d)||last.putts[0].d} m)</span>`)]}
+  else if(type==='echelle'){const zone=x=>zoneCrit(x.putts),Z=L.map(zone).filter(v=>v!=null),Z5=R5.map(zone).filter(v=>v!=null),zl=zone(last);
+    const two=(a,b)=>`${a} m<span class="z2">${b!=null?`≈ ${fr(b)} m`:'–'}</span>`;
+    const mxR=Math.max(...L.map(s=>s.score||0)),sR=L.find(s=>(s.score||0)===mxR); /* séance la plus récente qui a atteint le record */
+    cells=[c('Record',two(mxR,Z.length?Math.max(...Z):null)),c('Moyenne',two(fr(avg(R5.map(s=>s.score||0))),Z5.length?avg(Z5):null)),c('Dernière',two(last.score||'–',zl))]}
+  else if(type==='retour'){const rel=L.map(s=>s.score-(s.extra&&s.extra.par||18));
+    cells=[c('Record',relTxt(Math.min(...rel)),tagV),c('Moyenne',relAvg(avg(rel.slice(0,5)))),c('Dernière',relTxt(rel[0]),ago(last.date))]}
+  else if(type==='alea'){/* zone de la dernière partie ; score en % du maximum possible (les distances changent à chaque partie) */
+    const k0=gkey(last),M=L.filter(s=>gkey(s)===k0),pc_=s=>s.extra&&s.extra.max?Math.round(100*s.score/s.extra.max):null,v=M.map(pc_).filter(x=>x!=null);
+    const zn=`<span class="zs">${esc(AL_MODES[k0.slice(5)]?AL_MODES[k0.slice(5)].nom:'')}</span>`,pp=x=>x!=null?x+' %':'–';
+    cells=[c('Record',(v.length?Math.max(...v)+' %':'–')+zn),c('Moyenne',(v.length?Math.round(avg(v.slice(0,5)))+' %':'–')+zn),c('Dernière',pp(pc_(last))+zn)]}
+  else if(type==='pd'){const k=gkey(last),M=L.filter(s=>gkey(s)===k),nd=(last.extra&&last.extra.n)||5;
+    cells=[c('Record',pt(Math.max(...M.map(s=>s.score||0))),`/${pdMax(nd)} · ${nd} disques`),c('Moyenne',pt(fr(avg(M.slice(0,5).map(s=>s.score||0))))),c('Dernière',pt(last.score||0),ago(last.date))]}
+  else if(type==='jyly1'){/* chaque colonne indique le cercle de sa valeur */
+    const cer=s=>gkey(s)==='jyly2'?'C2':'C1',sub=t=>`<span class="zs">${t}</span>`,mx=s=>s.score/(gkey(s)==='jyly2'?1500:1000);
+    const best=L.reduce((a,s)=>(s.score||0)>(a.score||0)?s:a,L[0]); /* cercle de la dernière partie, comme Random */
+    cells=[c('Record',pt(best.score||0)+sub(cer(best))),c('Moyenne',pt(fr(avg(L.slice(0,5).map(s=>s.score||0))))+sub(cer(last))),c('Dernière',pt(last.score||0)+sub(cer(last)))]}
+  else{const sc=L.map(s=>s.score||0);
+    cells=[c('Record',pt(Math.max(...sc)),tagV||GMAX[type]||''),c('Moyenne',pt(fr(avg(sc.slice(0,5)))),'5 dernières'),c('Dernière',pt(sc[0]),ago(last.date))]}
+  return`<span class="xs">${cap?`<span class="xcap">${cap}</span>`:''}${cells.join('')}</span>`;
 }
 function resume(s){const t=tot(s),k=gkey(s);let r=`${t.m}/${t.n} (${pcs(t.m,t.n)})`;
   if(k.startsWith('jyly')||k.startsWith('pd')||k.startsWith('alea')||k==='d360')r=`<b>${s.score}</b> pts · `+r;
-  if(k==='echelle')r=`jusqu’à <b>${s.score||'–'} m</b> · `+r;
-  if(k==='retour')r=`<b>${relTxt(s.score-(s.extra&&s.extra.par||18))}</b> (${s.score} coups) · `+r;
+  if(k==='echelle'){const z=zoneCrit(s.putts);r=`max <b>${s.score||'–'} m</b> · zone <b>${z?'≈ '+fr(z)+' m':'–'}</b> · `+r}
+  if(k.startsWith('retour'))r=`<b>${relTxt(s.score-(s.extra&&s.extra.par||18))}</b> (${s.score} coups) · `+r;
   if(k==='classique'&&s.extra&&s.extra.d)r=`${s.extra.d} m · `+r;
   if(s.extra&&s.extra.duel)r=`<span class="ty" style="background:var(--putt);color:#fff">${s.extra.duel.rang===1?'🏆 1er':s.extra.duel.rang+'e'} / ${s.extra.duel.joueurs.length}</span> `+r;
   return r}
 
+/* zones : C1, C2 court, C2 sur une ligne de 3, les combinaisons sur une ligne de 2 */
+const zoneGrid=(L,attr,cur)=>`<div class="zgrid">${L.map(([k,n,r])=>`<button type="button" data-${attr}="${k}" aria-pressed="${k===cur}" class="${n.includes('+')?'combo':''}"><b>${esc(n)}</b><small>${esc(r||'')}</small></button>`).join('')}</div>`;
+/* ---------- fiches d'explication (bouton i) ---------- */
+const INFO={
+  classique:{but:'Travailler ta régularité à une distance précise, en répétant le même geste.',
+    jeu:['Tu choisis une distance, un nombre de disques et un nombre de séries.','Tu lances tous tes disques de la même distance, puis tu notes combien sont rentrés : la série est validée tout de suite.','Tu peux arrêter avant la fin (« Arrêter ici ») : les séries jouées sont gardées.'],
+    plus:['Le plus simple et le plus souple : idéal pour ancrer un geste ou travailler une distance faible.','Beaucoup de putts en peu de temps.'],
+    regl:['Distance : de 3 à 20 m (les distances courantes en boutons, les autres dans « Autre distance… »).','Nombre de disques par série : de 1 à 20.','Nombre de séries : de 1 à 30.'],
+    mesure:['Ton pourcentage de réussite à cette distance.','Tes putts alimentent tes stats par distance (Stats → Distances) : ta réussite au Cercle 1 (4 à 10 m) et au Cercle 2 (11 à 20 m), et ta zone critique, là où tu rentres 1 putt sur 2.']},
+  echelle:{but:'Jusqu’où peux‑tu aller en rentrant tous tes putts ?\nEt quelle est ta zone critique, la zone où tu rentres 1 putt sur 2 ?',
+    jeu:['Un disque à la fois. Rentré : tu recules d’un mètre. Raté : tu avances d’un mètre.','Tu oscilles donc autour de la distance où tu rentres environ 1 putt sur 2.'],
+    plus:['La distance s’adapte toute seule à ton niveau du jour.','Un seul disque : chaque putt compte, comme en partie.','Concentre tes putts autour de ta limite, là où tu progresses le plus.'],
+    regl:['Aucun : 40 putts, départ à 4 m, entre 3 et 20 m. Des règles fixes pour que tes parties restent comparables.','40 putts, c’est assez pour une zone critique précise (à ± 0,5 m environ), sans fatiguer.'],
+    mesure:['Le score : la distance la plus longue où tu as rentré un putt (« jusqu’à X m »).','La zone critique : la distance où tu rentres 1 putt sur 2, calculée à partir de tes allers-retours.']},
+  jyly1:{but:'Le jeu de putting le plus connu au monde : un score de référence pour suivre tes progrès d’une séance à l’autre.',
+    jeu:['20 tours de 5 putts.','Points du tour = nbr rentrés × distance.','Cercle 1 (5 à 10 m) :\n1er tour à 10 m,\npuis 5 m + nbr rentrés du tour d’avant.','Cercle 2 (10 à 15 m) :\n1er tour à 15 m,\npuis 10 m + nbr rentrés du tour d’avant.'],
+    plus:['Te fait jouer là où tu es en difficulté, sans te décourager.','Score connu de beaucoup de joueurs : facile de se comparer.'],
+    regl:['Zone : Cercle 1 (5 à 10 m) ou Cercle 2 (10 à 15 m).','Le reste est fixe : les scores restent comparables.'],
+    mesure:['Score sur 1000 au Cercle 1.','Score sur 1500 au Cercle 2.','Un record pour chaque cercle.','Tes putts alimentent les stats par distance.']},
+  pd:{but:'Apprendre à rentrer le putt qui compte : le premier (on n’a qu’un essai en partie) et le dernier (celui qu’on ne veut pas rater).',
+    jeu:['5 postes : 6, 7, 8, 9 et 10 m, qui valent 1 à 5 points.','Tu notes chaque putt au moment où tu le lances.','Le premier et le dernier putt de chaque poste comptent double.','Série complète sur un poste (5 sur 5) : bonus de 5 points.'],
+    plus:['Met de la pression sur le premier et le dernier putt, comme en partie.','Récompense les séries complètes.'],
+    regl:['Aucun : 5 disques par poste, pour que les scores restent comparables.'],
+    mesure:['Un score en points, avec le maximum possible affiché.','Tes putts alimentent les stats par distance de 6 à 10 m, dans le C1 (4 à 10 m).']},
+  alea:{but:'T’entraîner comme en partie, où chaque putt se joue à une distance différente.',
+    jeu:['À chaque série, l’appli tire au sort la distance dans la zone choisie (jamais deux fois de suite la même).','Tu lances tous tes disques de là, puis tu notes combien sont rentrés.','Points = rentrés × distance : les longues distances rapportent plus.'],
+    plus:['Impossible de s’installer dans un rythme : tu dois t’adapter à chaque distance.'],
+    regl:['Zone : C1 (de 4 à 10 m), C2 court (de 11 à 15 m), C2 (de 11 à 20 m), C1 + C2 court (de 4 à 15 m) ou C1 + C2 (de 4 à 20 m).','Nombre de disques par série : 1, 2, 3, 4, 5 ou 10. Avec 1 disque, c’est le plus proche de la partie.','Nombre de séries : 5, 10, 15 ou 20.'],
+    mesure:['Un score en points, et en % du maximum possible (les distances changent à chaque partie, le % permet de comparer).','Tes putts alimentent les stats par distance.']},
+  retour:{but:'Jouer comme sur un parcours : le premier putt, et si tu le rates, le putt de retour.',
+    jeu:['9 ou 18 trous, 1 disque par trou, par 2 à chaque trou (par 18 ou par 36).','Si tu rates, tu rejoues depuis là où le disque est tombé, jusqu’à le rentrer (5 coups au plus par trou).','Pas besoin de mesurer le putt de retour : tu indiques juste s’il est tout près, court, moyen ou long.'],
+    plus:['Le seul exercice qui travaille le putt de retour, souvent négligé.','Un score lisible, comme sur un parcours (par, +1, −1…).'],
+    regl:['Zone : C1 (de 4 à 10 m), C2 court (de 11 à 15 m), C2 (de 11 à 20 m), C1 + C2 court (de 4 à 15 m) ou C1 + C2 (de 4 à 20 m).','Nombre de trous : 9, ou 18 (les 9 trous, puis les mêmes dans l’ordre inverse). Records séparés.'],
+    mesure:['Un score par rapport au par (plus bas = mieux).','Ta réussite au premier putt (alimente les stats par distance).','Ta réussite au putt de retour, selon sa distance.','Où te laissent tes ratés selon la distance du premier putt, et combien de coups ça te coûte.']}
+};
+function infoDlg(k){const x=INFO[k];if(!x)return;const sec=(t,L)=>`<h4 style="margin:14px 0 4px">${t}</h4><ul style="margin:0;padding-left:18px">${L.map(l=>`<li style="margin:3px 0">${esc(l).replace(/\n/g,'<br>')}</li>`).join('')}</ul>`;
+  const ov=document.createElement('div');ov.className='askov';
+  ov.innerHTML=`<div class="askd" role="dialog" aria-modal="true" aria-labelledby="infT" style="max-height:85vh;overflow:auto"><h3 id="infT" style="margin:0 0 6px">${esc(EX[k].carte||EX[k].nom)}</h3><p style="margin:0">${esc(x.but).replace(/\n/g,'<br>')}</p>${sec('Comment ça se joue',x.jeu)}${sec('Pourquoi c’est utile',x.plus)}${sec('Réglages',x.regl)}${sec('Ce que ça mesure',x.mesure)}<div class="row" style="margin-top:16px"><button class="pri" data-x>J’ai compris</button></div></div>`;
+  const end=()=>{ov.remove();removeEventListener('keydown',kd)},kd=e=>{if(e.key==='Escape')end()};addEventListener('keydown',kd);
+  ov.onclick=e=>{if(e.target===ov||e.target.closest('[data-x]'))end()};document.body.appendChild(ov);const d=ov.querySelector('.askd');d.tabIndex=-1;d.focus({preventScroll:true});d.scrollTop=0}
+INFO.jyly2=INFO.jyly1;
+/* (i) général de Putt Training : onglets, données, joueurs */
+const APPINFO={titre:'Putt Training',but:'Ton carnet d’entraînement au putt : des exercices, des matchs, tes plans d’entraînement, tes statistiques et ton historique.',sec:[
+  ['Tes données',['Rien n’est envoyé au club ni mis en ligne : tes séances existent seulement sur ton appareil et dans les sauvegardes que tu fais.','Sauvegarde‑les de temps en temps : accueil BUD Central Park → Mes données. Sinon, elles sont perdues si tu changes d’appareil ou vides les données du navigateur.','Pour les retrouver sur un autre appareil (téléphone et PC, par exemple) : sauvegarde sur le premier, puis restaure ce fichier sur le second.','La restauration ajoute les séances qui manquent, sans rien effacer. Tu peux le faire dans les deux sens.','Seules les séances terminées sont enregistrées.']],
+  ['Plusieurs joueurs',['Plusieurs joueurs peuvent partager ce téléphone : choisis le joueur en haut.','Chacun a ses séances et ses stats.','Joueur principal : le premier de la liste dans Séances → Joueurs de ce téléphone. Pour changer, touche « C’est moi » à côté du bon joueur. Pour corriger un prénom, modifie‑le dans la liste.','Pour qu’un invité retrouve ses séances chez lui : Séances → Joueurs de ce téléphone → « Envoyer ses séances ». Il restaure ce fichier dans Mes données sur son appareil.']]]};
+/* Lexique : les mots de Putt Training */
+const LEXIQUE=[
+  ['Les zones',[
+    ['Cercle 1 (C1)','La zone jusqu’à 10 m du panier. Dans l’appli, le C1 va de 4 à 10 m : les putts de 3 m et moins rentrent presque toujours. Dans les stats, les putts de 3 m sont affichés à part et n’entrent dans aucune moyenne.'],
+    ['Cercle 2 (C2)','De 11 à 20 m du panier.'],
+    ['C2 court','La partie du Cercle 2 de 11 à 15 m, celle où l’on putte le plus souvent.'],
+    ['C2 long','La partie du Cercle 2 de 16 à 20 m.']]],
+  ['Tes stats',[
+    ['Niveau actuel','Ta réussite sur tes 30 derniers jours. Si une distance a moins de 20 putts sur cette période, l’appli complète avec tes putts précédents à cette distance.'],
+    ['Forme du jour','Ta dernière journée d’entraînement comparée à tes habitudes aux mêmes distances : on calcule ce que tu aurais dû rentrer, et on regarde l’écart.'],
+    ['Depuis le début','Ta réussite sur tous tes putts. Sur les barres, c’est le trait noir.'],
+    ['Tendance','Une courbe lissée de ta réussite selon la distance, calculée sur toutes tes distances.'],
+    ['Zone critique','La distance où tu rentres 1 putt sur 2. Dans les stats, elle vient de ta tendance sur toutes tes séances. À l’Échelle, elle se mesure sur la partie jouée.'],
+    ['Creux','Une distance où tu fais nettement moins bien que ta tendance : au moins 10 % de réussite en dessous (par exemple 50 % au lieu de 60 %). Barre entourée de pointillés.'],
+    ['Volume','Le nombre total de putts que tu as joués.']]],
+  ['L’Échelle',[
+    ['Distance max','La distance la plus longue où tu as rentré un putt pendant la partie.'],
+    ['Zone critique (Échelle)','La zone critique mesurée sur une seule partie d’Échelle : là où tu bascules entre rentré et raté.']]],
+  ['Putting golf',[
+    ['Putt de retour','Le putt joué après un raté, depuis l’endroit où le disque s’est arrêté.'],
+    ['Par sauvé','Le putt de retour est rentré : le trou est joué en 2 coups.']]],
+  ['Plan',[
+    ['Séance','Une partie d’un exercice, du premier au dernier putt.'],
+    ['Entraînement','Une suite de 4 étapes proposées par le Plan : échauffement, travail ciblé, progression, sous pression.'],
+    ['Séance libre','Un exercice lancé depuis S’entraîner, hors entraînement.']]]];
+function lexDlg(){const ov=document.createElement('div');ov.className='askov';
+  ov.innerHTML=`<div class="askd" role="dialog" aria-modal="true" aria-labelledby="lxT" style="max-height:85vh;overflow:auto"><h3 id="lxT" style="margin:0 0 6px">Lexique</h3>${LEXIQUE.map(([t,L])=>`<h4 style="margin:14px 0 4px">${t}</h4><dl style="margin:0">${L.map(([m,d])=>`<dt style="font-weight:700;margin-top:6px">${esc(m)}</dt><dd style="margin:0 0 0 0;color:var(--mute)">${esc(d)}</dd>`).join('')}</dl>`).join('')}<div class="row" style="margin-top:16px"><button class="pri" data-x>Fermer</button><a class="ghost" href="../lexique/#putt" style="display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 14px;border-radius:12px;text-decoration:none;color:var(--ink);border:1px solid var(--line)">Lexique complet</a></div></div>`;
+  const end=()=>{ov.remove();removeEventListener('keydown',kd)},kd=e=>{if(e.key==='Escape')end()};addEventListener('keydown',kd);
+  ov.onclick=e=>{if(e.target===ov||e.target.closest('[data-x]'))end()};document.body.appendChild(ov);const d=ov.querySelector('.askd');d.tabIndex=-1;d.focus({preventScroll:true});d.scrollTop=0}
+document.addEventListener('click',e=>{if(e.target.closest('[data-lex]')){e.preventDefault();const o=document.querySelector('.askov');if(o)o.remove();lexDlg()}});
+function appInfo(){const x=APPINFO,sec=(t,L)=>`<h4 style="margin:14px 0 4px">${t}</h4><ul style="margin:0;padding-left:18px">${L.map(l=>`<li style="margin:3px 0">${esc(l)}</li>`).join('')}</ul>`;
+  const ov=document.createElement('div');ov.className='askov';
+  ov.innerHTML=`<div class="askd" role="dialog" aria-modal="true" aria-labelledby="apT" style="max-height:85vh;overflow:auto"><h3 id="apT" style="margin:0 0 6px">${x.titre}</h3><p style="margin:0">${esc(x.but)}</p>${x.sec.map(([t,L])=>sec(t,L)).join('')}<div class="row" style="margin-top:16px"><button class="pri" data-x>J’ai compris</button><button class="ghost" data-lex>Lexique</button></div></div>`;
+  const end=()=>{ov.remove();removeEventListener('keydown',kd)},kd=e=>{if(e.key==='Escape')end()};addEventListener('keydown',kd);
+  ov.onclick=e=>{if(e.target===ov||e.target.closest('[data-x]'))end()};document.body.appendChild(ov);const d=ov.querySelector('.askd');d.tabIndex=-1;d.focus({preventScroll:true});d.scrollTop=0}
+document.addEventListener('click',e=>{if(e.target.closest('[data-appinfo]')){e.preventDefault();appInfo()}});
+const infoBtn=k=>INFO[k]?`<button type="button" class="ibtn" data-info="${k}" aria-label="Explications : ${esc(EX[k].carte||EX[k].nom)}">i</button>`:'';
+document.addEventListener('click',e=>{const b=e.target.closest('[data-info]');if(b){e.preventDefault();e.stopPropagation();infoDlg(b.dataset.info)}},true);
+
+/* ---------- séries déjà jouées (points en bas d'écran, glisser pour revenir en arrière) ---------- */
+function seriesInfo(t,g,c){
+  if(t==='classique'||t==='alea')return{total:c.s,cur:g.k,edit:true,unit:'Série',past:i=>{const p=g.putts[i];return{d:p.d,lines:[`<b>${p.m}/${p.n}</b> rentrés`+(t==='alea'?` · <b>+${p.m*p.d} pts</b>`:'')],m:p.m,n:p.n}}};
+  if(t==='jyly1'||t==='jyly2')return{total:20,cur:g.round-1,unit:'Tour',past:i=>{const p=g.putts[i];return{d:p.d,lines:[`<b>${p.m}/5</b> rentrés · <b>+${p.m*p.d} pts</b>`],m:p.m,n:5}},why:'la distance des tours suivants dépend de ce résultat'};
+  if(t==='pd')return{total:PD_MARKS.length,cur:g.mk,unit:'Poste',past:i=>{const a=g.res[i];return{d:PD_MARKS[i],lines:[a.map(x=>x?'✓':'✗').join(' '),`<b>${pdMarkPts(a,i+1,c.n)} pts</b>`]}},why:'le score se calcule putt par putt'};
+  if(t==='retour')return{total:rtHoles(c).length,cur:g.st,unit:'Trou',past:i=>{const h=g.holes[i];return{d:rtHoles(c)[i],lines:[`<b>${h} coup${h>1?'s':''}</b> (par 2)`]}},why:'le score se calcule putt par putt'};
+  return null}
+function dotsHTML(si){if(!si||si.total<2)return'';const v=R.view;
+  /* plus de 12 points (JYLY : 20 tours) : deux lignes égales, l'une sous l'autre */
+  const two=si.total>12,cols=Math.ceil(si.total/2);
+  return`<div class="sdots${two?' two':''}" role="group" aria-label="${si.unit}s">${two?`<span class="dg" style="grid-template-columns:repeat(${cols},9px)">`:''}${Array.from({length:si.total},(_,i)=>`<button type="button" ${i<si.cur?`data-vw="${i}"`:i===si.cur?'data-vw="-1"':'tabindex="-1"'} class="${i<si.cur?'f':''}${i===si.cur?' c':''}${v===i?' v':''}" aria-label="${si.unit} ${i+1}${i<si.cur?' (jouée)':i===si.cur?' (en cours)':''}"></button>`).join('')}${two?'</span>':''}${si.cur>0&&v==null?'<span class="hint">← glisse pour revoir</span>':''}</div>`}
+function viewHTML(si){const i=R.view,x=si.past(i);
+  return`<div class="viewc"><div class="meta"><span>${si.unit} <b>${i+1}</b>/${si.total} · déjà jouée</span><span>Distance <b>${x.d} m</b></span></div>
+    <p style="margin:6px 0">${x.lines.join('<br>')}</p>
+    ${si.edit?`<p class="muted small" style="margin:8px 0 4px">Corriger : combien de rentrés sur ${x.n} ?</p><div class="nums k${x.n+1}" style="--k:${x.n+1}">${Array.from({length:x.n+1},(_,k)=>`<button type="button" data-fix="${k}" aria-pressed="${k===x.m}">${k}</button>`).join('')}</div>`
+      :R.pids.length>1?`<p class="muted small" style="margin:6px 0 0">En match, pour corriger, utilise « Annuler » jusqu’à ce ${si.unit.toLowerCase()}.</p>`
+      :R.type.startsWith('jyly')?`<p class="muted small" style="margin:8px 0 4px">Corriger : combien de rentrés sur 5 ?${i+1<si.cur?` <b>Les tours ${i+2} à ${si.cur} seront effacés et à refaire</b> (${si.why}).`:''}</p><div class="nums k${6}" style="--k:${6}">${Array.from({length:6},(_,k)=>`<button type="button" data-redo="${k}" aria-pressed="${k===x.m}">${k}</button>`).join('')}</div>`
+      :`<p class="muted small" style="margin:8px 0 4px">Pour corriger, rejoue ce ${si.unit.toLowerCase()}${i+1<si.cur?` : <b>les ${si.unit.toLowerCase()}s ${i+2} à ${si.cur} seront effacés et à refaire</b> (${si.why})`:''}.</p><button class="ghost" data-redo="-1" style="width:100%">↺ Rejouer le ${si.unit.toLowerCase()} ${i+1}${i+1<si.cur?' et les suivants':''}</button>`}
+    <button class="pri" id="vback" style="width:100%;margin-top:10px">Revenir ${si.unit==='Série'?'à la série':'au '+si.unit.toLowerCase()} en cours →</button></div>`}
+/* JYLY, First & Last, Putting golf : on repart du début de la série i (les suivantes sont effacées) */
+function rewindTo(i){const t=R.type,E=eng(t),old=R.ps[R.turn],c=R.cfg,g=E.init(c);
+  const cut=t==='pd'?old.res.slice(0,i).reduce((a,r)=>a+r.length,0):t==='retour'?old.holes.slice(0,i).reduce((a,h)=>a+h,0):i;
+  for(const p of old.putts.slice(0,cut)){
+    if(t==='retour'){if(p.k==='retour')E.apply(g,c,{b:p.b});E.apply(g,c,!!p.m)}
+    else E.apply(g,c,t==='pd'?!!p.m:p.m)}
+  R.hist.push({i:R.turn,snap:JSON.stringify(old)});R.ps[R.turn]=g;R.view=null;R.m=null}
+async function redo(v){const g0=R.ps[R.turn],i=R.view,si=seriesInfo(R.type,g0,R.cfg),u=si.unit.toLowerCase();
+  const part=R.type==='pd'?(g0.res[g0.mk]||[]).length>0:R.type==='retour'?g0.putts.length>g0.holes.reduce((a,h)=>a+h,0):false;
+  const last=si.cur+(part?1:0),after=last-i-1;
+  if(after>0&&!await ask(`Corriger le ${u} ${i+1} efface ${after>1?`les ${u}s ${i+2} ${after===2?'et':'à'} ${last}`:`le ${u} ${i+2}`}, à refaire ensuite. Continuer ?`,{ok:'Corriger',no:'Annuler'}))return;
+  rewindTo(i);if(v>=0)act(v);else{keep();render()}
+  toast(after>0?`${si.unit} ${i+1} corrigé : reprends au ${u} ${i+(v>=0?2:1)}`:`${si.unit} ${i+1} corrigé`)}
+function fixSeries(m){const g=R.ps[R.turn],i=R.view,p=g.putts[i];if(!p||p.m===m)return;
+  R.hist.push({i:R.turn,snap:JSON.stringify(g)});
+  if(R.type==='alea')g.score+=(m-p.m)*p.d;p.m=m;keep();toast(`${i+1}${i?'e':'re'} série corrigée : ${m}/${p.n}`);render()}
+
 /* ---------- écran : configuration puis partie ---------- */
 const chipsHTML=(cur,attr,list,unit=' m')=>`<div class="chips">${list.map(d=>`<button type="button" data-${attr}="${d}" aria-pressed="${d===cur}">${d}${unit}</button>`).join('')}</div>`;
 const DISTS=[3,4,5,6,7,8,9,10,12,15,18,20];
-const numsHTML=(n,sel)=>`<div class="nums">${Array.from({length:n+1},(_,i)=>`<button type="button" data-made="${i}" aria-pressed="${sel===i}">${i}</button>`).join('')}</div>`;
+/* pastilles pour les valeurs courantes + menu « Autre… » pour les autres */
+const chipsMore=(cur,attr,list,more,unit=' m',lab='Autre…')=>{const inMore=more.includes(cur);
+  return`<div class="chips">${list.map(d=>`<button type="button" data-${attr}="${d}" aria-pressed="${d===cur}">${d}${unit}</button>`).join('')}<select class="more${inMore?' on':''}" data-sel="${attr}" aria-label="${lab}"><option value="">${inMore?'':lab}</option>${more.map(d=>`<option value="${d}"${d===cur?' selected':''}>${d}${unit}</option>`).join('')}</select></div>`};
+const CL_D=[5,6,7,8,9,10,12],CL_DX=[3,4,11,13,14,15,16,17,18,19,20],CL_N=[1,2,3,4,5],CL_NX=[6,7,8,10,12,15,20],CL_S=[1,2,3,4,5],CL_SX=[6,7,8,9,10,12,15,20,25,30];
+const numsHTML=(n,sel)=>`<div class="nums k${n+1}" style="--k:${n+1}">${Array.from({length:n+1},(_,i)=>`<button type="button" data-made="${i}" aria-pressed="${sel===i}">${i}</button>`).join('')}</div>`;
 const trail=(arr,total)=>`<div class="trail" aria-hidden="true">${Array.from({length:total},(_,i)=>i<arr.length?`<span class="dot ${arr[i]?'i':'o'}">${arr[i]?'✓':'✗'}</span>`:'<span class="dot n"></span>').join('')}</div>`;
 function cfgHTML(t,c){
-  if(t==='classique')return`<p class="muted small" style="margin:0 0 6px">Distance</p>${chipsHTML(c.d,'cd',DISTS)}
-      <p class="muted small" style="margin:12px 0 6px">Disques par série</p>${chipsHTML(c.n,'cn',[3,4,5,6,7,8,10],'')}
-      <p class="muted small" style="margin:12px 0 6px">Nombre de séries</p>${chipsHTML(c.s,'cs',[3,4,5,6,8,10,12,15,20],'')}
+  if(t==='classique')return`<p class="muted small" style="margin:0 0 6px">Distance</p>${chipsMore(c.d,'cd',CL_D,CL_DX,' m','Autre distance…')}
+      <p class="muted small" style="margin:12px 0 6px">Nbr de disques par série</p>${chipsMore(c.n,'cn',CL_N,CL_NX,'','Plus…')}
+      <p class="muted small" style="margin:12px 0 6px">Nbr de séries</p>${chipsMore(c.s,'cs',CL_S,CL_SX,'','Plus…')}
       <p class="small" style="margin:12px 0 0">Soit <b>${c.n*c.s} putts</b> à ${c.d} m${R.pids.length>1?' par joueur':''}.</p>`;
-  if(t==='echelle')return`<p>Putt <b>rentré</b> : tu recules d’un mètre. Putt <b>raté</b> : tu avances d’un mètre (jamais à moins de ${c.min} m). Le score est la distance la plus longue où tu as rentré un putt.</p>
-      <p class="muted small" style="margin:0 0 6px">Distance de départ</p>${chipsHTML(c.start,'es',[3,4,5,6,7],' m')}
-      <p class="muted small" style="margin:12px 0 6px">Nombre de putts</p>${chipsHTML(c.total,'et',[10,15,20,30,40],'')}
-      <p class="muted small" style="margin:12px 0 6px">Distance maximale</p>${chipsHTML(c.max,'em',[10,12,15,20],' m')}`;
-  if(t==='alea')return`<p>À chaque série, l’appli <b>tire au sort la distance</b> dans la zone choisie (jamais deux fois de suite la même). Tu lances tous tes disques de là. Points = rentrés × distance : les longues distances rapportent plus.${R.pids.length>1?' En confrontation, tout le monde a les mêmes distances.':''}</p>
-      <p class="muted small" style="margin:0 0 6px">Zone</p><div class="chips">${Object.entries(AL_MODES).map(([k,v])=>`<button type="button" data-am="${k}" aria-pressed="${c.mode===k}">${v.nom} · ${v.lo} à ${v.hi} m</button>`).join('')}</div>
-      <p class="muted small" style="margin:12px 0 6px">Disques par série</p>${chipsHTML(c.n,'an',[1,3,5,7,10],'')}
-      <p class="muted small" style="margin:12px 0 6px">Nombre de séries</p>${chipsHTML(c.s,'as',[5,10,15,20],'')}`;
-  if(t==='retour')return`<p><b>9 postes, 1 disque par poste, par 2</b> à chaque poste (par 18). Si tu rates, tu vas jusqu’au disque et tu rejoues <b>depuis là où il est tombé</b>, jusqu’à le rentrer (5 coups au plus par poste). Pas besoin de mesurer : tu indiques juste si c’est tout près, court, moyen ou long. Comme en partie : le premier putt, puis le putt de retour.</p>
-      <p class="muted small" style="margin:0 0 6px">Distances des postes</p><div class="chips">${Object.entries(RT_SETS).map(([k,v])=>`<button type="button" data-rs="${k}" aria-pressed="${c.set===k}">${v.nom}</button>`).join('')}</div>
-      <p class="small" style="margin:10px 0 0">Postes : ${RT_SETS[c.set].m.map(d=>d+' m').join(' · ')}</p>`;
-  if(t==='pd')return`<p>5 postes : ${PD_MARKS.map((d,k)=>`<b>${d} m</b> (${k+1} pt${k?'s':''})`).join(', ')}. Tu notes <b>chaque putt</b> au moment où tu le lances.</p>
-      <ul class="small" style="padding-left:18px;margin:0 0 10px"><li>Un putt rentré vaut la valeur du poste.</li><li>Le <b>premier</b> et le <b>dernier</b> putt du poste comptent <b>double</b> : en partie, c’est le premier essai et celui qu’on ne doit pas rater.</li><li>Série complète sur un poste : <b>+${c.n}</b> (le bonus grandit avec le nombre de disques).</li></ul>
-      <p class="muted small" style="margin:0 0 6px">Disques par poste</p>${chipsHTML(c.n,'pn',[5,10],'')}
+  if(t==='echelle')return`<p><b>Départ à 4 m.</b> Putt <b>rentré</b> : tu recules d’un mètre. Putt <b>raté</b> : tu avances d’un mètre (jamais à moins de ${c.min} m). Le score est la distance la plus longue où tu as rentré un putt.</p>
+      <p class="small" style="margin:0">Règles fixes, pour que tes parties restent comparables : <b>40 putts</b> (8 séries de 5 si tu as 5 putters), entre <b>3 et 20 m</b>.</p>`;
+  if(t==='jyly1'||t==='jyly2')return`<p><b>20 tours de 5 putts.</b> Points du tour = rentrés × distance. La distance du tour suivant dépend de tes rentrés : ${t==='jyly1'?'5 m + nombre de rentrés (de 5 à 10 m)':'10 m + nombre de rentrés (de 10 à 15 m)'}. Premier tour à ${t==='jyly1'?'10':'15'} m.</p>
+      <p class="muted small" style="margin:0 0 6px">Zone</p>${zoneGrid([['jyly1','Cercle 1','5–10 m · /1000'],['jyly2','Cercle 2','10–15 m · /1500']],'jz',t)}`;
+  if(t==='alea')return`<p>À chaque série, l’appli <b>tire au sort la distance</b> dans la zone choisie (jamais deux fois de suite la même). Tu lances tous tes disques de là. Points = rentrés × distance : les longues distances rapportent plus.${R.pids.length>1?' En match, tout le monde a les mêmes distances.':''}</p>
+      <p class="muted small" style="margin:0 0 6px">Zone</p>${zoneGrid(Object.entries(AL_MODES).map(([k,v])=>[k,v.nom,`${v.lo}–${v.hi} m`]),'am',c.mode)}
+      <p class="muted small" style="margin:12px 0 6px">Nbr de disques par série</p>${chipsHTML(c.n,'an',[1,2,3,4,5,10],'')}
+      <p class="muted small" style="margin:12px 0 6px">Nbr de séries</p>${chipsHTML(c.s,'as',[5,10,15,20],'')}`;
+  if(t==='retour')return`<p><b>1 disque par trou, par 2</b> à chaque trou. Si tu rates, tu vas jusqu’au disque et tu rejoues <b>depuis là où il est tombé</b>, jusqu’à le rentrer (5 coups au plus par trou). Pas besoin de mesurer : tu indiques juste si c’est tout près, court, moyen ou long. Comme en partie : le premier putt, puis le putt de retour.</p>
+      <p class="muted small" style="margin:0 0 6px">Zone</p>${zoneGrid(Object.entries(RT_SETS).map(([k,v])=>[k,...v.nom.split(' · ')]),'rs',c.set)}
+      <p class="muted small" style="margin:12px 0 6px">Nombre de trous</p>${chipsHTML(c.trous||9,'rn',[9,18],' trous')}
+      <p class="muted small" style="margin:12px 0 4px">Les ${rtHoles(c).length} trous de ce parcours, dans l’ordre :</p>
+      ${[0,9].filter(o=>o<rtHoles(c).length).map(o=>`<table class="series postes"><tbody><tr><th>Trou</th>${rtHoles(c).slice(o,o+9).map((_,i)=>`<td>${o+i+1}</td>`).join('')}</tr><tr><th>Distance</th>${rtHoles(c).slice(o,o+9).map(d=>`<td><b>${d}</b></td>`).join('')}</tr></tbody></table>`).join('')}
+      <p class="muted small" style="margin:4px 0 0">Distances en mètres. Par 2 à chaque trou (par ${2*rtHoles(c).length}).</p>`;
+  if(t==='pd')return`<p>5 postes : ${PD_MARKS.map((d,k)=>`<b>${d} m</b> (${k+1} pt${k?'s':''})`).join(', ')}. <b>5 disques par poste.</b> Tu notes <b>chaque putt</b> au moment où tu le lances.</p>
+      <ul class="small" style="padding-left:18px;margin:0 0 10px"><li>Un putt rentré vaut la valeur du poste.</li><li>Le <b>premier</b> et le <b>dernier</b> putt du poste comptent <b>double</b> : en partie, c’est le premier essai et celui qu’on ne doit pas rater.</li><li>Série complète sur un poste (5 sur 5) : <b>bonus de +${c.n}</b>.</li></ul>
       <p class="small" style="margin:10px 0 0">Score maximum : <b>${pdMax(c.n)}</b> points.</p>`;
   return`<p>${esc(EX[t].desc)}</p>`;
 }
 function scoreBoard(){if(R.pids.length<2)return'';const E=eng(R.type);
   return`<div class="board">${R.pids.map((pid,i)=>{const g=R.ps[i],d=E.done(g,R.cfg);return`<div class="pl${i===R.turn&&!allDone()?' on':''}${d?' fin':''}"><b>${esc(pname(pid))}</b><span>${E.rel?relTxt(E.rel(g)):E.fmt(E.score(g))}${d?' ✓':''}</span></div>`}).join('')}</div>`}
-function head(){const g=R.ps[R.turn],t=tot(g);return`<div class="row" style="justify-content:space-between;margin-bottom:6px"><h2 style="margin:0">${esc(exName(R.type))}${R.duel?' · confrontation':''}</h2><span class="muted small">${R.pids.length>1?'':t.n+' putt'+(t.n>1?'s':'')+' · '+pcs(t.m,t.n)}</span></div>`}
-function foot(){return`<label class="f" style="margin-top:14px">Remarque sur la séance (facultatif)<input type="text" id="note" value="${esc(R.note||'')}" placeholder="vent, nouveau putter, fatigue…"></label>
-  <div class="row" style="justify-content:space-between;margin-top:14px"><button class="ghost" id="quit">Abandonner</button><button class="pri" id="fin" ${R.hist.length?'':'disabled'}>Terminer et enregistrer</button></div>`}
-const seriesTable=P=>`<table class="series"><thead><tr><th>Série</th><th>Distance</th><th>Rentrés</th><th>%</th></tr></thead><tbody>${P.map((p,i)=>`<tr><td>${i+1}</td><td>${p.d} m</td><td>${p.m}/${p.n}</td><td>${pcs(p.m,p.n)}</td></tr>`).reverse().join('')}</tbody></table>`;
+function head(){const g=R.ps[R.turn],t=tot(g);return`<div class="row" style="justify-content:space-between;margin-bottom:6px"><h2 style="margin:0">${esc(exName(R.type))}${R.type==='classique'&&!R.setup?' '+R.cfg.d+' m':''}${R.duel?' · match':''}${R.setup?infoBtn(R.type):''}</h2><span class="muted small">${R.pids.length>1?'':t.n+' putt'+(t.n>1?'s':'')+' · '+pcs(t.m,t.n)}</span></div>`}
+function foot(end){return`${end?`<label class="f" style="margin-top:14px">Remarque sur la séance (facultatif)<input type="text" id="note" value="${esc(R.note||'')}" placeholder="vent, nouveau putter, fatigue…"></label>`:''}
+  ${end?`<div class="row" style="justify-content:space-between;margin-top:14px"><button class="ghost" id="quit">Abandonner</button><button class="pri" id="fin">Terminer et enregistrer</button></div>`
+    /* une séance ne s'enregistre que complète ; seul le Classique (séries indépendantes) peut s'arrêter avant la fin */
+    :`<div class="row" style="justify-content:space-between;margin-top:14px"><button class="ghost" id="quit">Abandonner</button>${R.type==='classique'&&R.ps.some(g=>g.putts.length)?'<button class="ghost" id="stop">Arrêter ici</button>':''}</div>`}`}
+/* récapitulatif dans l'ordre chronologique, total en bas */
+const seriesTable=(P,lab='Série')=>{const t=tot({putts:P});return`<table class="series"><thead><tr><th>${lab}</th><th>Distance</th><th>Rentrés</th><th>%</th></tr></thead><tbody>${P.map((p,i)=>`<tr><td>${i+1}</td><td>${p.d} m</td><td>${p.m}/${p.n}</td><td>${pcs(p.m,p.n)}</td></tr>`).join('')}</tbody><tfoot><tr><th>Total</th><th></th><th>${t.m}/${t.n}</th><th>${pcs(t.m,t.n)}</th></tr></tfoot></table>`};
 function vRun(){
   const t=R.type,c=R.cfg,E=eng(t);
   if(R.setup)return`<div class="panel">${head()}
     ${R.duel?`<p class="muted small" style="margin:0 0 6px">Joueurs (dans l’ordre de passage)</p><p><b>${R.pids.map(p=>esc(pname(p))).join(' → ')}</b></p>`:''}
     ${cfgHTML(t,c)}<button class="pri" id="go" style="width:100%;margin-top:14px">C’est parti</button>
     <button class="ghost" id="quit" style="width:100%;margin-top:8px">Annuler</button></div>`;
-  if(allDone()){const rk=R.pids.map((pid,i)=>({pid,sc:E.score(R.ps[i]),g:R.ps[i]})).sort((a,b)=>E.low?a.sc-b.sc:b.sc-a.sc);
+  if(allDone()||R.stop){const rk=R.pids.map((pid,i)=>({pid,sc:E.score(R.ps[i]),g:R.ps[i]})).sort((a,b)=>E.low?a.sc-b.sc:b.sc-a.sc);
     return`<div class="panel play">${head()}
       ${R.pids.length>1?`<div class="muted">Classement</div><table class="series"><thead><tr><th>Rang</th><th>Joueur</th><th>Score</th><th>Réussite</th></tr></thead><tbody>${rk.map((r,i)=>`<tr><td>${i===0?'🏆':i+1}</td><td><b>${esc(pname(r.pid))}</b></td><td>${E.rel?relTxt(E.rel(r.g))+' ('+r.sc+')':E.fmt(r.sc)}</td><td>${pcs(tot(r.g).m,tot(r.g).n)}</td></tr>`).join('')}</tbody></table>`
-       :`<div class="muted">Résultat</div><div class="big">${E.rel?relTxt(E.rel(rk[0].g)):E.fmt(rk[0].sc)}</div>${E.rel?`<div class="muted">${rk[0].sc} coups pour un par ${2*rk[0].g.holes.length}</div>`:''}<div class="muted">${tot(rk[0].g).m}/${tot(rk[0].g).n} rentrés</div>`}
-      ${R.hist.length?'<button class="ghost" id="undo" style="margin-top:10px">↶ Annuler le dernier coup</button>':''}${foot()}</div>`}
+       :t==='echelle'?`${echDuo(rk[0].sc,rk[0].g.putts)}<div class="muted" style="text-align:center">${tot(rk[0].g).m}/${tot(rk[0].g).n} rentrés · ${pcs(tot(rk[0].g).m,tot(rk[0].g).n)}</div>`
+       :`<div class="muted">Résultat</div><div class="big">${E.rel?relTxt(E.rel(rk[0].g)):E.fmt(rk[0].sc)}</div>${E.rel?`<div class="muted">${rk[0].sc} coups pour un par ${2*rk[0].g.holes.length}</div>`:''}<div class="muted">${tot(rk[0].g).m}/${tot(rk[0].g).n} rentrés</div>
+         ${t==='pd'?pdTable(rk[0].g):(t==='classique'||t==='alea'||t.startsWith('jyly'))?seriesTable(rk[0].g.putts,t.startsWith('jyly')?'Tour':'Série'):''}`}
+      ${R.stop&&!allDone()?`<p class="muted small" style="margin:8px 0 0">Séance arrêtée avant la fin : seules les séries jouées seront enregistrées.</p><button class="ghost" id="resume" style="margin-top:8px">↶ Reprendre la séance</button>`
+        :R.hist.length?`<button class="ghost" id="undo" style="margin-top:10px">↶ Annuler la dernière saisie</button>`:''}${foot(true)}</div>`}
   const g=R.ps[R.turn],turnName=R.pids.length>1?`<div class="turn">À <b>${esc(pname(R.pids[R.turn]))}</b> de jouer</div>`:'';
   let body='';
-  if(t==='classique')body=`<div class="meta"><span>Série <b>${g.k+1}</b>/${c.s}</span><span>Distance <b>${c.d} m</b></span></div>
-      <p style="margin:6px 0 0"><b>Combien de rentrés sur ${c.n} ?</b></p>${numsHTML(c.n,R.m)}
-      <button class="pri" id="val" ${R.m==null?'disabled':''} style="width:100%">Valider la série</button>${R.pids.length===1&&g.putts.length?seriesTable(g.putts):''}`;
+  if(t==='classique')body=`<div class="meta"><span>Série <b>${g.k+1}</b>/${c.s}</span><span><b>${c.n}</b> disque${c.n>1?'s':''}</span></div>
+      <p style="margin:6px 0 0"><b>Combien de rentrés sur ${c.n} ?</b></p>${numsHTML(c.n,R.m)}`;
   if(t==='echelle')body=`<div class="meta"><span>Putt <b>${g.putts.length+1}</b>/${c.total}</span><span>Plus loin rentré <b>${g.best?g.best+' m':'–'}</b></span></div>
-      <div class="muted">Distance</div><div class="big">${g.cur} m</div>${trail(g.putts.map(p=>p.m),Math.min(c.total,30))}
+      <div class="muted">Distance</div><div class="big">${g.cur} m</div>${trail(g.putts.map(p=>p.m),c.total)}
       <div class="yn"><button class="out" data-yn="0">✗ Raté</button><button class="in" data-yn="1">✓ Rentré</button></div>`;
   if(t==='jyly1'||t==='jyly2')body=`<div class="meta"><span>Tour <b>${g.round}</b>/20</span><span>Score <b>${g.score}</b></span></div>
       <div class="muted">Distance</div><div class="big">${g.cur} m</div>
-      <p style="margin:12px 0 0"><b>Combien de rentrés sur 5 ?</b></p>${numsHTML(5,R.m)}
-      <button class="pri" id="val" ${R.m==null?'disabled':''} style="width:100%">Valider${R.m==null?'':' · +'+(R.m*g.cur)+' pts'}</button>`;
+      <p style="margin:12px 0 0"><b>Combien de rentrés sur 5 ?</b></p>${numsHTML(5,R.m)}`;
   if(t==='alea')body=`<div class="meta"><span>Série <b>${g.k+1}</b>/${c.s}</span><span>Score <b>${g.score}</b></span></div>
       <div class="muted">Distance tirée au sort · ${esc(AL_MODES[c.mode].nom)}</div><div class="big">${c.seq[g.k]} m</div>
-      <p style="margin:12px 0 0"><b>Combien de rentrés sur ${c.n} ?</b></p>${numsHTML(c.n,R.m)}
-      <button class="pri" id="val" ${R.m==null?'disabled':''} style="width:100%">Valider${R.m==null?'':' · +'+(R.m*c.seq[g.k])+' pts'}</button>
-      ${R.pids.length===1&&g.putts.length?seriesTable(g.putts):''}`;
+      <p style="margin:12px 0 0"><b>Combien de rentrés sur ${c.n} ?</b></p>${numsHTML(c.n,R.m)}`;
   if(t==='retour'){const used=g.putts.length-g.holes.reduce((a,h)=>a+h,0);
-    body=`<div class="meta"><span>Poste <b>${g.st+1}</b>/9</span><span>Score <b>${relTxt(E.rel(g))}</b> (${g.strokes} coups)</span></div>
+    body=`<div class="meta"><span>Trou <b>${g.st+1}</b>/${rtHoles(c).length}</span><span>Score <b>${relTxt(E.rel(g))}</b> (${g.strokes} coups)</span></div>
       ${g.need?`<div class="mid" style="margin:8px 0 4px">Raté ! D’où rejoues-tu ?</div><p class="muted small" style="margin:0 0 6px">Pas besoin de mesurer : choisis la tranche.</p>
         <div class="yn" style="grid-template-columns:1fr 1fr">${RT_BANDS.map(([k,l,r])=>`<button type="button" data-rb="${k}" style="min-height:70px;font-size:18px;flex-direction:column;gap:0">${l}<span style="font-size:13.5px;font-weight:500;color:var(--mute)">${r}</span></button>`).join('')}</div>`
       :`<div class="muted">${g.ret?'Putt de retour · coup '+(used+1):'Premier putt'}</div><div class="big"${g.ret?' style="font-size:40px"':''}>${g.ret?esc((RT_BANDS.find(x=>x[0]===g.band)||[,'','',''])[1]+' · '+(RT_BANDS.find(x=>x[0]===g.band)||[,'','',''])[2]):g.cur+' m'}</div>
@@ -393,35 +701,53 @@ function vRun(){
       <div class="muted">vaut ${v} pt${v>1?'s':''}${dbl?` <b style="color:var(--putt)">× 2 (${i===0?'premier':'dernier'})</b>`:''}</div>
       ${trail(a,n)}
       <div class="yn"><button class="out" data-yn="0">✗ Raté</button><button class="in" data-yn="1">✓ Rentré</button></div>
-      ${R.pids.length===1&&g.mk?pdTable(g):''}`}
+`}
+  const si=seriesInfo(t,g,c);if(si&&R.view!=null&&!(R.view>=0&&R.view<si.cur))R.view=null;
+  if(si&&R.view!=null)body=viewHTML(si);
   return`<div class="panel play">${head()}${scoreBoard()}${turnName}${body}
-    ${R.hist.length?'<button class="ghost" id="undo" style="margin-top:10px">↶ Annuler le dernier coup</button>':''}${foot()}</div>`;
+    ${R.hist.length?`<button class="ghost" id="undo" style="margin-top:10px">↶ Annuler la dernière saisie</button>`:''}${foot(false)}${dotsHTML(si)}</div>`;
 }
-function pdTable(g){const n=R.cfg.n;return`<table class="series"><thead><tr><th>Poste</th><th>Putts</th><th>Points</th></tr></thead><tbody>${PD_MARKS.map((d,k)=>{const a=g.res[k];if(!a.length)return'';return`<tr><td>${d} m</td><td>${a.map(x=>x?'✓':'✗').join(' ')}</td><td>${pdMarkPts(a,k+1,n)}</td></tr>`}).join('')}</tbody></table>`}
+function pdTable(g,n=R.cfg.n,marks=PD_MARKS){return`<table class="series"><thead><tr><th>Poste</th><th>Putts</th><th>Points</th></tr></thead><tbody>${marks.map((d,k)=>{const a=g.res[k];if(!a.length)return'';return`<tr><td>${d} m</td><td>${a.map(x=>x?'✓':'✗').join(' ')}</td><td>${pdMarkPts(a,k+1,n)}</td></tr>`}).join('')}</tbody><tfoot><tr><th>Total</th><th>${tot(g).m}/${tot(g).n}</th><th>${g.score}</th></tr></tfoot></table>`}
 
 function bindRun(){
   const q=s=>$(s),on=(s,f)=>{const e=q(s);if(e)e.onclick=f};
-  const chip=(attr,f)=>document.querySelectorAll(`[data-${attr}]`).forEach(b=>b.onclick=()=>{f(+b.dataset[attr]);if(R.setup)R.ps=R.pids.map(()=>eng(R.type).init(R.cfg));keep();render()});
+  const chip=(attr,f)=>{const go=v=>{f(v);if(R.setup)R.ps=R.pids.map(()=>eng(R.type).init(R.cfg));keep();render()};
+    document.querySelectorAll(`[data-${attr}]`).forEach(b=>b.onclick=()=>go(+b.dataset[attr]));
+    document.querySelectorAll(`select[data-sel="${attr}"]`).forEach(x=>x.onchange=()=>{if(x.value)go(+x.value)})};
   chip('cd',v=>R.cfg.d=v);chip('cn',v=>R.cfg.n=v);chip('cs',v=>R.cfg.s=v);
   document.querySelectorAll('[data-am]').forEach(b=>b.onclick=()=>{R.cfg.mode=b.dataset.am;keep();render()});
   chip('an',v=>R.cfg.n=v);chip('as',v=>R.cfg.s=v);
   document.querySelectorAll('[data-rs]').forEach(b=>b.onclick=()=>{R.cfg.set=b.dataset.rs;R.ps=R.pids.map(()=>eng(R.type).init(R.cfg));keep();render()});
   document.querySelectorAll('[data-rb]').forEach(b=>b.onclick=()=>act({b:b.dataset.rb}));
-  chip('es',v=>R.cfg.start=v);chip('et',v=>R.cfg.total=v);chip('em',v=>R.cfg.max=v);chip('pn',v=>R.cfg.n=v);
-  document.querySelectorAll('[data-made]').forEach(b=>b.onclick=()=>{R.m=+b.dataset.made;keep();render()});
+  chip('es',v=>R.cfg.start=v);chip('et',v=>R.cfg.total=v);chip('em',v=>R.cfg.max=v);document.querySelectorAll('[data-jz]').forEach(b=>b.onclick=()=>{const v=b.dataset.jz;if(v===R.type)return;R.type=v;R.cfg={...DEF[v]};R.ps=R.pids.map(()=>eng(v).init(R.cfg));keep();render()});chip('rn',v=>R.cfg.trous=v);
+  /* un appui sur le nombre de rentrés valide directement la série (Annuler la dernière série pour corriger) */
+  document.querySelectorAll('[data-made]').forEach(b=>b.onclick=()=>{if(b.disabled)return;document.querySelectorAll('[data-made]').forEach(x=>x.disabled=true);b.setAttribute('aria-pressed','true');setTimeout(()=>act(+b.dataset.made),150)});
   document.querySelectorAll('[data-yn]').forEach(b=>b.onclick=()=>act(b.dataset.yn==='1'));
   const note=q('#note');if(note)note.oninput=()=>{R.note=note.value;keep()};
   on('#go',()=>{R.setup=false;if(R.type==='alea')R.cfg.seq=alSeq(R.cfg);R.ps=R.pids.map(()=>eng(R.type).init(R.cfg));keep();render()});
-  on('#val',()=>{if(R.m!=null)act(R.m)});on('#undo',undo);on('#quit',quit);on('#fin',finish);
+  document.querySelectorAll('[data-vw]').forEach(b=>b.onclick=()=>{const v=+b.dataset.vw;R.view=v<0?null:v;render()});
+  document.querySelectorAll('[data-fix]').forEach(b=>b.onclick=()=>fixSeries(+b.dataset.fix));
+  document.querySelectorAll('[data-redo]').forEach(b=>b.onclick=()=>redo(+b.dataset.redo));
+  on('#vback',()=>{R.view=null;render()});
+  const pl=q('.play');if(pl&&!R.setup){let x0=null,y0=null;
+    pl.addEventListener('touchstart',e=>{const t=e.touches[0];x0=t.clientX;y0=t.clientY},{passive:true});
+    pl.addEventListener('touchend',e=>{if(x0==null)return;const t=e.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0;x0=null;
+      if(Math.abs(dx)<60||Math.abs(dy)>Math.abs(dx)*0.7)return;
+      const g=R.ps[R.turn],si=seriesInfo(R.type,g,R.cfg);if(!si||!si.cur||allDone())return;
+      const cur=R.view==null?si.cur:R.view;
+      if(dx>0&&cur>0){R.view=cur-1;render()}            /* vers la droite : série précédente */
+      else if(dx<0&&R.view!=null){R.view=R.view+1>=si.cur?null:R.view+1;render()}},{passive:true})}
+  on('#val',()=>{if(R.m!=null)act(R.m)});on('#undo',undo);on('#quit',quit);on('#fin',finish);on('#resume',()=>{R.stop=false;keep();render()});
+  on('#stop',async()=>{const k=Math.max(...R.ps.map(g=>g.putts.length));if(!await ask(`Arrêter la séance ici ? ${k>1?`Les ${k} séries jouées seront enregistrées`:'La série jouée sera enregistrée'}, les autres ne seront pas jouées.`,{ok:'Arrêter ici',no:'Continuer'}))return;R.stop=true;R.view=null;keep();render()});
 }
 
 /* ---------- confrontation : choix des joueurs et du jeu ---------- */
 let DUEL=null;
 function vDuel(){
   const P=players();
-  return`<h2>Confrontation</h2><p class="muted">2 à 4 joueurs jouent le même jeu à tour de rôle sur ce téléphone. Chacun garde ses propres stats, et le classement s’affiche à la fin.</p><div class="panel">
+  return`<h2>Match</h2><p class="muted">2 à 4 joueurs jouent le même jeu à tour de rôle sur ce téléphone. Chacun garde ses propres stats, et le classement s’affiche à la fin.</p><div class="panel">
     <p class="muted small" style="margin:0 0 6px">Le jeu</p>
-    <div class="chips">${['classique','echelle','jyly1','jyly2','pd','alea','retour'].map(k=>`<button type="button" data-dg="${k}" aria-pressed="${DUEL.g===k}">${esc(EX[k].nom)}</button>`).join('')}</div>
+    <div class="chips">${['classique','echelle','jyly1','pd','alea','retour'].map(k=>`<button type="button" data-dg="${k}" aria-pressed="${DUEL.g===k||(k==='jyly1'&&DUEL.g==='jyly2')}">${esc(EX[k].carte||EX[k].nom)}</button>`).join('')}</div>
     <p class="muted small" style="margin:14px 0 6px">Les joueurs (2 à 4, dans l’ordre où tu les touches)</p>
     <div class="chips">${P.map(p=>{const i=DUEL.p.indexOf(p.id);return`<button type="button" data-dp="${p.id}" aria-pressed="${i>=0}">${i>=0?(i+1)+'. ':''}${esc(p.name)}</button>`}).join('')}</div>
     <div class="row" style="margin-top:10px"><input type="text" id="dnew" placeholder="Nouveau joueur" style="flex:1 1 160px"><button id="dadd">Ajouter</button></div>
@@ -444,153 +770,388 @@ function addPlayer(name){name=(name||'').trim();if(!name){toast('Indique un pré
    progression, puis un jeu « sous pression ». Le contenu s'adapte aux chiffres du joueur sur 30 jours. */
 let PLAN=[];
 function weekStart(){const d=new Date();const k=(d.getDay()+6)%7;d.setDate(d.getDate()-k);return ymd(d)}
+/* ---------- Plan : des ENTRAÎNEMENTS de ~40 min (4 étapes enchaînées), 1 à 3 par semaine ---------- */
+const ENTR='putt-entrainement',ENTR_T=['Échauffement','Travail ciblé','Progression','Sous pression'];
+const putters=(pid)=>{const p=load().players[pid||who()]||{};return p.putters||5};
+const freqOf=(pid)=>{const p=load().players[pid||who()]||{};return p.freq||2};
+const setPl=(k,v)=>{const st=load(),p=st.players[who()];if(!p)return;p[k]=v;p._maj=new Date().toISOString();save(st)};
+const PRESS=['jyly1','pd','retour','alea'];/* jeu « sous pression » : tourne à chaque entraînement */
+const nextObj=(p,cap)=>p==null?null:Math.min(cap,Math.ceil((p+5)/5)*5);
+function planSteps(){const S=sessions(),{by,z}=aggRecent(S),c1x=pc(z.C1X.m,z.C1X.n),c2=pc(z.C2.m,z.C2.n),k=putters();
+  const weakIn=(f,min)=>Object.keys(by).map(Number).filter(d=>f(d)&&by[d].n>=min).sort((a,b)=>pc(by[a].m,by[a].n)-pc(by[b].m,by[b].n))[0];
+  const TR=trend(by),cx=TR?TR.creux.map(c=>c.d):[],cx1=cx.find(isC1X),cx2=cx.find(d=>d>10&&d<=15);
+  const weak1=cx1||weakIn(isC1X,10),weak2=cx2||weakIn(d=>d>10&&d<=15,10),isCx=d=>cx.includes(d);
+  /* objectif du moment, cercle par cercle */
+  const o1=c1x==null?{t:'Faire tes premières séances',f:5}:c1x<60?{t:'Construire les bases',f:5}:c1x<80?{t:'Solidifier',f:7}:{t:'Consolider vers 90 %',f:9};
+  const o2=c2==null?{t:'Découvrir le Cercle 2',f:11}:c2<30?{t:'Découvrir le Cercle 2',f:11}:c2<50?{t:'Progresser',f:12}:{t:'Consolider',f:13};
+  /* le Cercle 2 n'attend pas : 1 entraînement sur 4, sur 3 ou sur 2 selon ton niveau au C1 */
+  const nE=new Set(S.filter(s=>s.extra&&s.extra.entr).map(s=>s.extra.entr.id)).size,jp=PRESS[nE%PRESS.length];
+  const per=c1x==null||c1x<60?4:c1x<80?3:2,onC2=nE%per===per-1;
+  const focus=onC2?(weak2||o2.f):(weak1||o1.f),weak=onC2?weak2:weak1;
+  const ser=v=>Math.max(1,Math.ceil(v/k));
+  const mix=c1x!=null&&c1x>=60;
+  const jeuP=jp==='jyly1'?(c1x!=null&&c1x>=80&&c2!=null&&c2>=40?'jyly2':'jyly1'):jp;
+  const cfgP=jeuP==='pd'?{n:5,go:1}:jeuP==='retour'?{set:mix?'mix':'c1',trous:9,go:1}:jeuP==='alea'?{mode:mix?'mixc':'c1',n:k,s:Math.min(20,Math.max(5,ser(30))),go:1}:{go:1};
+  const isJ=jeuP==='jyly1'||jeuP==='jyly2';/* JYLY = 100 putts : il lui faut 20 min, le travail ciblé est raccourci */
+  const steps=[
+    {t:'Échauffement',min:5,d:`Classique · ${ser(20)} série${ser(20)>1?'s':''} de ${k} à 4 m. Geste lent, vise un maillon précis.`,type:'classique',cfg:{d:4,n:k,s:ser(20),go:1}},
+    {t:'Travail ciblé · '+(onC2?'Cercle 2':'Cercle 1'),min:isJ?10:15,d:`Classique · ${ser(isJ?30:45)} séries de ${k} à ${focus} m${weak?(isCx(weak)?' (un creux dans tes stats)':' (ta distance la plus faible du moment)'):''}.`,type:'classique',cfg:{d:focus,n:k,s:ser(isJ?30:45),go:1}},
+    {t:'Progression',min:10,d:'Échelle · 40 putts depuis 4 m : va chercher ta distance limite.',type:'echelle',cfg:{go:1}},
+    {t:'Sous pression',min:isJ?20:10,d:`${exName(jeuP)}${jeuP==='pd'?' (5 disques par poste)':''}${(jeuP==='retour'||jeuP==='alea')&&mix?' · C1 + C2 court':''} : une partie complète, comme en compétition. Le jeu change à chaque entraînement.`,type:jeuP,cfg:cfgP}];
+  return{steps,c1x,c2,o1,o2,per}}
+/* ---------- Bilan d'un entraînement : chaque étape comparée à tes habitudes d'avant ---------- */
+function entrList(S){const EN={};for(const s of S)if(s.extra&&s.extra.entr){const id=s.extra.entr.id,e=EN[id]=EN[id]||{e:1,id,date:s.date,time:s.time,steps:[],putts:[]};e.steps.push(s);e.putts=e.putts.concat(s.putts);if((s.date+(s.time||''))<(e.date+(e.time||''))){e.date=s.date;e.time=s.time}}
+  const L=Object.values(EN).sort((a,b)=>(b.date+(b.time||'')).localeCompare(a.date+(a.time||'')));L.forEach(e=>{e.steps.sort((a,b)=>a.extra.entr.step-b.extra.entr.step);e.fin=e.steps.some(x=>x.extra.entr.fin)});return L}
+function entrBilan(e){const ids=new Set(e.steps.map(x=>x.id||x)),all=sessions(),before=all.filter(s=>!e.steps.includes(s)&&!(s.extra&&s.extra.entr&&s.extra.entr.id===e.id)&&(s.date+(s.time||''))<=(e.date+(e.time||''))),{by}=aggRecent(before,e.date);
+  const lines=[],good=[],bad=[];const T=tot(e);
+  const cmp=(v,ref,unit,lowBetter)=>{if(ref==null||v==null)return'';const d=unit==='m'?Math.round((v-ref)*10)/10:Math.round(v-ref);if(Math.abs(d)<(unit==='m'?0.5:3))return` <span class="muted">· comme d’habitude</span>`;const up=lowBetter?d<0:d>0;return` <span style="color:${up?'var(--vbout)':'var(--out)'}">· ${up?'▲':'▼'} ${d>0?'+':'−'}${fr(Math.abs(d))}${unit==='m'?' m':unit==='pts'?' pts':unit==='coups'?' coup'+(Math.abs(d)>1?'s':''):' %'} vs ta moyenne</span>`};
+  for(const x of e.steps){const st=x.extra.entr.step,ti=ENTR_T[st]||'Étape',t=tot(x);let r='',note='';
+    if(x.type==='classique'){const d=x.putts[0]&&x.putts[0].d,p=pc(t.m,t.n),ref=by[d]?pc(by[d].m,by[d].n):null;r=`${d} m · <b>${p} %</b> (${t.m}/${t.n})`;note=cmp(p,ref,'%');if(ref!=null){if(p-ref>=5)good.push(`${ti.toLowerCase()} à ${d} m`);else if(p-ref<=-5)bad.push(`${ti.toLowerCase()} à ${d} m`)}}
+    else{const k=gkey(x),prev=before.filter(s=>gkey(s)===k&&s.score!=null),E=eng(x.type)||{};
+      if(x.type==='echelle'){const sc=x.score,z=zoneCrit(x.putts),avg=L=>L.length?L.reduce((a,v)=>a+v,0)/L.length:null;
+        const M=prev.map(s=>s.score),Z=prev.map(s=>zoneCrit(s.putts)).filter(v=>v!=null);
+        const recM=M.length&&sc>Math.max(...M),recZ=Z.length&&z!=null&&z>Math.max(...Z),aM=avg(M),aZ=avg(Z);
+        const nr=` <span style="color:var(--vbout)">· nouveau record !</span>`;
+        const TG=trend(by);r=`Max : <b>${sc} m</b>${recM?nr:cmp(sc,aM,'m')}<br>Zone critique : <b>${z!=null?'≈ '+fr(z)+' m':'–'}</b>${z==null?'':recZ?nr:cmp(z,aZ,'m')}${TG&&!TG.bas&&!TG.haut?`<br><span class="muted">Ta zone critique habituelle : ≈ ${fr(TG.d)} m</span>`:''}`;
+        if(recM)good.push('record de distance max à l’Échelle');else if(aM!=null&&sc<aM-1)bad.push('distance max à l’Échelle');
+        if(recZ)good.push('record de zone critique');else if(aZ!=null&&z!=null&&z>=aZ+0.5)good.push('zone critique plus loin');else if(aZ!=null&&z!=null&&z<=aZ-0.5)bad.push('zone critique à l’Échelle')}
+      else{const rel=s=>E.low&&s.extra&&s.extra.holes?s.score-2*s.extra.holes.length:s.score,v=rel(x),av=prev.length?prev.reduce((a,s)=>a+rel(s),0)/prev.length:null,best=prev.length?(E.low?Math.min(...prev.map(rel)):Math.max(...prev.map(rel))):null;
+        r=`<b>${E.low?relTxt(v):(E.fmt?E.fmt(x.score):x.score)}</b>`;const rec=best!=null&&(E.low?v<best:v>best);note=rec?` <span style="color:var(--vbout)">· nouveau record !</span>`:cmp(v,av,E.low?'coups':'pts',!!E.low);
+        if(rec)good.push('record en '+exName(x.type));else if(av!=null&&(E.low?v>av+1:v<av*0.9))bad.push(exName(x.type))}}
+    lines.push(`<div class="step" style="grid-template-columns:34px 1fr"><span class="n">${st+1}</span><div><b>${esc(ti)} · ${esc(exName(x.type))}</b><span>${r}${note}</span></div></div>`)}
+  const msg=good.length&&!bad.length?`Très bon entraînement : ${good.join(', ')}.`:good.length?`Points forts : ${good.join(', ')}.<br>À retravailler : ${bad.join(', ')}.`:bad.length?`Entraînement plus difficile sur : ${bad.join(', ')}. Ça arrive, l’important est la régularité.`:before.length?'Entraînement dans tes habitudes : continue comme ça.':'Premier entraînement : il servira de référence pour les prochains bilans.';
+  return`<p class="small muted" style="margin:0 0 6px">${dfr(e.date)} · ${T.n} putts · ${pcs(T.m,T.n)} de réussite${e.fin?'':' · arrêté avant la fin'}</p>${lines.join('')}<div class="note" style="margin-top:10px"><b>À retenir</b><br>${msg}</div>`}
+function curEntr(){const e=BUD.read(ENTR,null);return e&&e.pid===who()?e:null}
+function startStep(e){const st=e.steps[e.step];if(!st)return;start(st.type,{...st.cfg},{entr:{id:e.id,step:e.step}})}
 function vPlan(){
-  const S=sessions(),recent=S.filter(s=>(Date.now()-new Date(s.date+'T12:00:00'))/864e5<=30);
-  const {by,z}=agg(recent),c1x=pc(z.C1X.m,z.C1X.n),c2=pc(z.C2.m,z.C2.n);
-  const ws=weekStart(),done=S.filter(s=>s.date>=ws).length;
-  const weak=Object.keys(by).map(Number).filter(d=>isC1X(d)&&by[d].n>=10).sort((a,b)=>pc(by[a].m,by[a].n)-pc(by[b].m,by[b].n))[0];
-  let niveau,focus,jeu;
-  if(c1x==null){niveau='Pas encore assez de données';focus=5;jeu='jyly1'}
-  else if(c1x<60){niveau='Construire les bases au Cercle 1';focus=weak||5;jeu='jyly1'}
-  else if(c1x<80){niveau='Solidifier le Cercle 1';focus=weak||7;jeu='jyly1'}
-  else{niveau='Cercle 1 solide : place au Cercle 2';focus=weak||9;jeu=(c2!=null&&c2>=40)?'jyly2':'jyly1'}
-  const wk=Math.floor((new Date(ws)-new Date('2026-01-05'))/6048e5),jeuSemaine=[jeu,'pd','retour'][wk%3];
-  PLAN=[
-    {t:'Échauffement',d:'Classique · 2 séries de 10 disques à 4 m. Geste lent, vise un maillon précis.',btn:['classique',{d:4,n:10,s:2,go:1}],min:5},
-    {t:'Travail ciblé',d:`Classique · 6 séries de 5 disques à ${focus} m${weak?' (ta distance la plus faible du moment)':''}.`,btn:['classique',{d:focus,n:5,s:6,go:1}],min:10},
-    {t:'Progression',d:'Échelle · départ à 4 m, 20 putts : va chercher ta distance limite.',btn:['echelle',{start:4,total:20,go:1}],min:8},
-    {t:'Sous pression',d:`${exName(jeuSemaine)}${jeuSemaine==='pd'?' (5 disques)':''} : une partie complète, comme en compétition. Le jeu change chaque semaine (JYLY, Premier & dernier, Putting golf).`,btn:[jeuSemaine,jeuSemaine==='pd'?{n:5}:jeuSemaine==='retour'?{set:c1x!=null&&c1x>=80?'mix':'c1'}:{}],min:10}
-  ];
+  const S=sessions(),ws=weekStart(),wk=S.filter(s=>s.date>=ws),k=putters(),f=freqOf(),P=load().players[who()]||{};
+  const doneE=new Set(wk.filter(s=>s.extra&&s.extra.entr&&s.extra.entr.fin).map(s=>s.extra.entr.id)).size,libres=wk.filter(s=>!(s.extra&&s.extra.entr)).length;
+  const {steps,c1x,c2,o1,o2,per}=planSteps(),e=curEntr(),ST=e?e.steps:steps;
   return`<h2>Plan de la semaine · ${esc(pname(who()))}</h2>
-  <div class="panel"><div class="row" style="justify-content:space-between"><b>${done} séance${done>1?'s':''} cette semaine</b><span class="muted small">objectif : 3 séances de 25 à 35 min</span></div>
-    <div class="week">${[0,1,2].map(i=>`<i class="${i<done?'on':''}"></i>`).join('')}</div>
-    <p class="small" style="margin:10px 0 0">Niveau du moment : <b>${esc(niveau)}</b>${c1x!=null?` · C1X sur 30 jours : <b>${c1x} %</b>`:''}${c2!=null?` · C2 : <b>${c2} %</b>`:''}</p>
-    ${c1x!=null?`<p class="small muted" style="margin:4px 0 0">Prochain objectif : <b>${Math.min(95,Math.ceil((c1x+5)/5)*5)} %</b> au C1X. Les meilleurs joueurs visent environ 90 % de réussite dans le cercle.</p>`:'<p class="small muted" style="margin:4px 0 0">Fais quelques séances : le plan s’adaptera à tes chiffres.</p>'}</div>
-  <div class="panel"><h3>Une séance type</h3>
-    ${PLAN.map((s,i)=>`<div class="step"><span class="n">${i+1}</span><div><b>${esc(s.t)} · ${s.min} min</b><span>${esc(s.d)}</span></div><button data-plan="${i}">Lancer</button></div>`).join('')}
-  </div>
+  <div class="panel"><div class="row" style="justify-content:space-between"><b>${doneE} entraînement${doneE>1?'s':''} sur ${f} cette semaine</b>${libres?`<span class="muted small">+ ${libres} séance${libres>1?'s':''} libre${libres>1?'s':''}</span>`:''}</div>
+    <div class="week">${Array.from({length:f},(_,i)=>`<i class="${i<doneE?'on':''}"></i>`).join('')}</div>
+    <h4 class="lvh">Niveau du moment</h4><div class="lv">
+      <div><span>Cercle 1 (4 à 10 m)</span><b>${c1x!=null?c1x+' %':'–'}</b></div>
+      ${(()=>{const q=trend(aggRecent(sessions()).by);return q?`<div><span>Zone critique</span><b>${q.bas?'< ':q.haut?'> ':'≈ '}${fr(q.d)} m</b></div>`:''})()}
+      <div class="ob"><div class="kv"><span>Cercle 2 (11 à 20 m)</span><b>${c2!=null?c2+' %':'–'}</b></div><span class="nt">Calculé sur tes 30 derniers jours (au moins 20 putts par distance).</span></div></div>
+    <h4 class="lvh">Objectif du moment</h4><div class="lv">
+      <div class="ob"><b>Cercle 1 : ${esc(o1.t)}</b>${c1x!=null?`<span>Prochain objectif au C1 : <b>${nextObj(c1x,95)} %</b></span>`:''}<span class="nt">Les meilleurs joueurs visent environ 90&nbsp;% dans le Cercle 1.</span></div>
+      <div class="ob"><b>Cercle 2 : ${esc(o2.t)}</b>${c2!=null?`<span>Prochain objectif : <b>${nextObj(c2,75)} %</b></span>`:''}<span class="nt">Le travail ciblé porte sur le Cercle 2 un entraînement sur ${per}.</span></div></div></div>
+  ${(()=>{const L=entrList(S).filter(x=>x.fin);return!e&&L.length?`<div class="panel"><h3>Bilan de ton dernier entraînement</h3>${entrBilan(L[0])}</div>`:''})()}
+  <div class="panel"><h3>${e?'Ton entraînement en cours':'Ton prochain entraînement'} · ${ST.reduce((a,x)=>a+x.min,0)} min</h3>
+    ${ST.map((st,i)=>{const dn=e&&i<e.step,cur=e&&i===e.step;return`<div class="step${dn?' ok':''}${cur?' cur':''}"><span class="n">${dn?'✓':i+1}</span><div><b>${esc(st.t)} · ${st.min} min</b><span>${esc(st.d)}</span></div></div>`}).join('')}
+    <div class="row" style="margin-top:14px">${e?`<button class="pri" data-entr="go">Lancer l’étape ${e.step+1} : ${esc(ST[e.step].t)}</button><button class="ghost" data-entr="stop">Arrêter l’entraînement</button>`:`<button class="pri" data-entr="new">Commencer l’entraînement</button>`}</div>
+    <p class="muted small" style="margin:8px 0 0">Les 4 étapes s’enchaînent : à la fin de chacune, l’appli te ramène ici pour lancer la suivante. Pour un exercice isolé, passe par S’entraîner.</p></div>
+  <div class="panel"><h3>Tes réglages</h3>
+    <p class="muted small" style="margin:0 0 6px">Entraînements par semaine</p>
+    <div class="chips">${[1,2,3].map(n=>`<button type="button" data-freq="${n}" aria-pressed="${f===n}">${n}</button>`).join('')}</div>
+    <p class="muted small" style="margin:14px 0 6px">Nombre de putters${P.putters?'':' <b>(à régler)</b>'}</p>
+    <div class="chips">${[1,2,3,4,5,6,7,8,10].map(n=>`<button type="button" data-putters="${n}" aria-pressed="${P.putters===n}">${n}</button>`).join('')}</div>
+    <p class="muted small" style="margin:8px 0 0">Les séries de tes entraînements se font avec ce nombre de disques. JYLY et First & Last gardent 5 putts par poste : avec moins de 5 putters, lance en deux fois.</p></div>
   <div class="panel"><h3>Les bons réflexes</h3><ul class="small" style="padding-left:18px;margin:0">
     <li>Du <b>volume au Cercle 1</b> : ce sont les putts qui font gagner ou perdre une partie.</li>
     <li>Au <b>Cercle 2</b>, des gestes engagés, et on suit son pourcentage de réussite.</li>
     <li>Un <b>rituel avant chaque putt</b> (respiration, cible, geste), le même à l’entraînement qu’en partie.</li>
     <li>Note tes <b>ratés</b> dans la remarque de séance (« raté à gauche à 8 m, bras tiré ») pour repérer ce qui revient.</li>
-    <li>Finis par un <b>jeu sous pression</b>, ou une <b>confrontation</b> avec un copain.</li></ul>
+    <li>Finis par un <b>jeu sous pression</b>, ou un <b>match</b> contre un copain.</li></ul>
     <p class="ref" style="margin:10px 0 0">Inspiré de routines d’entraînement publiées (Leyland Disc Golf, Disc Golf Academy, Ultiworld) et du jeu JYLY de Markus Lindqvist.</p></div>`;
 }
-function bindPlan(){document.querySelectorAll('[data-plan]').forEach(b=>b.onclick=()=>{const st=PLAN[+b.dataset.plan];if(st)start(st.btn[0],st.btn[1])})}
+function bindPlan(){
+  document.querySelectorAll('[data-freq]').forEach(b=>b.onclick=()=>{setPl('freq',+b.dataset.freq);render()});
+  document.querySelectorAll('[data-putters]').forEach(b=>b.onclick=()=>{setPl('putters',+b.dataset.putters);render()});
+  document.querySelectorAll('[data-entr]').forEach(b=>b.onclick=async()=>{const a=b.dataset.entr;
+    if(a==='new'){const e={id:BUD.uid('e'),pid:who(),date:today(),step:0,steps:planSteps().steps};BUD.write(ENTR,e);startStep(e)}
+    else if(a==='go'){const e=curEntr();if(e)startStep(e)}
+    else if(a==='stop'){if(!await ask('Arrêter cet entraînement ? Les étapes déjà faites restent dans tes séances.',{ok:'Arrêter',no:'Continuer'}))return;BUD.remove(ENTR);render()}})}
 
 /* ================= stats ================= */
-let PER=BUD.read('putt-periode','90'),SUB=BUD.read('putt-stats','dist');
-if(!['dist','jeux','evo'].includes(SUB))SUB='dist';
+let PER=BUD.read('putt-periode','90'),SUB=BUD.read('putt-stats','dist');if(!['90','365','all'].includes(PER))PER='90';
+if(!['dist','jeux','match'].includes(SUB))SUB='dist';
 const inPer=s=>PER==='all'||((Date.now()-new Date(s.date+'T12:00:00'))/864e5)<=+PER;
 function agg(S){const by={},z={C1:{n:0,m:0},C1X:{n:0,m:0},C2:{n:0,m:0},all:{n:0,m:0}};
   for(const s of S)for(const p of s.putts){if(p.b)continue;/* putt de retour : distance estimée, hors stats par distance */const d=p.d;by[d]=by[d]||{n:0,m:0};by[d].n+=p.n;by[d].m+=p.m;
-    const Z=zone(d);if(z[Z]){z[Z].n+=p.n;z[Z].m+=p.m}if(isC1X(d)){z.C1X.n+=p.n;z.C1X.m+=p.m}z.all.n+=p.n;z.all.m+=p.m}
+    const Z=zone(d);if(z[Z]){z[Z].n+=p.n;z[Z].m+=p.m}if(isC1X(d)){z.C1X.n+=p.n;z.C1X.m+=p.m}if(Z!=='P'){z.all.n+=p.n;z.all.m+=p.m}}
   return{by,z}}
+/* niveau actuel : tes 30 derniers jours ; si une distance a moins de 20 putts sur 30 jours, on complète avec tes putts précédents à cette distance */
+const RECENT_J=30,RECENT_MIN=20,RECENT='30 derniers jours';
+const jMoins=(ref,n)=>{const d=new Date((ref||today())+'T12:00:00');d.setDate(d.getDate()-n);return ymd(d)};
+function aggRecent(S,ref){const lim=jMoins(ref,RECENT_J),by={},z={C1:{n:0,m:0},C1X:{n:0,m:0},C2:{n:0,m:0},all:{n:0,m:0}};
+  for(const s of S){const inW=s.date>=lim;for(const p of s.putts.slice().reverse()){if(p.b)continue;const d=p.d;by[d]=by[d]||{n:0,m:0};if(!inW&&by[d].n>=RECENT_MIN)continue;by[d].n+=p.n;by[d].m+=p.m;if(!inW)by[d].old=(by[d].old||0)+p.n}}
+  for(const d in by){const v=by[d],Z=zone(+d);if(z[Z]){z[Z].n+=v.n;z[Z].m+=v.m}if(isC1X(+d)){z.C1X.n+=v.n;z.C1X.m+=v.m}if(Z!=='P'){z.all.n+=v.n;z.all.m+=v.m}}
+  return{by,z}}
+/* Forme du jour : ta dernière journée comparée à tes habitudes aux mêmes distances (avant ce jour) */
+function formeJour(S){const D=S.find(s=>s.putts.some(p=>!p.b&&p.d>=4));if(!D)return null;const day=D.date;
+  const avant=S.filter(s=>s.date<day),{by}=aggRecent(avant,day);let n=0,m=0,att=0,nc=0;
+  for(const s of S.filter(s=>s.date===day))for(const p of s.putts){if(p.b||p.d<4)continue;n+=p.n;m+=p.m;const h=by[p.d];if(h&&h.n>=5){nc+=p.n;att+=p.n*h.m/h.n}}
+  if(!n)return null;const mc=S.filter(s=>s.date===day).reduce((a,s)=>a+s.putts.filter(p=>!p.b&&p.d>=4&&by[p.d]&&by[p.d].n>=5).reduce((b,p)=>b+p.m,0),0);
+  return{day,n,m,ok:nc>=10,real:nc?Math.round(mc/nc*100):null,att:nc?Math.round(att/nc*100):null,nc}}
 const zc=d=>d<=10?'var(--c1)':'var(--c2)';
+/* histogramme vertical : réussite par distance d'un cercle (couleur selon le niveau) */
+const lvl=p=>p>=90?'var(--vbout)':p>=70?'var(--vclair)':p>=50?'#9aa3a0':p>=30?'var(--rclair)':'var(--out,#c9524d)';
+function vbars(by,ba,ds){const TR=trend(by),CX=new Set(TR?TR.creux.map(c=>c.d):[]);if(!ds.length)return'<p class="muted small">Aucun putt dans ce cercle pour l’instant.</p>';
+  return`<div class="vb">${ds.map((d,j)=>{const v=by[d],a=ba[d],p=pc(v.m,v.n),pa=pc(a.m,a.n),h=Math.max(p,2),out=p<25,dk=p>=30&&p<90,pos=j===0?' l':j===ds.length-1?' r':'';return`<button type="button" class="vc" data-vc aria-label="${d} m : ${p} % sur tes 30 derniers jours, ${pa} % depuis le début"><span class="vt${CX.has(d)?' cx':''}"><i style="height:${h}%;background:${lvl(p)}">${out?'':`<span class="vp${dk?' dk':''}">${p}%</span>`}</i>${out?`<span class="vp ext" style="bottom:${h}%">${p}%</span>`:''}<span class="vm" style="bottom:${Math.max(pa,1)}%"></span><span class="vn${pos}" style="bottom:calc(${Math.max(h,pa)}% + ${out?40:6}px)">30 derniers jours : <b>${v.m}/${v.n}</b> · ${p} %${v.old?`<br><span style="opacity:.8">dont ${v.old} putts plus anciens</span>`:''}<br>Depuis le début : <b>${a.m}/${a.n}</b> · ${pa} %${CX.has(d)?`<br><b>Creux</b> : ta tendance prévoit ${Math.round(TR.fit(d)*100)} %`:''}</span></span><span class="vd">${d} m${v.old?'<sup>*</sup>':''}</span></button>`}).join('')}</div>`}
 function lineChart(series,{yMax=100,unit=' %',labels}){
-  const W=640,H=230,L=40,Rr=10,T=12,B=30,iw=W-L-Rr,ih=H-T-B,nx=labels.length;
+  const W=320,H=190,L=30,Rr=14,T=10,B=24,iw=W-L-Rr,ih=H-T-B,nx=labels.length;
   const X=i=>L+(nx<2?iw/2:i*iw/(nx-1)),Y=v=>T+ih-(v/yMax)*ih;
-  let g='';for(let k=0;k<=4;k++){const v=yMax*k/4,y=Y(v);g+=`<line x1="${L}" x2="${W-Rr}" y1="${y}" y2="${y}" stroke="var(--line)"/><text x="${L-6}" y="${y+4}" text-anchor="end" font-size="11" fill="var(--mute)">${Math.round(v)}</text>`}
-  const step=Math.ceil(nx/8);labels.forEach((l,i)=>{if(i%step===0||i===nx-1)g+=`<text x="${X(i)}" y="${H-10}" text-anchor="middle" font-size="11" fill="var(--mute)">${esc(l)}</text>`});
-  for(const s of series){const pts=s.v.map((v,i)=>v==null?null:[X(i),Y(Math.min(v,yMax))]);let d='',pen=false;
+  let g='';for(let k=0;k<=4;k++){const v=yMax*k/4,y=Y(v);g+=`<line x1="${L}" x2="${W-Rr}" y1="${y}" y2="${y}" stroke="var(--line)"/><text x="${L-6}" y="${y+4}" text-anchor="end" font-size="10.5" fill="var(--mute)">${Math.round(v)}</text>`}
+  const step=Math.ceil(nx/4);labels.forEach((l,i)=>{if((nx-1-i)%step===0)g+=`<text x="${X(i)}" y="${H-6}" text-anchor="${nx>1&&i===0?'start':nx>1&&i===nx-1?'end':'middle'}" font-size="10.5" fill="var(--mute)">${esc(l)}</text>`});
+  series.forEach((s,si)=>{const pts=s.v.map((v,i)=>v==null?null:[X(i),Y(Math.min(v,yMax))]);let d='',pen=false;
     pts.forEach(p=>{if(!p){pen=false;return}d+=(pen?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1);pen=true});
-    g+=`<path d="${d}" fill="none" stroke="${s.c}" stroke-width="2.5" stroke-linejoin="round"/>`+pts.map((p,i)=>p?`<circle cx="${p[0]}" cy="${p[1]}" r="3.5" fill="${s.c}"><title>${esc(s.n)} · ${esc(labels[i])} : ${fr(s.v[i])}${unit}</title></circle>`:'').join('')}
-  return`<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(series.map(s=>s.n).join(', '))}">${g}</svg><div class="legend">${series.map(s=>`<span><i style="background:${s.c}"></i>${esc(s.n)}</span>`).join('')}</div>`;
+    g+=`<g data-s="${si}"><path d="${d}" fill="none" stroke="${s.c}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>`+pts.map((p,i)=>p?`<circle cx="${p[0]}" cy="${p[1]}" r="3.6" fill="${s.c}" stroke="var(--panel)" stroke-width="1.2"><title>${esc(s.n)} · ${esc(labels[i])} : ${fr(s.v[i])}${unit}</title></circle>`:'').join('')+'</g>'});
+  return`<div class="chw"><svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(series.map(s=>s.n).join(', '))}">${g}</svg><div class="legend">${series.map((s,si)=>series.length>1?`<button type="button" data-s="${si}"><i style="background:${s.c}"></i>${esc(s.n)}</button>`:`<span><i style="background:${s.c}"></i>${esc(s.n)}</span>`).join('')}</div></div>`;
 }
-const GLIST=['alea-c1','alea-c2','alea-mix','retour','jyly1','jyly2','pd5','pd10','echelle'];
-function vStats(){
-  const S=sessions().filter(inPer);
-  const per=`<div class="chips" style="margin:0 0 10px">${[['30','30 jours'],['90','3 mois'],['365','12 mois'],['all','Tout']].map(([k,l])=>`<button type="button" data-per="${k}" aria-pressed="${PER===k}">${l}</button>`).join('')}</div>`;
-  const sub=`<div class="subtabs">${[['dist','Distances'],['jeux','Jeux'],['evo','Évolution']].map(([k,l])=>`<button type="button" data-sub="${k}" aria-pressed="${SUB===k}">${l}</button>`).join('')}</div>`;
-  let h=`<h2>Stats · ${esc(pname(who()))}</h2>${sub}${per}`;
-  if(!S.length)return h+`<div class="panel empty">Aucune séance de ${esc(pname(who()))} sur cette période.</div>`;
-  if(SUB==='dist'){
-    const {by,z}=agg(S);
-    h+=`<div class="tiles">
-      <div class="tile c1"><div class="l">Cercle 1 (≤ 10 m)</div><div class="v">${pcs(z.C1.m,z.C1.n)}</div><div class="s">${z.C1.m}/${z.C1.n} putts</div></div>
-      <div class="tile c1"><div class="l">C1X (3 à 10 m)</div><div class="v">${pcs(z.C1X.m,z.C1X.n)}</div><div class="s">sans les putts « donnés » de moins de 3 m</div></div>
-      <div class="tile c2"><div class="l">Cercle 2 (10 à 20 m)</div><div class="v">${pcs(z.C2.m,z.C2.n)}</div><div class="s">${z.C2.m}/${z.C2.n} putts</div></div>
-      <div class="tile"><div class="l">Volume</div><div class="v">${z.all.n}</div><div class="s">putts en ${S.length} séance${S.length>1?'s':''}</div></div></div>`;
-    const ds=Object.keys(by).map(Number).sort((a,b)=>a-b);
-    h+=`<div class="panel"><h3>Réussite par distance</h3><p class="muted small" style="margin:-4px 0 10px">Tous exercices confondus · <span style="color:var(--c1);font-weight:600">■ Cercle 1</span> <span style="color:var(--c2);font-weight:600">■ Cercle 2</span></p><div class="bars">${ds.map(d=>{const v=by[d],p=pc(v.m,v.n);
-      return`<div class="bar"><span class="d">${d} m</span><span class="t"><i style="width:${p}%;background:${zc(d)}"></i></span><span class="p"><b>${p} %</b> · ${v.m}/${v.n}</span></div>`}).join('')}</div></div>`;
-  }
-  if(SUB==='jeux'){
-    const cards=GLIST.map(k=>{const L=S.filter(s=>gkey(s)===k);if(!L.length)return'';
-      if(k==='retour'){const rel=L.map(s=>s.score-(s.extra&&s.extra.par||18)),avg=rel.reduce((a,b)=>a+b,0)/rel.length;
-        return`<div class="gcard"><h4>${GNAME[k]}</h4><div class="v">${relTxt(Math.min(...rel))}</div><div class="s">meilleur score · moyenne ${avg>0?'+':''}${fr(avg)} · dernière ${relTxt(rel[0])} · ${L.length} partie${L.length>1?'s':''}</div></div>`}
+const GLIST=['alea-c1','alea-c2c','alea-c2','alea-mixc','alea-mix','retour','retour18','jyly1','jyly2','pd5','pd10','echelle'];
+
+/* ---------- Stats → Jeux : une tuile par jeu, détail au toucher ---------- */
+const FAM={classique:['classique'],echelle:['echelle'],jyly1:['jyly1','jyly2'],pd:['pd5','pd10'],alea:['alea-c1','alea-c2c','alea-c2','alea-mixc','alea-mix'],retour:['retour','retour18']};
+let GJ=BUD.read('putt-stats-jeu',null);
+function jeuDetail(S,keys){let h='';
+    const cards=keys.map(k=>{const L=S.filter(s=>gkey(s)===k);if(!L.length||k==='classique')return'';
+      if(k.startsWith('retour')){const rel=L.map(s=>s.score-(s.extra&&s.extra.par||18)),avg=rel.reduce((a,b)=>a+b,0)/rel.length;
+        return`<div class="gcard"><h4>${GNAME[k]}</h4><div class="v">${relTxt(Math.min(...rel))}</div><div class="s">meilleur score · moyenne ${relAvg(avg)} · dernière ${relTxt(rel[0])} · ${L.length} partie${L.length>1?'s':''}</div></div>`}
       const sc=L.map(s=>s.score||0),avg=sc.reduce((a,b)=>a+b,0)/sc.length,last=L[0].score||0,u=GUNIT[k];
       if(k.startsWith('alea')){const t=L.reduce((a,s)=>({n:a.n+tot(s).n,m:a.m+tot(s).m}),{n:0,m:0}),rel=L.map(s=>s.extra&&s.extra.max?Math.round(100*s.score/s.extra.max):null).filter(v=>v!=null);
         return`<div class="gcard"><h4>${GNAME[k]}</h4><div class="v">${Math.max(...rel)} %</div><div class="s">meilleur score en % du maximum · moyenne ${fr(rel.reduce((a,b)=>a+b,0)/rel.length)} % · réussite ${pcs(t.m,t.n)} · ${L.length} partie${L.length>1?'s':''}</div></div>`}
-      return`<div class="gcard"><h4>${GNAME[k]}</h4><div class="v">${Math.max(...sc)}<span style="font-size:17px">${u}</span></div><div class="s">record${GMAX[k]?' '+GMAX[k]:''} · moyenne ${fr(avg)}${u} · dernière ${last}${u} · ${L.length} partie${L.length>1?'s':''}</div></div>`}).join('');
-    h+=cards?`<div class="tiles" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr))">${cards}</div>`:'<p class="muted">Aucun jeu à score sur la période (JYLY, Premier & dernier, Échelle).</p>';
-    const D=S.filter(s=>s.extra&&s.extra.duel);
-    if(D.length){const w=D.filter(s=>s.extra.duel.rang===1).length;
-      h+=`<div class="panel"><h3>Confrontations</h3><p style="margin:0"><b>${D.length}</b> jouée${D.length>1?'s':''} · <b>${w}</b> gagnée${w>1?'s':''} (${pc(w,D.length)} %)</p>
-      <table class="series"><thead><tr><th>Date</th><th>Jeu</th><th>Adversaires</th><th>Rang</th></tr></thead><tbody>${D.slice(0,10).map(s=>`<tr><td>${dfr(s.date)}</td><td>${esc(exName(s.type))}</td><td>${esc(s.extra.duel.joueurs.filter(n=>n!==pname(who())).join(', '))}</td><td>${s.extra.duel.rang===1?'🏆':s.extra.duel.rang}</td></tr>`).join('')}</tbody></table></div>`}
+      const zs=k==='echelle'?L.slice(0,5).map(s=>zoneCrit(s.putts)).filter(v=>v!=null):[];
+      if(k==='echelle'){const zm=zs.length?zs.reduce((a,b)=>a+b,0)/zs.length:null;
+        return`<div class="gcard"><h4>${GNAME[k]}</h4><div class="duo" style="margin:4px 0 6px"><div><small>Record</small><b>${Math.max(...sc)} m</b></div><div><small>Zone critique</small><b>${zm!=null?'≈ '+fr(zm)+' m':'–'}</b><span>${zs.length>1?'moyenne des '+zs.length+' dernières':zs.length?'dernière partie':''}</span></div></div><div class="s">dernière ${last} m · ${L.length} partie${L.length>1?'s':''}</div></div>`}
+      return`<div class="gcard"><h4>${GNAME[k]}</h4><div class="v">${Math.max(...sc)}<span style="font-size:17px">${u}</span></div><div class="s">record${GMAX[k]?' '+GMAX[k]:''} · moyenne ${fr(avg)}${u} · dernière ${last}${u} · ${L.length} partie${L.length>1?'s':''}${zs.length?`<br><b style="color:var(--ink)">Zone critique ≈ ${fr(zs.reduce((a,b)=>a+b,0)/zs.length)} m</b> (moyenne des ${zs.length>1?zs.length+' dernières parties':'dernière partie'})`:''}</div></div>`}).join('');
+    h+=cards?`<div class="tiles" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr))">${cards}</div>`:'';
     const RT=S.filter(s=>s.type==='retour');
-    if(RT.length){const f={n:0,m:0},b={n:0,m:0},bd={};let one=0,holes=0;
-      for(const s of RT){for(const p of s.putts){const o=p.k==='retour'?b:f;o.n++;o.m+=p.m;if(p.k==='retour'){const B=RT_BANDS.find(x=>x[0]===p.b),k=B?B[1]+' ('+B[2]+')':(p.d<=2?'Tout près (≤ 2 m)':p.d<=5?'Court (3 à 5 m)':p.d<=10?'Moyen (6 à 10 m)':'Long (plus de 10 m)');bd[k]=bd[k]||{n:0,m:0};bd[k].n++;bd[k].m+=p.m}}
-        if(s.extra&&s.extra.holes){holes+=s.extra.holes.length;one+=s.extra.holes.filter(h=>h===1).length}}
-      h+=`<div class="panel"><h3>Putting golf : le putt de retour</h3><p class="muted small" style="margin:-4px 0 10px">Le putt après un raté, celui qui évite le bogey.</p>
-        <div class="tiles"><div class="tile"><div class="l">Premier putt</div><div class="v">${pcs(f.m,f.n)}</div><div class="s">${f.m}/${f.n} rentrés du premier coup</div></div>
-        <div class="tile"><div class="l">Putt de retour</div><div class="v">${pcs(b.m,b.n)}</div><div class="s">${b.m}/${b.n} rentrés</div></div>
-        <div class="tile"><div class="l">Postes en 1 coup</div><div class="v">${pcs(one,holes)}</div><div class="s">${one}/${holes} postes (« birdies »)</div></div></div>
-        ${Object.keys(bd).length?`<div class="bars">${RT_BANDS.map(B=>B[1]+' ('+B[2]+')').filter(k=>bd[k]).map(k=>{const v=bd[k],p=pc(v.m,v.n);return`<div class="bar" style="grid-template-columns:150px 1fr 92px"><span class="d">${k}</span><span class="t"><i style="width:${p}%;background:var(--putt)"></i></span><span class="p"><b>${p} %</b> · ${v.m}/${v.n}</span></div>`}).join('')}</div>`:''}</div>`}
+    if(RT.length)h+=rtAnalyse(RT);
     const P=S.filter(s=>s.type==='pd');
     if(P.length){const r={premier:{n:0,m:0},milieu:{n:0,m:0},dernier:{n:0,m:0}};for(const s of P)for(const p of s.putts)if(r[p.k]){r[p.k].n++;r[p.k].m+=p.m}
-      h+=`<div class="panel"><h3>Premier & dernier : sous pression ?</h3><p class="muted small" style="margin:-4px 0 10px">Réussite selon le rang du putt dans la série. Si le premier ou le dernier est nettement plus bas que les autres, c’est la pression qui coûte des points.</p><div class="bars">${[['premier','1er putt'],['milieu','Putts du milieu'],['dernier','Dernier putt']].map(([k,l])=>{const v=r[k],p=pc(v.m,v.n);return`<div class="bar" style="grid-template-columns:110px 1fr 92px"><span class="d">${l}</span><span class="t"><i style="width:${p||0}%;background:var(--putt)"></i></span><span class="p"><b>${p==null?'–':p+' %'}</b> · ${v.m}/${v.n}</span></div>`}).join('')}</div></div>`}
+      h+=`<div class="panel"><h3>First & Last : sous pression ?</h3><p class="muted small" style="margin:-4px 0 10px">Réussite selon le rang du putt dans la série. Si le premier ou le dernier est nettement plus bas que les autres, c’est la pression qui coûte des points.</p><div class="bars">${[['premier','1er putt'],['milieu','Putts du milieu'],['dernier','Dernier putt']].map(([k,l])=>{const v=r[k],p=pc(v.m,v.n);return`<div class="bar" style="grid-template-columns:110px 1fr 92px"><span class="d">${l}</span><span class="t"><i style="width:${p||0}%;background:var(--putt)"></i></span><span class="p"><b>${p==null?'–':p+' %'}</b> · ${v.m}/${v.n}</span></div>`}).join('')}</div></div>`}
     const C=S.filter(s=>s.type==='classique');
     if(C.length){const byD={};for(const s of C)for(const p of s.putts){byD[p.d]=byD[p.d]||{n:0,m:0};byD[p.d].n+=p.n;byD[p.d].m+=p.m}
       h+=`<div class="panel"><h3>Classique</h3><table class="series"><thead><tr><th>Distance</th><th>Putts</th><th>Réussite</th></tr></thead><tbody>${Object.keys(byD).map(Number).sort((a,b)=>a-b).map(d=>`<tr><td>${d} m</td><td>${byD[d].n}</td><td>${pcs(byD[d].m,byD[d].n)}</td></tr>`).join('')}</tbody></table></div>`}
-  }
-  if(SUB==='evo'){
+  
+  const SS=S.slice().reverse();let ch='';{let h='';
+    /* évolution : moyenne de chaque mois */
+    const byM=(L,f)=>{const ms=[...new Set(L.map(s=>s.date.slice(0,7)))].sort();return{labels:ms.map(m=>MOIS[+m.slice(5)-1]+' '+m.slice(2,4)),v:ms.map(m=>{const x=L.filter(s=>s.date.startsWith(m)).map(f).filter(v=>v!=null);return x.length?Math.round(10*x.reduce((a,b)=>a+b,0)/x.length)/10:null})}};
+    const pan=(k,sub,ser,o)=>`<div class="panel"><h3>${GNAME[k]} : moyenne par mois</h3>${sub?`<p class="muted small" style="margin:-4px 0 6px">${sub}</p>`:''}${lineChart(ser,o)}</div>`;
+    for(const k of keys){const L=SS.filter(s=>gkey(s)===k);if(!L.length||k==='classique')continue;
+      if(k.startsWith('alea')){const m=byM(L,s=>s.extra&&s.extra.max?100*s.score/s.extra.max:null);h+=pan(k,'Score en % du maximum possible.',[{n:'Moyenne du mois',c:'var(--putt)',v:m.v}],{labels:m.labels});continue}
+      if(k.startsWith('retour')){const m=byM(L,s=>s.score-(s.extra&&s.extra.par||18)+10);h+=pan(k,'Score par rapport au par (10 = par ; plus bas = mieux).',[{n:'Moyenne du mois (10 = par)',c:'var(--putt)',v:m.v}],{yMax:Math.max(20,Math.max(...m.v.filter(x=>x!=null))+2),unit:'',labels:m.labels});continue}
+      if(k==='echelle'){const r=byM(L,s=>s.score||0),z=byM(L,s=>zoneCrit(s.putts));h+=pan(k,'Distance max et zone critique de la partie.',[{n:'Distance max',c:'var(--putt)',v:r.v},{n:'Zone critique',c:'var(--c1)',v:z.v}],{yMax:Math.max(10,Math.max(...r.v.filter(x=>x!=null))+2),unit:' m',labels:r.labels});continue}
+      const m=byM(L,s=>s.score||0),mx=Math.max(...m.v.filter(x=>x!=null)),top=k.startsWith('pd')?pdMax(k==='pd10'?10:5):Math.max(200,Math.ceil(mx/100)*100);
+      h+=pan(k,'',[{n:'Moyenne du mois',c:'var(--putt)',v:m.v}],{yMax:top,unit:GUNIT[k],labels:m.labels})}
+  ch=h}
+  if(ch)h+=`<h3 style="margin:22px 0 8px">Évolution</h3>`+ch;
+  return h}
+function vJeux(S){
+  const fams=Object.keys(FAM).filter(f=>S.some(s=>famJeu(s.type)===f));
+  if(GJ&&fams.includes(GJ)){const L=S.filter(s=>famJeu(s.type)===GJ);
+    return`<div class="row" style="align-items:center;gap:10px;margin:0 0 10px"><button class="ghost" id="gjBack">← Tous les jeux</button><h3 style="margin:0">${esc(EX[GJ].carte||EX[GJ].nom)}</h3></div>`+jeuDetail(L,FAM[GJ])}
+  let h=`<div class="ex">${fams.map(f=>`<div class="excw"><button class="exc gt" data-gj="${f}"><b>${esc(EX[f].carte||EX[f].nom)}<span class="chev" aria-hidden="true">›</span></b>${bestLine(f,S)}</button></div>`).join('')}</div>`;
+  return h}
+/* ---------- Stats → Match : bilan des matchs, par jeu et par adversaire ---------- */
+/* Putting golf : où te laissent tes ratés, et est-ce que ça te coûte des coups ? */
+const RT_G=[[3,5],[6,7],[8,10],[11,15],[16,20]];
+function rtAnalyse(RT,gen){const f={n:0,m:0},b={n:0,m:0},bd={};let one=0,holes=0;
+  const G=RT_G.map(([lo,hi])=>({lo,hi,n:0,rate:0,far:0,sv:0,farMiss:0}));
+  const near={n:0,m:0},far={n:0,m:0};
+  for(const s of RT){let cur=null;
+    for(const p of s.putts){const o=p.k==='retour'?b:f;o.n++;o.m+=p.m;
+      if(p.k==='retour'){const B=RT_BANDS.find(x=>x[0]===p.b),k=B?B[1]+' ('+B[2]+')':(p.d<=2?'Tout près (≤ 2 m)':p.d<=5?'Court (3 à 5 m)':p.d<=10?'Moyen (6 à 10 m)':'Long (plus de 10 m)');bd[k]=bd[k]||{n:0,m:0};bd[k].n++;bd[k].m+=p.m}
+      if(p.k!=='retour'){cur={d:p.d,ok:!!p.m,first:true};holes++;if(p.m)one++;continue}
+      /* premier putt de retour du trou : c'est lui qui sauve le par */
+      if(cur&&!cur.ok&&cur.first){cur.first=false;const g=G.find(x=>cur.d>=x.lo&&cur.d<=x.hi);const isFar=p.d>5;
+        (isFar?far:near).n++;if(p.m)(isFar?far:near).m++;
+        if(g){g.rate++;if(isFar){g.far++;if(!p.m)g.farMiss++}if(p.m)g.sv++}}}}
+  const rows=G.filter(g=>g.rate);
+  let h=`<div class="panel"><h3>${gen?'Putts de retour':'Putting golf : le putt de retour'}</h3><p class="muted small" style="margin:-4px 0 10px">Le putt après un raté, celui qui sauve le par.${gen?' Calculé sur tes parties de Putting golf.':''}</p>
+    <div class="tiles"><div class="tile"><div class="l">Premier putt</div><div class="v">${pcs(f.m,f.n)}</div><div class="s">${f.m}/${f.n} rentrés du premier coup</div></div>
+    <div class="tile"><div class="l">Par sauvé</div><div class="v">${pcs(near.m+far.m,near.n+far.n)}</div><div class="s">retour rentré après un raté</div></div>
+    <div class="tile"><div class="l">Trous en 1 coup</div><div class="v">${pcs(one,holes)}</div><div class="s">${one}/${holes} trous</div></div></div>`;
+  if(rows.length)h+=`<h4 style="margin:14px 0 4px">Où te laissent tes ratés ?</h4><p class="muted small" style="margin:0 0 6px">Selon la distance de ton premier putt.</p>
+    <table class="series"><thead><tr><th>1er putt</th><th>Ratés</th><th>Retour à plus de 5 m</th><th>Par sauvé</th></tr></thead><tbody>${rows.map(g=>`<tr><td style="white-space:nowrap">${g.lo}–${g.hi} m</td><td>${g.rate}</td><td>${pc(g.far,g.rate)} %</td><td>${pc(g.sv,g.rate)} %</td></tr>`).join('')}</tbody></table>`;
+  if(Object.keys(bd).length)h+=`<h4 style="margin:16px 0 4px">Réussite selon la distance du retour</h4><div class="bars">${RT_BANDS.map(B=>B[1]+' ('+B[2]+')').filter(k=>bd[k]).map(k=>{const v=bd[k],p=pc(v.m,v.n);return`<div class="bar" style="grid-template-columns:150px 1fr 92px"><span class="d">${k}</span><span class="t"><i style="width:${p}%;background:var(--putt)"></i></span><span class="p"><b>${p} %</b> · ${v.m}/${v.n}</span></div>`}).join('')}</div>`;
+  /* analyse */
+  const nm=near.n+far.n,L=[];
+  if(nm<6)L.push(`Pas encore assez de ratés pour une analyse fiable : il en faut au moins 6 (tu en as ${nm}).`);
+  else{const sN=pc(near.m,near.n),sF=pc(far.m,far.n),gap=(sN!=null&&sF!=null&&near.n>=3&&far.n>=3)?sN-sF:null;
+    const risky=rows.filter(g=>g.rate>=3&&g.far/g.rate>=.4),cost=risky.reduce((a,g)=>a+g.farMiss,0);
+    const lst=(x=>x.length>1?x.slice(0,-1).join(', ')+' et '+x[x.length-1]:x[0]||'')(risky.map(g=>`${g.lo}–${g.hi} m`));
+    if(gap!=null)L.push(`Retour de 5 m ou moins : tu le rentres à <b>${sN} %</b>.<br>Retour de plus de 5 m : <b>${sF} %</b>.`);
+    if(gap!=null&&gap>=15&&risky.length)L.push(`Quand tu rates à <b>${lst}</b>, ton disque finit souvent à plus de 5 m du panier, et le retour devient difficile. Ça t’a coûté <b>${cost} coup${cost>1?'s':''}</b>.<br><b>Conseil :</b> à ces distances, joue un premier putt moins agressif, qui laisse le disque près du panier en cas de raté.`);
+    else if(gap!=null&&gap>=15)L.push(`Tes ratés te laissent en général près du panier : ton dosage est bon. Les retours longs restent difficiles, continue à les éviter.`);
+    else if(risky.length)L.push(`Tes ratés à <b>${lst}</b> te laissent souvent loin, mais tu rentres bien tes retours longs : ton premier putt agressif ne te coûte pas cher pour l’instant.`);
+    else if(gap==null)L.push(`Pas encore assez de retours courts et longs pour les comparer.`);
+    else L.push(`Ton dosage est bon : tes ratés te laissent près du panier et tu sauves bien le par.`)}
+  h+=`<div class="note" style="margin-top:14px"><b>Analyse</b><br>${L.join('<br><br>')}</div></div>`;
+  return h}
+/* Stats générales : l'essentiel du putt de retour (réussis / ratés, et après quels premiers putts ils sont ratés) */
+/* (i) des tuiles de Stats */
+const STI={
+ forme:['Forme du moment',['Compare ta dernière journée d’entraînement à tes habitudes.','Pour chaque putt joué ce jour-là, l’appli regarde ta réussite habituelle à cette distance, sur tes 30 jours précédents.','Elle en déduit le % que tu aurais dû faire : le % attendu.','L’écart entre ton % réel et le % attendu donne ta forme : ▲ en vert si tu as fait mieux, ▼ en rouge si tu as fait moins bien, « stable » si l’écart est petit.','Comme on compare distance par distance, une séance courte à 4 m ne passe pas forcément pour une bonne séance.','Les putts à 3 m et les putts de retour ne comptent pas.']],
+ reussite:['Réussite, toutes distances',['Ta réussite sur tous tes putts, quelle que soit la distance.','30 derniers jours : ton niveau actuel.','Depuis le début : sur tous tes putts.']],
+ zone:['Zone critique',['La distance où tu rentres 1 putt sur 2.','L’appli trace une courbe lissée de ta réussite selon la distance, sur toutes tes distances, et regarde où elle croise 50 %.','▲ en vert : ta zone a reculé, tu rentres 1 putt sur 2 plus loin qu’avant.','À l’Échelle, la zone critique se mesure aussi sur la seule partie jouée.']],
+ volume:['Volume',['Le nombre de putts joués, sur tes 30 derniers jours et depuis le début.','Répartition entre Cercle 1 (4 à 10 m) et Cercle 2 (11 à 20 m).','Les putts à 3 m et les putts de retour ne sont pas comptés.']],
+ cercle:['Cercles et barres',['Une barre par distance : ta réussite des 30 derniers jours (s’il y a moins de 20 putts sur cette période, l’appli complète avec tes putts précédents à cette distance).','Étoile à côté de la distance (7 m*) : la barre a été complétée avec des putts de plus de 30 jours.','Le trait noir : ta moyenne depuis le début. Barre au-dessus du trait : tu progresses.','<div>Couleurs des barres :<div style="display:grid;gap:2px;margin-top:4px"><span style="display:inline-flex;align-items:center;gap:8px;margin:2px 0"><i style="display:inline-block;width:14px;height:14px;border-radius:3px;background:var(--vbout)"></i>90 % et plus</span><span style="display:inline-flex;align-items:center;gap:8px;margin:2px 0"><i style="display:inline-block;width:14px;height:14px;border-radius:3px;background:var(--vclair)"></i>70 à 89 %</span><span style="display:inline-flex;align-items:center;gap:8px;margin:2px 0"><i style="display:inline-block;width:14px;height:14px;border-radius:3px;background:#9aa3a0"></i>50 à 69 %</span><span style="display:inline-flex;align-items:center;gap:8px;margin:2px 0"><i style="display:inline-block;width:14px;height:14px;border-radius:3px;background:var(--rclair)"></i>30 à 49 %</span><span style="display:inline-flex;align-items:center;gap:8px;margin:2px 0"><i style="display:inline-block;width:14px;height:14px;border-radius:3px;background:var(--out)"></i>moins de 30 %</span></div></div>','Barre entourée de pointillés : un creux, distance où tu es 10 % en dessous de ta courbe de tendance (c’est une distance à travailler).','Touche une barre pour le détail réussis / tentés.','Cercle 1 : de 4 à 10 m. Les putts à 3 m ont leur barre mais ne comptent dans aucune moyenne.']],
+ retour:['Putts de retour',['Le putt joué après un raté, au Putting golf.','Réussis et ratés : sur tes 30 derniers jours et depuis le début.','Les barres, depuis le début : pour chaque distance de ton premier putt, la part de retours réussis (vert) et ratés (rouge). Touche une barre pour le détail.','Si tu rates souvent tes retours après les longs premiers putts, joue ces premiers putts moins agressifs.','L’analyse complète est dans Jeux → Putting golf.']],
+ evoc:['Évolution par cercle',['Chaque point : ta réussite sur un mois, avec tous les putts du mois.','Quatre courbes : le Cercle 1 (4 à 10 m), le Cercle 2 entier (11 à 20 m), puis le Cercle 2 coupé en deux : C2 court (11 à 15 m) et C2 long (16 à 20 m).','Touche un nom dans la légende pour mettre sa courbe en avant.','Les courbes montrent tout ton historique.']],
+ evod:['Évolution par distance',['Chaque point : ta réussite à une distance sur un mois, avec tous les putts du mois.','Une courbe par distance. Choisis la zone avec les boutons : C1, C2 court ou C2 long.','Touche une distance dans la légende pour mettre sa courbe en avant.','Les courbes montrent tout ton historique.']]};
+const stIb=k=>`<button type="button" class="ibtn" data-sti="${k}" aria-label="Explications : ${esc(STI[k][0])}">i</button>`;
+const stH=(t,k)=>`<div class="sth"><span>${t}</span>${stIb(k)}</div>`;
+function stiDlg(k){const [t,L]=STI[k];const ov=document.createElement('div');ov.className='askov';
+  ov.innerHTML=`<div class="askd" role="dialog" aria-modal="true" style="max-height:85vh;overflow:auto"><h3 style="margin:0 0 8px">${esc(t)}</h3><ul style="margin:0;padding-left:18px">${L.map(l=>`<li style="margin:4px 0">${l.startsWith('<')?l:esc(l)}</li>`).join('')}</ul><div class="row" style="margin-top:16px"><button class="pri" data-x>J’ai compris</button><button class="ghost" data-lex>Lexique</button></div></div>`;
+  const end=()=>{ov.remove();removeEventListener('keydown',kd)},kd=e=>{if(e.key==='Escape')end()};addEventListener('keydown',kd);
+  ov.onclick=e=>{if(e.target===ov||e.target.closest('[data-x]'))end()};document.body.appendChild(ov)}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-sti]');if(b){e.preventDefault();stiDlg(b.dataset.sti)}});
+function rtSimple(RT){let ok=0,ko=0,ok3=0,ko3=0;const byD={},lim=jMoins(null,RECENT_J);
+  for(const s of RT){let d0=null;const w=s.date>=lim;for(const p of s.putts){if(p.k!=='retour'){d0=p.d;continue}
+    if(p.m)ok++;else ko++;if(w){if(p.m)ok3++;else ko3++}if(d0!=null){const v=byD[d0]=byD[d0]||{n:0,ko:0};v.n++;if(!p.m)v.ko++}}}
+  const n=ok+ko;if(!n)return'';
+  const ds=Object.keys(byD).map(Number).sort((a,b)=>a-b);
+  const n3=ok3+ko3,col=(o,k,nn)=>nn?`<b>${pc(o,nn)} %</b><small>réussis · ${o}/${nn}</small><small>ratés · ${k}</small>`:'<b>–</b><small>aucun retour</small>';
+  return`<div class="panel"><h3>${stH('Putts de retour','retour')}</h3><p class="muted small" style="margin:-4px 0 10px">Le putt après un raté. Calculé sur tes parties de Putting golf.</p>
+    <div class="two"><div><span>30 derniers jours</span>${col(ok3,ko3,n3)}</div><div><span>Depuis le début</span>${col(ok,ko,n)}</div></div>
+    <h4 style="margin:14px 0 4px">Ton retour, selon la distance du premier putt (depuis le début)</h4>
+    <p class="muted small" style="margin:0 0 8px"><span class="nw"><span style="color:var(--vbout)">■</span> Réussis</span> · <span class="nw"><span style="color:var(--out)">■</span> Ratés</span></p>
+    <div class="sb">${ds.map(d=>{const v=byD[d],r=v.n-v.ko,pr=pc(r,v.n),pk=100-pr;return`<button type="button" class="sbr" data-sb aria-label="Après un premier putt à ${d} m : ${r} retours réussis sur ${v.n}"><span class="sbd">${d} m</span><span class="sbt">${r?`<i class="ok" style="width:${pr}%"></i>`:''}${v.ko?`<i class="ko" style="width:${pk}%"></i>`:''}<span class="sbp">${pr} %</span></span><span class="sbx">Réussis : <b>${r}/${v.n}</b> · ${pr} %<br>Ratés : <b>${v.ko}/${v.n}</b> · ${pk} %</span></button>`}).join('')}</div>
+    <p class="muted small" style="margin:6px 0 0">Touche une barre pour le détail.</p>
+    <p class="muted small" style="margin:8px 0 0">L’analyse complète est dans <b>Jeux → Putting golf</b>.</p></div>`}
+function vMatch(S){const me=pname(who()),D=S.filter(s=>s.extra&&s.extra.duel);
+  if(!D.length)return`<div class="panel empty">Aucun match pour l’instant. Lance un match depuis l’onglet <b>Match</b> : les parties comptent aussi dans tes stats de jeux.</div>`;
+  const win=L=>L.filter(s=>s.extra.duel.rang===1).length;
+  const lower=t=>!!(eng(t)||{}).rel;/* Putting golf : le plus petit score gagne */
+  /* face‑à‑face : pour chaque adversaire, matchs où je fais mieux / moins bien que lui */
+  const opp={};for(const s of D){const d=s.extra.duel,i=d.joueurs.indexOf(me),sc=d.scores||[];
+    d.joueurs.forEach((n,j)=>{if(j===i)return;const o=opp[n]=opp[n]||{n:0,v:0,d:0,e:0};o.n++;
+      if(i<0||sc[i]==null||sc[j]==null){if(d.rang===1)o.v++;else o.d++;return}
+      const a=sc[i],b=sc[j];if(a===b)o.e++;else if(lower(s.type)?a<b:a>b)o.v++;else o.d++})}
+  const w=win(D);
+  let h=`<div class="tiles"><div class="tile"><div class="l">Matchs</div><div class="v">${D.length}</div><div class="s">joués</div></div>
+    <div class="tile"><div class="l">Victoires</div><div class="v">${w}</div><div class="s">${pc(w,D.length)} % de tes matchs</div></div></div>`;
+  const ops=Object.entries(opp).sort((a,b)=>b[1].n-a[1].n);
+  if(ops.length)h+=`<div class="panel"><h3>Face à face</h3><table class="series"><thead><tr><th>Adversaire</th><th>Matchs</th><th>Gagnés</th><th>Perdus</th></tr></thead><tbody>${ops.map(([n,o])=>`<tr><td><b>${esc(n)}</b></td><td>${o.n}</td><td>${o.v}</td><td>${o.d}${o.e?` <span class="muted small">· ${o.e} égalité${o.e>1?'s':''}</span>`:''}</td></tr>`).join('')}</tbody></table></div>`;
+  const fams=Object.keys(FAM).filter(f=>D.some(s=>famJeu(s.type)===f));
+  for(const f of fams){const L=D.filter(s=>famJeu(s.type)===f),wf=win(L);
+    h+=`<div class="panel"><div class="chd"><h3 style="margin:0">${esc(EX[f].carte||EX[f].nom)}</h3><span class="muted small">${L.length} match${L.length>1?'s':''} · ${wf} victoire${wf>1?'s':''}</span></div>
+    <table class="series" style="margin-top:8px"><thead><tr><th>Date</th><th>Contre</th><th>Score</th><th>Rang</th></tr></thead><tbody>${L.slice(0,15).map(s=>{const d=s.extra.duel,i=d.joueurs.indexOf(me),sc=d.scores&&i>=0?d.scores[i]:null,E=eng(s.type)||{};
+      return`<tr><td style="white-space:nowrap">${s.date.slice(8,10)}/${s.date.slice(5,7)}</td><td>${esc(d.joueurs.filter(n=>n!==me).join(', '))}</td><td style="white-space:nowrap">${sc!=null?esc(E.fmt?E.fmt(sc):String(sc)):'–'}</td><td>${d.rang===1?'🏆':d.rang+'e'}</td></tr>`}).join('')}</tbody></table>${L.length>15?`<p class="muted small" style="margin:6px 0 0">Les 15 derniers. Tous les matchs sont dans <b>Séances</b>.</p>`:''}</div>`}
+  return h+`<p class="muted small">Les parties jouées en match comptent aussi dans <b>Distances</b> et <b>Jeux</b>.</p>`}
+function vStats(){
+  const S=sessions();
+  const sub=`<div class="subtabs">${[['dist','Distances'],['jeux','Jeux'],['match','Match']].map(([k,l])=>`<button type="button" data-sub="${k}" aria-pressed="${SUB===k}">${l}</button>`).join('')}</div>`;
+  let h=`<div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><h2>Stats · ${esc(pname(who()))}</h2><button type="button" class="ghost" data-lex style="min-height:36px;padding:0 12px">Lexique</button></div>${sub}`;
+  if(!S.length)return h+`<div class="panel empty">Aucune séance de ${esc(pname(who()))} pour l’instant.</div>`;
+  if(SUB==='dist'){
+    const {by:ba,z:za}=agg(S),{by,z}=aggRecent(S);
+    {const F=formeJour(S);if(F){const df=F.ok?F.real-F.att:null;
+      const st=df==null?'':Math.abs(df)<3?'<span style="color:var(--mute)">Stable</span>':`<span style="color:${df>0?'var(--vbout)':'var(--out)'}">${df>0?'▲ +':'▼ −'}${Math.abs(df)} % par rapport à tes habitudes</span>`;
+      h+=`<div class="tile" style="margin-bottom:10px"><div class="l">${stH('Forme du moment','forme')}</div><div class="s" style="margin:0 0 2px">Dernière journée : ${esc(dfr(F.day))}</div>${df!=null?`<div class="two"><div><span>Réussi</span><b>${F.real} %</b></div><div><span>Attendu</span><b>${F.att} %</b></div></div><div class="fv">${st}</div>`:`<div class="two"><div><span>Réussi</span><b>${pcs(F.m,F.n)}</b><small>${F.m}/${F.n}</small></div></div><div class="s">Pas encore assez d’habitudes à ces distances pour comparer.</div>`}</div>`}}
+    {const lim=jMoins(null,RECENT_J);let n=0,m=0;for(const x of S){if(x.date<lim)break;for(const p of x.putts){if(p.b||p.d<4)continue;n+=p.n;m+=p.m}}
+     h+=`<div class="tile" style="margin-bottom:10px"><div class="l">${stH('Réussite, toutes distances','reussite')}</div><div class="two"><div><span>30 derniers jours</span><b>${n?pcs(m,n):'–'}</b><small>${n?m+'/'+n:'aucun putt'}</small></div><div><span>Depuis le début</span><b>${pcs(za.all.m,za.all.n)}</b><small>${za.all.m}/${za.all.n}</small></div></div></div>`}
+    h+=`<div class="tiles">
+      ${(()=>{const q=dist50(by),qa=dist50(ba);if(!q)return'';const zf=x=>`${x.bas?'< ':x.haut?'> ':'≈ '}${fr(x.d)} m`;
+        const dd=qa&&!q.bas&&!q.haut&&!qa.bas&&!qa.haut?Math.round((q.d-qa.d)*10)/10:null;
+        return`<div class="tile"><div class="l">${stH('Zone critique','zone')}</div>
+        <div class="two"><div><span>30 derniers jours</span><b>${zf(q)}</b>${dd!=null&&Math.abs(dd)>=0.3?`<small style="color:${dd>0?'var(--vbout)':'var(--out)'};font-weight:600">${dd>0?'▲ +':'▼ −'}${fr(Math.abs(dd))} m</small>`:dd!=null?'<small>stable</small>':''}</div><div><span>Depuis le début</span><b>${qa?zf(qa):'–'}</b></div></div>
+        </div>`})()}
+      ${(()=>{const lim=jMoins(null,RECENT_J),v={n:0,c1:0,c2:0,s:0};for(const x of S){if(x.date<lim)break;v.s++;for(const p of x.putts){if(p.b||p.d<4)continue;v.n+=p.n;if(p.d<=10)v.c1+=p.n;else if(p.d<=20)v.c2+=p.n}}
+        return`<div class="tile"><div class="l">${stH('Volume','volume')}</div><div class="two"><div><span>30 derniers jours</span><b>${v.n}</b><small>${v.s} séance${v.s>1?'s':''}</small><small>C1 : ${v.c1} · C2 : ${v.c2}</small></div><div><span>Depuis le début</span><b>${za.all.n}</b><small>${S.length} séance${S.length>1?'s':''}</small><small>C1 : ${za.C1.n} · C2 : ${za.C2.n}</small></div></div></div></div>`;})()}`;
+    const ds=Object.keys(by).map(Number).sort((a,b)=>a-b),d1=ds.filter(d=>d<=10),d2=ds.filter(d=>d>10);
+    const TRc=trend(by),cxIn=(lo,hi)=>TRc?TRc.creux.filter(c=>c.d>=lo&&c.d<=hi):[],cxL=L=>{const T=L.slice().sort((x,y)=>x.d-y.d).map(c=>`${c.d} m`);return T.length?`<p class="small" style="margin:0 0 10px;color:var(--out)"><b>Creux à ${T.length>1?T.slice(0,-1).join(', ')+' et '+T[T.length-1]:T[0]}</b></p>`:''};
+    const cerc=(t,k,extra)=>`<div class="panel"><h3 style="margin:0 0 6px">${stH(t,'cercle')}</h3><div class="clg"><span>30 j</span><b>${pcs(z[k].m,z[k].n)}</b><small>${z[k].m}/${z[k].n}</small><span>Depuis le début</span><b>${pcs(za[k].m,za[k].n)}</b><small>${za[k].m}/${za[k].n}</small></div>${extra?`<p class="muted small" style="margin:4px 0 0">${extra.replace(/^<br>/,'')}</p>`:''}<div style="height:10px"></div>`;
+    const sub4=Object.keys(ba).some(d=>+d<4);
+    h+=cerc('Cercle 1 (4 à 10 m)','C1',sub4?`<br>La barre à 3 m est affichée à part : elle ne compte pas dans les moyennes.`:'')+`<div class="leg2"><div><span class="lb" style="background:var(--vbout)"></span><span style="width:auto;white-space:nowrap">Moyenne des 30 derniers jours</span></div><div><span class="lt"></span>Moyenne depuis le début</div><div><span class="lc"></span>Un creux</div>${ds.some(d=>by[d].old)?'<div><span style="text-align:center;font-weight:700;color:var(--ink)">*</span>Complété avec des putts plus anciens</div>':''}</div>`+cxL(cxIn(3,10))+vbars(by,ba,d1)+`</div>`
+      +cerc('Cercle 2 (11 à 20 m)','C2')+cxL(cxIn(11,20))+vbars(by,ba,d2)+`</div>`;
+    h+=`<h3 style="margin:22px 0 8px">Évolution, mois par mois</h3>`;
     const SS=S.slice().reverse(),months=[...new Set(SS.map(s=>s.date.slice(0,7)))].sort();
+    {
     const lab=months.map(m=>MOIS[+m.slice(5)-1]+' '+m.slice(2,4)),mon=months.map(m=>agg(SS.filter(s=>s.date.startsWith(m))));
-    h+=`<div class="panel"><h3>Cercles, mois par mois</h3>${lineChart([{n:'C1X (3–10 m)',c:'var(--c1)',v:mon.map(a=>pc(a.z.C1X.m,a.z.C1X.n))},{n:'Cercle 2 (10–20 m)',c:'var(--c2)',v:mon.map(a=>pc(a.z.C2.m,a.z.C2.n))}],{labels:lab})}</div>`;
-    const ds=[...new Set(SS.flatMap(s=>s.putts.map(p=>p.d)))].sort((a,b)=>a-b);
-    let ED=+BUD.read('putt-evo-d',0);if(!ds.includes(ED))ED=ds.includes(6)?6:ds[0];
-    h+=`<div class="panel"><div class="row" style="justify-content:space-between;align-items:center"><h3 style="margin:0">Une distance, mois par mois</h3><label class="f" style="flex-direction:row;align-items:center;gap:8px">Distance<select id="evod">${ds.map(d=>`<option value="${d}"${d===ED?' selected':''}>${d} m</option>`).join('')}</select></label></div>
-      ${lineChart([{n:`Réussite à ${ED} m`,c:zc(ED),v:mon.map(a=>a.by[ED]?pc(a.by[ED].m,a.by[ED].n):null)}],{labels:lab})}</div>`;
-    for(const k of GLIST){const L=SS.filter(s=>gkey(s)===k);if(L.length<2)continue;
-      if(k.startsWith('alea')){h+=`<div class="panel"><h3>${GNAME[k]} : partie par partie</h3><p class="muted small" style="margin:-4px 0 6px">Score en % du maximum possible (les distances changent à chaque partie).</p>${lineChart([{n:GNAME[k],c:'var(--putt)',v:L.map(s=>s.extra&&s.extra.max?Math.round(100*s.score/s.extra.max):null)}],{labels:L.map(s=>dfr(s.date).slice(0,5))})}</div>`;continue}
-      if(k==='retour'){const v=L.map(s=>s.score-(s.extra&&s.extra.par||18)+10);h+=`<div class="panel"><h3>${GNAME[k]} : partie par partie</h3><p class="muted small" style="margin:-4px 0 6px">Score par rapport au par (10 = par ; plus bas = mieux).</p>${lineChart([{n:'Score (10 = par)',c:'var(--putt)',v}],{yMax:Math.max(20,Math.max(...v)+2),unit:'',labels:L.map(s=>dfr(s.date).slice(0,5))})}</div>`;continue}
-      const mx=Math.max(...L.map(s=>s.score||0)),top=k==='echelle'?Math.max(10,mx+2):k.startsWith('pd')?pdMax(k==='pd10'?10:5):Math.max(200,Math.ceil(mx/100)*100);
-      h+=`<div class="panel"><h3>${GNAME[k]} : partie par partie</h3>${lineChart([{n:GNAME[k],c:'var(--putt)',v:L.map(s=>s.score||0)}],{yMax:top,unit:GUNIT[k],labels:L.map(s=>dfr(s.date).slice(0,5))})}</div>`}
-    if(!GLIST.some(k=>SS.filter(s=>gkey(s)===k).length>=2))h+=`<p class="muted small">Les courbes des jeux apparaissent dès 2 parties du même jeu.</p>`;
+    {const rg=(a,lo,hi)=>{let n=0,m=0;for(const d in a.by)if(+d>=lo&&+d<=hi){n+=a.by[d].n;m+=a.by[d].m}return pc(m,n)};
+     const ser=[{n:'C1 · 4–10 m',c:'var(--c1)',v:mon.map(a=>pc(a.z.C1.m,a.z.C1.n))},{n:'C2 · 11–20 m',c:'var(--c2)',v:mon.map(a=>pc(a.z.C2.m,a.z.C2.n))},{n:'C2 court · 11–15 m',c:'#2f9e8f',v:mon.map(a=>rg(a,11,15))},{n:'C2 long · 16–20 m',c:'#8a5ab0',v:mon.map(a=>rg(a,16,20))}];
+     h+=`<div class="panel"><h3>${stH('Par cercle','evoc')}</h3>${lineChart(ser,{labels:lab})}</div>`}
+    /* une courbe par distance, regroupées par cercle (choix avec les boutons) */
+    let EZ=BUD.read('putt-evo-z','c1');const ZS={c1:['C1',d=>d>3&&d<=10],c2:['C2 court',d=>d>10&&d<=15],c2l:['C2 long',d=>d>15]};if(!ZS[EZ])EZ='c1';
+    const PAL=['#e8892c','#e05a5a','#c94f8f','#8a5ab0','#5468c9','#2f9e8f','#6a9c3a'];
+    const dz=[...new Set(SS.flatMap(s=>s.putts.map(p=>p.d)))].filter(ZS[EZ][1]).sort((a,b)=>a-b);
+    h+=`<div class="panel"><h3>${stH('Par distance','evod')}</h3><div class="chips" style="margin:0 0 8px">${Object.entries(ZS).map(([k,v])=>`<button type="button" data-ez="${k}" aria-pressed="${EZ===k}">${v[0]}</button>`).join('')}</div>
+      ${dz.length?lineChart(dz.map((d,i)=>({n:d+' m',c:PAL[i%PAL.length],v:mon.map(a=>a.by[d]?pc(a.by[d].m,a.by[d].n):null)})),{labels:lab}):'<p class="muted small">Aucun putt dans cette zone sur la période.</p>'}</div>`;
+    }
+    {const RT=S.filter(s=>s.type==='retour');if(RT.length)h+=rtSimple(RT)}
   }
+  if(SUB==='jeux')h+=vJeux(S);
+  if(SUB==='match')h+=vMatch(S);
   return h;
 }
+document.addEventListener('click',e=>{const b=e.target.closest('.legend [data-s]');if(!b)return;const w=b.closest('.chw'),k=b.dataset.s,was=b.classList.contains('on');
+  w.querySelectorAll('[data-s]').forEach(x=>x.classList.toggle('on',!was&&x.dataset.s===k));w.classList.toggle('hl',!was)});
 function bindStats(){
-  document.querySelectorAll('[data-per]').forEach(b=>b.onclick=()=>{PER=b.dataset.per;BUD.write('putt-periode',PER);render()});
+  document.querySelectorAll('[data-sb]').forEach(b=>b.onclick=()=>b.classList.toggle('on'));
+  document.querySelectorAll('[data-vc]').forEach(b=>b.onclick=()=>{const on=b.classList.contains('on');document.querySelectorAll('.vc.on').forEach(x=>x.classList.remove('on'));if(!on)b.classList.add('on')});
+  document.querySelectorAll('[data-gj]').forEach(b=>b.onclick=()=>{GJ=b.dataset.gj;BUD.write('putt-stats-jeu',GJ);render();scrollTo(0,0)});
+  const gb=$('#gjBack');if(gb)gb.onclick=()=>{GJ=null;BUD.write('putt-stats-jeu',null);render()};
   document.querySelectorAll('[data-sub]').forEach(b=>b.onclick=()=>{SUB=b.dataset.sub;BUD.write('putt-stats',SUB);render()});
-  const e=$('#evod');if(e)e.onchange=()=>{BUD.write('putt-evo-d',+e.value);render()};
+  document.querySelectorAll('[data-ez]').forEach(b=>b.onclick=()=>{BUD.write('putt-evo-z',b.dataset.ez);render()});
 }
 
 /* ================= séances + joueurs ================= */
+/* séances regroupées par mois (le mois le plus récent ouvert), et par année s'il y en a plusieurs */
+const MOISL=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
+function groupSess(S,card){const Y={};for(const s of S){const y=(s.date||'').slice(0,4),m=(s.date||'').slice(5,7);((Y[y]=Y[y]||{})[m]=Y[y][m]||[]).push(s)}
+  const ys=Object.keys(Y).sort().reverse(),multi=ys.length>1;let firstM=true;
+  const nb=L=>`${L.length} ${L[0]&&L[0].e?'entraînement':'séance'}${L.length>1?'s':''}`,pt=L=>{const n=L.reduce((a,s)=>a+tot(s).n,0);return`${n} putt${n>1?'s':''}`};
+  return ys.map((y,yi)=>{const ms=Object.keys(Y[y]).sort().reverse(),all=ms.flatMap(m=>Y[y][m]);
+    const months=ms.map(m=>{const L=Y[y][m],o=firstM;firstM=false;
+      return`<details class="grp"${o?' open':''}><summary><b>${MOISL[+m-1]||'?'}${multi?'':' '+y}</b><span class="muted small">${nb(L)} · ${pt(L)}</span></summary>${L.map(card).join('')}</details>`}).join('');
+    return multi?`<details class="grp an"${yi===0?' open':''}><summary><b>${y}</b><span class="muted small">${nb(all)} · ${pt(all)}</span></summary>${months}</details>`:months}).join('')}
+/* filtre des séances par jeu (JYLY : les deux cercles ensemble) */
+const famJeu=t=>t==='jyly'||t==='jyly2'?'jyly1':t==='ladder'?'echelle':t;
 function vSeances(){
-  const S=sessions(),P=players(),cnt={};for(const s of allSessions())cnt[s.pid]=(cnt[s.pid]||0)+1;
-  const list=!S.length?`<div class="panel empty">Aucune séance de ${esc(pname(who()))} pour l’instant.<br><br><a class="btn pri" href="#jouer">Commencer un entraînement</a></div>`
-   :`<p class="muted small">${S.length} séance${S.length>1?'s':''} · touche une séance pour voir le détail.</p>
-  ${S.map(s=>`<details class="sess"><summary><b>${dfr(s.date)}</b><span class="muted small">${esc(s.time||'')}</span><span class="ty">${esc(exName(s.type))}</span><span style="margin-left:auto">${resume(s)}</span></summary>
-    <div class="in">${s.note?`<div class="note">${esc(s.note)}</div>`:''}${s.extra&&s.extra.duel?`<p class="small">Confrontation : ${s.extra.duel.joueurs.map((n,i)=>`${esc(n)} ${s.extra.duel.scores?'('+s.extra.duel.scores[i]+')':''}`).join(' · ')}</p>`:''}${detail(s)}
-    <div class="row" style="justify-content:flex-end;margin-top:10px"><button class="ghost" data-del="${s.id}">Supprimer cette séance</button></div></div></details>`).join('')}`;
+  const S0=sessions(),P=players(),cnt={};
+  const fams=[...new Set(S0.map(s=>famJeu(s.type)))].filter(k=>EX[k]);const hasE=S0.some(s=>s.extra&&s.extra.entr);let F=BUD.read('putt-filtre-seances','tous');if(F!=='tous'&&!(F==='entr'?hasE:fams.includes(F)))F='tous';
+  const S=F==='tous'?S0:F==='entr'?[]:S0.filter(s=>famJeu(s.type)===F);
+  /* entraînements du Plan : les étapes d'un même entraînement, réunies */
+  const EN={};for(const s of S0)if(s.extra&&s.extra.entr){const e=EN[s.extra.entr.id]=EN[s.extra.entr.id]||{e:1,id:s.extra.entr.id,date:s.date,time:s.time,steps:[],putts:[]};e.steps.push(s);e.putts=e.putts.concat(s.putts);if(s.date<e.date||(s.date===e.date&&(s.time||'')<(e.time||''))){e.date=s.date;e.time=s.time}}
+  const EL=Object.values(EN).sort((a,b)=>(b.date+(b.time||'')).localeCompare(a.date+(a.time||'')));EL.forEach(e=>e.steps.sort((a,b)=>a.extra.entr.step-b.extra.entr.step));
+  const filt=(fams.length>1||hasE)?`<div class="chips" style="margin:0 0 12px">${[['tous','Tous les jeux'],...(hasE?[['entr','Entraînements']]:[]),...Object.keys(EX).filter(k=>fams.includes(k)).map(k=>[k,EX[k].carte||EX[k].nom])].map(([k,n])=>`<button type="button" data-fj="${k}" aria-pressed="${F===k}">${esc(n)}</button>`).join('')}</div>`:'';for(const s of allSessions())cnt[s.pid]=(cnt[s.pid]||0)+1;
+  const list=!S0.length?`<div class="panel empty">Aucune séance de ${esc(pname(who()))} pour l’instant.<br><br><a class="btn pri" href="#jouer">Commencer un entraînement</a></div>`
+   :F==='entr'?`${filt}<p class="muted small">${EL.length} entraînement${EL.length>1?'s':''} du Plan · touche un entraînement pour voir ses étapes. Chaque étape est aussi dans « Tous les jeux ».</p>
+  ${groupSess(EL,e=>{const n=e.steps.length,fin=e.steps.some(x=>x.extra.entr.fin),T=tot(e);return`<details class="sess"><summary><b>${dfr(e.date)}</b><span class="muted small">${esc(e.time||'')}</span><span class="ty">Entraînement</span><span class="rs">${fin?'4/4 étapes':'arrêté · '+n+'/4'}</span></summary>
+    <div class="in">${entrBilan(e)}</div></details>`})}`
+   :`${filt}<p class="muted small">${S.length} séance${S.length>1?'s':''}${F!=='tous'?' de '+esc(EX[F].carte||EX[F].nom):''} · touche une séance pour voir le détail.</p>
+  ${groupSess(S,s=>`<details class="sess"><summary><b>${dfr(s.date)}</b><span class="muted small">${esc(s.time||'')}</span><span class="ty">${esc(exName(s.type))}</span><span class="rs">${resume(s)}</span></summary>
+    <div class="in">${s.extra&&s.extra.entr?`<p class="small" style="margin:0 0 8px"><span class="ty">Entraînement</span> étape ${s.extra.entr.step+1}/4 : ${esc(ENTR_T[s.extra.entr.step]||'')}</p>`:''}${s.note?`<div class="note">${esc(s.note)}</div>`:''}${s.extra&&s.extra.duel?`<p class="small">Match : ${s.extra.duel.joueurs.map((n,i)=>`${esc(n)} ${s.extra.duel.scores?'('+s.extra.duel.scores[i]+')':''}`).join(' · ')}</p>`:''}${detail(s)}
+    <div class="row" style="justify-content:flex-end;margin-top:10px"><button class="ghost" data-del="${s.id}">Supprimer cette séance</button></div></div></details>`)}`;
   return`<h2>Séances · ${esc(pname(who()))}</h2>${list}
   <div class="panel" style="margin-top:18px"><h3>Joueurs de ce téléphone</h3><p class="muted small" style="margin:-4px 0 8px">Chaque joueur a ses propres séances, stats et plan. On change de joueur avec le menu en haut de l’écran.</p>
-    ${P.map(p=>`<div class="row" style="padding:8px 0;border-bottom:1px solid var(--line)"><input type="text" value="${esc(p.name)}" data-ren="${p.id}" aria-label="Prénom" style="flex:1 1 150px"><span class="muted small">${cnt[p.id]||0} séance${(cnt[p.id]||0)>1?'s':''}</span>${p.id===ME?'':`<button class="ghost" data-rmp="${p.id}">Retirer</button>`}</div>`).join('')}
+    ${P.map(p=>`<div class="row" style="padding:8px 0;border-bottom:1px solid var(--line)"><input type="text" value="${esc(p.name)}" data-ren="${p.id}" aria-label="Prénom" style="flex:1 1 150px"><span class="muted small">${cnt[p.id]||0} séance${(cnt[p.id]||0)>1?'s':''}${p.id===ME?'<br><b>joueur principal</b>':''}</span>${p.id===ME?'':`${cnt[p.id]?`<button class="ghost" data-send="${p.id}">Envoyer ses séances</button>`:''}<button class="ghost" data-swap="${p.id}">C’est moi</button><button class="ghost" data-rmp="${p.id}">Retirer</button>`}</div>`).join('')}
+    ${P.length>1?`<p class="muted small" style="margin:10px 0 0">« Envoyer ses séances » crée un fichier à transmettre au joueur. Sur son appareil, il le restaure dans BUD Central Park → Mes données : ses séances se rangent sous son nom.</p>`:''}
     <div class="row" style="margin-top:10px"><input type="text" id="padd" placeholder="Nouveau joueur" style="flex:1 1 150px"><button id="paddb">Ajouter</button></div></div>`;
 }
-function detail(s){
+/* détail d'une séance : le même récapitulatif qu'à la fin de la partie */
+function detail(s){const t=s.type,x=s.extra||{};
+  if(t==='classique'||t==='alea'||t==='jyly1'||t==='jyly2'||t==='jyly')return seriesTable(s.putts,t.startsWith('jyly')?'Tour':'Série');
+  if(t==='pd'){const n=x.n||5,marks=[...new Set(s.putts.map(p=>p.d))],res=marks.map(d=>s.putts.filter(p=>p.d===d).map(p=>!!p.m));return pdTable({res,score:s.score,putts:s.putts},n,marks)}
+  if(t==='retour'&&x.holes){const D=rtHoles({set:x.set,trous:x.holes.length});let tt=0;
+    return`<table class="series"><thead><tr><th>Trou</th><th>Distance</th><th>Coups</th><th>Par</th></tr></thead><tbody>${x.holes.map((h,i)=>{tt+=h;return`<tr><td>${i+1}</td><td>${D[i]!=null?D[i]+' m':''}</td><td>${h}</td><td>${relTxt(h-2)}</td></tr>`}).join('')}</tbody><tfoot><tr><th>Total</th><th></th><th>${tt}</th><th>${relTxt(tt-2*x.holes.length)}</th></tr></tfoot></table>`}
+  if(t==='echelle'){const T=tot(s);return`${echDuo(s.score,s.putts)}${trail(s.putts.map(p=>!!p.m),s.putts.length)}<table class="series"><thead><tr><th>Putt</th><th>Distance</th><th>Résultat</th></tr></thead><tbody>${s.putts.map((p,i)=>`<tr><td>${i+1}</td><td>${p.d} m</td><td>${p.m?'✓':'✗'}</td></tr>`).join('')}</tbody><tfoot><tr><th>Total</th><th></th><th>${T.m}/${T.n}</th></tr></tfoot></table>`}
   const byD={};for(const p of s.putts){byD[p.d]=byD[p.d]||{n:0,m:0};byD[p.d].n+=p.n;byD[p.d].m+=p.m}
   return`<table class="series"><thead><tr><th>Distance</th><th>Rentrés</th><th>%</th></tr></thead><tbody>${Object.entries(byD).sort((a,b)=>a[0]-b[0]).map(([d,v])=>`<tr><td>${d} m</td><td>${v.m}/${v.n}</td><td>${pcs(v.m,v.n)}</td></tr>`).join('')}</tbody></table>`;
 }
 function bindSeances(){
-  document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{if(!confirm('Supprimer définitivement cette séance ?'))return;
+
+  document.querySelectorAll('[data-swap]').forEach(b=>b.onclick=async()=>{const id=b.dataset.swap,st=load(),g=st.players[id],m=st.players[ME];if(!g||!m)return;
+    if(!await ask(`${g.name} devient le joueur principal de cet appareil, avec ses séances. ${m.name} devient un joueur invité, avec les siennes.`,{ok:'Changer',no:'Annuler'}))return;
+    const now=new Date().toISOString();for(const x of Object.values(st.sessions)){if(x.pid===ME)x.pid=id;else if(x.pid===id)x.pid=ME}
+    st.players[ME]={...g,_maj:now};st.players[id]={...m,_maj:now};save(st);WHO=ME;BUD.write('putt-joueur',ME);toast(g.name+' est maintenant le joueur principal');render()});
+  document.querySelectorAll('[data-send]').forEach(b=>b.onclick=async()=>{const id=b.dataset.send,st=load(),pl=st.players[id];if(!pl)return;
+    const ses={};for(const [k,x] of Object.entries(st.sessions))if(x.pid===id)ses[k]=x;
+    const n=Object.keys(ses).length,env=BUD.backup(['putt']).apps.putt||{schema:1};
+    const out={format:'bud-sauvegarde',version:1,creeLe:new Date().toISOString(),transfert:{nom:pl.name,pid:id,seances:n},apps:{putt:{...env,data:{players:{[id]:pl},sessions:ses,suppr:{}}}}};
+    const nom=pl.name.normalize('NFD').replace(/[^\w-]+/g,'').slice(0,20)||'joueur';
+    const r=await BUD.saveFile(out,'putt-seances-'+nom+'-'+BUD.stamp()+'.json',{share:true});if(r==='annulé')return;
+    toast(r==='partagé'?'Fichier prêt : envoie‑le à '+pl.name:'Fichier téléchargé : envoie‑le à '+pl.name)});
+  document.querySelectorAll('[data-fj]').forEach(b=>b.onclick=()=>{BUD.write('putt-filtre-seances',b.dataset.fj);render()});
+  document.querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{if(!await ask('Supprimer définitivement cette séance ?',{ok:'Supprimer',no:'Annuler',danger:true}))return;
     const s=load();delete s.sessions[b.dataset.del];s.suppr.sessions[b.dataset.del]=new Date().toISOString();save(s);toast('Séance supprimée');render()});
   document.querySelectorAll('[data-ren]').forEach(i=>i.onchange=()=>{const v=i.value.trim();if(!v){render();return}const s=load();s.players[i.dataset.ren].name=v;s.players[i.dataset.ren]._maj=new Date().toISOString();save(s);toast('Prénom modifié');renderWho()});
-  document.querySelectorAll('[data-rmp]').forEach(b=>b.onclick=()=>{const id=b.dataset.rmp,s=load(),n=Object.values(s.sessions).filter(x=>x.pid===id).length;
-    if(!confirm(n?`Retirer ${s.players[id].name} et supprimer ses ${n} séance${n>1?'s':''} ?`:`Retirer ${s.players[id].name} ?`))return;
+  document.querySelectorAll('[data-rmp]').forEach(b=>b.onclick=async()=>{const id=b.dataset.rmp,s=load(),n=Object.values(s.sessions).filter(x=>x.pid===id).length;
+    if(!await ask(n?`Retirer ${s.players[id].name} et supprimer ses ${n} séance${n>1?'s':''} ?`:`Retirer ${s.players[id].name} ?`,{ok:'Retirer',no:'Annuler',danger:true}))return;
     const now=new Date().toISOString();for(const [k,x] of Object.entries(s.sessions))if(x.pid===id){delete s.sessions[k];s.suppr.sessions[k]=now}
     delete s.players[id];s.suppr.players[id]=now;save(s);if(WHO===id){WHO=ME;BUD.write('putt-joueur',ME)}toast('Joueur retiré');render()});
   const add=()=>{const id=addPlayer($('#padd').value);if(id){WHO=id;BUD.write('putt-joueur',id);toast('Joueur ajouté');render()}};
@@ -602,7 +1163,10 @@ const TABS=['jouer','duel','plan','stats','seances'];
 const route=()=>{const h=location.hash.slice(1);return TABS.includes(h)?h:(h==='progres'?'stats':'jouer')};
 function renderWho(){const P=players(),w=who();
   $('#who').innerHTML=P.map(p=>`<option value="${p.id}"${p.id===w?' selected':''}>${esc(p.name)}</option>`).join('')+'<option value="__new">+ Ajouter un joueur…</option>';
-  $('#who').disabled=!!R}
+  /* pendant une partie, le joueur est affiché (pas de menu : on ne peut pas en changer) */
+  const sel=$('#who'),st=$('#whos');sel.hidden=!!R;st.hidden=!R;
+  if(R)st.textContent=R.pids.length>1?R.pids.map(pname).join(', '):pname(R.pids[0]);
+  document.body.classList.toggle('inplay',!!R&&!R.setup)}
 function render(){
   const r=route();
   document.querySelectorAll('#nav a').forEach(a=>{if(a.hash==='#'+r)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
@@ -611,20 +1175,22 @@ function render(){
   $('#hsub').textContent=R?'Partie en cours'+(R.pids.length>1?' : '+R.pids.map(pname).join(', '):''):S.length?`${S.length} séance${S.length>1?'s':''} · ${n} putts`:'Pas encore de séance';
   if(r==='duel'&&!R){if(!DUEL)DUEL={g:'jyly1',p:[who()]};$('#view').innerHTML=vDuel();bindDuel();return}
   const V={jouer:vJouer,duel:vJouer,plan:vPlan,stats:vStats,seances:vSeances}[r];
-  $('#view').innerHTML=V();
+  $('#view').dataset.r=r;$('#view').innerHTML=V();
   if(r==='jouer'||r==='duel'){if(R)bindRun();else document.querySelectorAll('[data-start]').forEach(b=>b.onclick=()=>start(b.dataset.start))}
   if(r==='plan')bindPlan();if(r==='stats')bindStats();if(r==='seances')bindSeances();
 }
-$('#who').onchange=e=>{const v=e.target.value;if(v==='__new'){const n=prompt('Prénom du nouveau joueur');const id=n&&addPlayer(n);if(id)WHO=id;}else WHO=v;BUD.write('putt-joueur',WHO);render()};
+$('#who').onchange=async e=>{const v=e.target.value;if(v==='__new'){const n=await ask('Prénom du nouveau joueur',{ok:'Ajouter',no:'Annuler',input:'Prénom'});const id=n&&addPlayer(n);if(id)WHO=id;}else WHO=v;BUD.write('putt-joueur',WHO);render()};
 addEventListener('hashchange',()=>{render();scrollTo(0,0)});
 /* rubrique en test : réservée au mode admin tant qu'elle n'est pas ouverte à tous */
-if(!BUD.isAdmin()){document.querySelector('nav').style.display='none';document.querySelector('.whob').style.display='none';$('#hsub').textContent='Bientôt disponible';
-  $('#view').innerHTML='<div class="panel empty"><h2>En préparation</h2><p>Cette rubrique est en cours de test. Elle ouvrira bientôt à tout le club.</p><p><a class="btn pri" href="../">Retour à BUD Central Park</a></p></div>'}
-else{
+{
 if(R&&!R.pids){R=null;keep()} /* partie d'une ancienne version : on l'abandonne */
 if(R&&R.hist&&R.hist.some(h=>typeof h==='number'))R.hist=[];
 if(R&&location.hash!==(R.duel?'#duel':'#jouer'))location.hash=R.duel?'#duel':'#jouer';
 render();
+/* première utilisation : on demande le prénom au lieu de « Moi » */
+(async()=>{const st=load();if(!st.players[ME]||st.players[ME].name!=='Moi')return;
+  const n=await ask('Bienvenue dans Putt Training ! Quel est ton prénom ? Il sera proposé par défaut pour tes séances.',{ok:'Valider',no:'Plus tard',input:'Ton prénom'});
+  if(!n)return;const s2=load();s2.players[ME].name=n.slice(0,30);s2.players[ME]._maj=new Date().toISOString();save(s2);toast('Bonjour '+n+' !');render()})();
 }
 BUD.initUpdates&&BUD.initUpdates('../sw.js');
 }
