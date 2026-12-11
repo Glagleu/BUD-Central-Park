@@ -347,12 +347,15 @@ function zoneCrit(putts){if(!putts||putts.length<8)return null;const r=[];
 /* Tendance de réussite selon la distance : courbe lissée (régression logistique pondérée par le nombre de putts).
    « 1 putt sur 2 » = là où la courbe croise 50 %. Creux = distance nettement sous la courbe (≥ 10 pts, ≥ 8 putts). */
 function trend(by){const ds=Object.keys(by).map(Number).sort((a,b)=>a-b).filter(d=>d>=4&&by[d].n>=5);if(ds.length<2)return null;
-  let a=0,b=-0.2;
-  for(let it=0;it<30;it++){let g0=0,g1=0,h00=0,h01=0,h11=0;
+  /* Newton amorti : chaque pas doit améliorer la vraisemblance, sinon on le réduit (évite que le calcul s'emballe) */
+  let a=0,b=-0.2;const LL=(a,b)=>{let s=0;for(const d of ds){const z=a+b*d;s+=by[d].m*z-by[d].n*Math.log1p(Math.exp(z))}return s};let ll=LL(a,b);
+  for(let it=0;it<60;it++){let g0=0,g1=0,h00=0,h01=0,h11=0;
     for(const d of ds){const n=by[d].n,m=by[d].m,p=1/(1+Math.exp(-(a+b*d))),w=n*p*(1-p)+1e-9,r=m-n*p;g0+=r;g1+=r*d;h00+=w;h01+=w*d;h11+=w*d*d}
-    const det=h00*h11-h01*h01;if(Math.abs(det)<1e-12)break;const da=(h11*g0-h01*g1)/det,db=(h00*g1-h01*g0)/det;a+=da;b+=db;if(Math.abs(da)+Math.abs(db)<1e-7)break}
+    const det=h00*h11-h01*h01;if(Math.abs(det)<1e-12)break;const da=(h11*g0-h01*g1)/det,db=(h00*g1-h01*g0)/det;let t=1,ok=false;
+    for(let k=0;k<30;k++){const l2=LL(a+t*da,b+t*db);if(l2>=ll-1e-12){a+=t*da;b+=t*db;ll=l2;ok=true;break}t/=2}
+    if(!ok||Math.abs(t*da)+Math.abs(t*db)<1e-7)break}
   const fit=d=>1/(1+Math.exp(-(a+b*d)));
-  const creux=ds.filter(d=>by[d].n>=8&&fit(d)-by[d].m/by[d].n>=0.10).map(d=>({d,p:pc(by[d].m,by[d].n),att:Math.round(fit(d)*100)})).sort((x,y)=>(y.att-y.p)-(x.att-x.p)).slice(0,3);
+  const creux=!(b<0)?[]:ds.filter(d=>by[d].n>=8&&fit(d)-by[d].m/by[d].n>=0.10).map(d=>({d,p:pc(by[d].m,by[d].n),att:Math.round(fit(d)*100)})).sort((x,y)=>(y.att-y.p)-(x.att-x.p)).slice(0,3);
   const lo=ds[0],hi=ds[ds.length-1];let res;
   if(!(b<0)||!isFinite(a)||!isFinite(b)){const P=d=>by[d].m/by[d].n;res=ds.every(d=>P(d)>=.5)?{d:hi,haut:true}:ds.every(d=>P(d)<.5)?{d:lo,bas:true}:{d:ds.find(d=>P(d)<.5)}}
   else{const d50=-a/b;res=d50<lo?{d:lo,bas:true}:d50>hi?{d:hi,haut:true}:{d:Math.round(d50*10)/10}}
