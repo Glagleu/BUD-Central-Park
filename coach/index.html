@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Coach analyse · BUD Central Park</title>
+<meta name="theme-color" content="#0d7a74">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../icons/icon-192.png">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Central Park">
+<link rel="stylesheet" href="../lib/bud.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Même famille visuelle que les autres rubriques : bandeau vert, fond papier. Couleur propre au coach : bleu-vert (--coach). */
+:root{color-scheme:light dark;
+--bg:light-dark(#f4f6f1,#0e1612);--panel:light-dark(#ffffff,#17221c);--ink:light-dark(#13241b,#e8efe9);--mute:light-dark(#5b6b61,#9aaba0);
+--line:light-dark(#dfe5dc,#2a3830);--band:light-dark(#0d7a74,#0b4b47);--bandInk:#fff;
+--coach:light-dark(#0f8a83,#3cc9bd);--coachSoft:light-dark(#e1f4f2,#123330)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif}
+h1,h2,h3{font-family:"Barlow Condensed",Inter,sans-serif}
+h1{font-size:clamp(32px,5vw,46px);line-height:1.05;margin:0;font-weight:700}
+h2{font-size:26px;line-height:1.1;margin:0 0 6px;font-weight:600}
+header{background:var(--band);color:var(--bandInk);padding:22px max(4vw,16px) 26px}
+.wrap{max-width:900px;margin:0 auto}
+.hsub{color:rgba(255,255,255,.85);margin:6px 0 0;font-size:15px}
+.back{display:inline-flex;align-items:center;min-height:44px;margin:-8px 0 2px -10px;padding:0 10px;color:rgba(255,255,255,.9);text-decoration:none;font-weight:600;font-size:15px;border-radius:8px}
+.back:hover{color:#fff}.back:focus-visible{outline:2px solid #fff}
+main{padding:24px max(4vw,16px) 60px}
+.card{background:var(--panel);border:1px solid var(--line);border-left:6px solid var(--coach);border-radius:14px;padding:18px 20px;margin-bottom:18px}
+.tag{display:inline-block;font-size:12.5px;font-weight:600;padding:3px 10px;border-radius:99px;background:var(--coachSoft);color:var(--coach);margin-bottom:8px}
+.tag.soon{background:#fff4e5;color:#9a4a00}
+ul{margin:8px 0 0;padding-left:20px}li{margin:4px 0}
+.muted{color:var(--mute)}.small{font-size:14px}
+.ex{background:var(--coachSoft);border-radius:10px;padding:10px 14px;margin:12px 0 0;font-size:15px}
+.ex b{color:var(--coach)}
+.lock{text-align:center;padding:40px 10px}
+.lk{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.lk b{flex:0 1 100px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lk select{flex:1 1 160px;min-height:40px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);font:inherit;font-size:15px;padding:0 8px}
+.lk button{flex:1 1 100%;min-height:40px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--coach);font:inherit;font-weight:600;cursor:pointer}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--panel);padding:10px 16px;border-radius:10px;font-size:14px;z-index:50}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<a class="back" href="../" aria-label="Retour à BUD Central Park">← BUD Central Park</a>
+<h1>Coach analyse</h1>
+<p class="hsub">Ton niveau et ta progression, analysés à partir de ton carnet et de tes entraînements au putt</p>
+</div></header>
+<main><div class="wrap" id="app"></div></main>
+<script src="../lib/bud.js"></script>
+<script>
+(function(){
+'use strict';
+const app=document.getElementById('app');
+if(!BUD.isAdmin()){app.innerHTML='<div class="card lock"><h2>En préparation</h2><p class="muted">Cette rubrique arrive bientôt.</p></div>';return}
+app.innerHTML=`
+<div class="card">
+  <span class="tag">Option 1</span> <span class="tag soon">En préparation</span>
+  <h2>Mon bilan automatique</h2>
+  <p>Chaque mois, l’appli rédige elle‑même un bilan à partir de tes données, avec les règles d’analyse d’un entraîneur.</p>
+  <ul>
+    <li><b>Carnet</b> : évolution de ta moyenne par parcours, tes trous forts et faibles, ta régularité, ta meilleure période.</li>
+    <li><b>Putt Training</b> : progression du C1 et du C2, évolution de ta zone critique, distances qui stagnent ou progressent, volume d’entraînement.</li>
+    <li><b>Conseils</b> : des exercices concrets, choisis d’après tes chiffres.</li>
+  </ul>
+  <div class="ex">Exemple : « Ta zone critique stagne à <b>7&nbsp;m</b> depuis 6 semaines, et tu t’entraînes peu entre 7 et 9 m : fais 2 séances de Classique à 8 m. »</div>
+  <p class="muted small" style="margin:12px 0 0">Gratuit, sans connexion, et tes données restent sur ton téléphone.</p>
+</div>
+<div class="card">
+  <span class="tag">Option 2</span> <span class="tag soon">En préparation</span>
+  <h2>Mon bilan avec Claude</h2>
+  <p>Un bouton prépare un résumé chiffré de tes stats. Tu le colles dans une conversation avec Claude, qui en fait une analyse complète et personnalisée, à laquelle tu peux poser tes questions.</p>
+  <p class="muted small" style="margin:12px 0 0">Pour les fois où tu veux aller plus loin que le bilan automatique. Rien n’est envoyé sans que tu le décides.</p>
+</div>
+<div class="card" id="lien"></div>
+<p class="muted small">À savoir : le carnet enregistre le score de chaque trou, pas le nombre de putts. Le coach compare donc l’évolution de tes entraînements et celle de tes rondes, sans pouvoir les relier putt par putt.</p>`;
+
+/* ---------- Relier Putt Training et le carnet (le lien est rangé avec le joueur de Putt Training : il suit les sauvegardes et les transferts) ---------- */
+const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const normN=n=>String(n||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/\s+/g,' ').trim();
+let CLUBP=null;
+function clubPlayers(){const m=new Map(),seen=new Set();const add=(id,name,al)=>{if(!id||!name)return;const k=normN(name);if(seen.has(k))return;seen.add(k);m.set(id,{id,name,al:al||[]})};
+  for(const p of (CLUBP||[]))add(p.id,p.name,p.aliases);
+  for(const src of ['carnet-club','carnet']){const d=BUD.get(src);for(const [id,p] of Object.entries((d&&d.players)||{}))add(id,p.name,p.aliases)}
+  return[...m.values()].sort((a,b)=>a.name.localeCompare(b.name,'fr'))}
+function suggest(name,L){const k=normN(name),f=k.split(' ')[0];const ex=L.filter(c=>normN(c.name)===k||(c.al||[]).some(a=>normN(a)===k));if(ex.length===1)return ex[0];
+  const fw=L.filter(c=>normN(c.name).split(' ')[0]===f);return fw.length===1?fw[0]:null}
+function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2200)}
+function renderLien(){const box=document.getElementById('lien');const st=BUD.get('putt')||{},P=Object.entries(st.players||{}).map(([id,p])=>({id,...p})).sort((a,b)=>a.id==='p-moi'?-1:b.id==='p-moi'?1:a.name.localeCompare(b.name,'fr'));
+  const L=clubPlayers();
+  let h=`<span class="tag">Réglage</span> <span class="tag soon">En préparation</span><h2>Relier Putt Training et le carnet</h2>
+    <p>Pour que le coach analyse ensemble les rondes et le putting d’un joueur, relie chaque joueur de Putt Training à son nom dans le carnet de statistiques.</p>`;
+  if(!P.length)h+=`<p class="muted small">Aucun joueur dans Putt Training sur cet appareil.</p>`;
+  else if(!L.length)h+=`<p class="muted small">La liste des joueurs du carnet n’est pas disponible pour l’instant (hors ligne ?).</p>`;
+  else h+=P.map(p=>{const cur=p.carnet&&p.carnet.id,ok=cur&&L.find(c=>c.id===cur||normN(c.name)===normN(p.carnet.name)),sg=!cur&&suggest(p.name,L);
+    return`<div class="lk"><b>${esc(p.name)}</b><select data-link="${esc(p.id)}" aria-label="Joueur du carnet pour ${esc(p.name)}"><option value="">— non relié —</option>${L.map(c=>`<option value="${esc(c.id)}" ${ok&&ok.id===c.id?'selected':''}>${esc(c.name)}</option>`).join('')}${cur&&!ok?`<option value="${esc(cur)}" selected>${esc(p.carnet.name)} (introuvable)</option>`:''}</select>${sg?`<button type="button" data-sugg="${esc(p.id)}" data-cid="${esc(sg.id)}">Relier à ${esc(sg.name)} ?</button>`:''}</div>`}).join('');
+  box.innerHTML=h;
+  const setLink=(pid,cid)=>{const d=BUD.get('putt'),pl=d&&d.players&&d.players[pid];if(!pl)return;const c=clubPlayers().find(x=>x.id===cid);
+    if(c)pl.carnet={id:c.id,name:c.name};else delete pl.carnet;pl._maj=new Date().toISOString();BUD.set('putt',d,(BUD.meta('putt')||{}).schema||1);toast(c?pl.name+' relié à '+c.name:pl.name+' n’est plus relié');renderLien()};
+  box.querySelectorAll('[data-link]').forEach(x=>x.onchange=()=>setLink(x.dataset.link,x.value));
+  box.querySelectorAll('[data-sugg]').forEach(b=>b.onclick=()=>setLink(b.dataset.sugg,b.dataset.cid))}
+renderLien();
+BUD.published('../data/carnet.json').then(d=>{CLUBP=(d&&d.players)||[];renderLien()}).catch(()=>{CLUBP=[]});
+})();
+</script>
+</body>
+</html>
