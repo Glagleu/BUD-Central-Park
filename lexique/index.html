@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lexique · BUD Central Park</title>
+<meta name="theme-color" content="#0f3b2c">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../icons/icon-192.png">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<link rel="stylesheet" href="../lib/bud.css">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f4f6f1,#0e1612);--panel:light-dark(#ffffff,#17221c);--ink:light-dark(#13241b,#e8efe9);--mute:light-dark(#5b6b61,#9aaba0);
+--line:light-dark(#dfe5dc,#2a3830);--band:light-dark(#0f3b2c,#0a2a1f);--acc:light-dark(#1f6b47,#6fd39c)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif}
+h1,h2{font-family:"Barlow Condensed",Inter,sans-serif}
+h1{font-size:clamp(32px,5vw,46px);line-height:1.05;margin:0;font-weight:700}
+h2{font-size:26px;line-height:1.1;margin:0 0 4px;font-weight:600}
+header{background:var(--band);color:#fff;padding:22px max(4vw,16px) 26px}
+.wrap{max-width:820px;margin:0 auto}
+.hsub{color:rgba(255,255,255,.85);margin:6px 0 0;font-size:15px}
+.back{display:inline-flex;align-items:center;min-height:44px;margin:-8px 0 2px -10px;padding:0 10px;color:rgba(255,255,255,.9);text-decoration:none;font-weight:600;font-size:15px;border-radius:8px}
+main{padding:18px max(4vw,16px) 60px}
+nav.toc{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
+nav.toc a{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border:1px solid var(--line);border-radius:999px;background:var(--panel);color:var(--ink);text-decoration:none;font-weight:600;font-size:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-left:5px solid var(--c,var(--acc));border-radius:14px;padding:16px 18px;margin:0 0 14px;scroll-margin-top:12px}
+.card p.i{margin:0 0 6px;color:var(--mute);font-size:14px}
+dl{margin:0}dt{font-weight:700;margin:12px 0 0}dd{margin:2px 0 0;color:var(--mute)}
+#q{width:100%;min-height:44px;border:1px solid var(--line);border-radius:12px;padding:0 14px;font:inherit;background:var(--panel);color:var(--ink);margin:0 0 12px}
+.none{color:var(--mute);font-style:italic}
+</style>
+</head>
+<body>
+<header><div class="wrap"><a class="back" href="../">← BUD Central Park</a><h1>Lexique</h1><p class="hsub">Les mots du disc golf et de l’appli, expliqués simplement.</p></div></header>
+<main class="wrap">
+<input id="q" type="search" placeholder="Chercher un mot…" aria-label="Chercher un mot">
+<nav class="toc" id="toc"></nav>
+<div id="lx"></div>
+</main>
+<script>
+const L=[
+ ['jeu','Disc golf','#1f6b47',null,[
+  ['Par','Le nombre de lancers prévu pour finir un trou. Un parcours a aussi un par total.'],
+  ['Birdie','Un trou fini en 1 lancer de moins que le par.'],
+  ['Eagle','Un trou fini en 2 lancers de moins que le par.'],
+  ['Ace','Un trou fini en 1 seul lancer : le disque entre dans le panier depuis le départ.'],
+  ['Bogey','Un trou fini en 1 lancer de plus que le par. Double bogey : 2 de plus.'],
+  ['Écart au par (+/−)','Ton score comparé au par : −3 veut dire 3 lancers de moins que le par.'],
+  ['OB (hors limites)','Le disque s’arrête hors de la zone de jeu : 1 lancer de pénalité.'],
+  ['Ronde','Un tour complet d’un parcours.'],
+  ['Putt','Un lancer court, en général vers le panier, depuis le Cercle 1 ou le Cercle 2.']]],
+ ['carnet','Carnet de statistiques','#2a62c4',null,[
+  ['Score moyen','La moyenne de tes scores sur les rondes choisies (joueur, parcours, période).'],
+  ['Régularité','L’écart-type de tes scores : plus il est bas, plus tes rondes se ressemblent.'],
+  ['Birdies ou mieux','La part de trous joués en birdie, eagle ou ace.'],
+  ['Bogey ou pire','La part de trous joués en bogey ou plus.'],
+  ['Face à face','La comparaison de deux joueurs sur les rondes qu’ils ont jouées ensemble.'],
+  ['Duel virtuel','Deux joueurs comparés trou par trou sur un même parcours, à partir de rondes jouées séparément. Il ne compte pas dans le face à face réel.']]],
+ ['tournoi','Tournoi interne','#b85a0c',null,[
+  ['Swiss Draw (système suisse)','À chaque tour, chaque joueur rencontre un adversaire qui a à peu près le même nombre de points.'],
+  ['Match play','Un match joué trou par trou : on gagne, perd ou partage chaque trou.'],
+  ['Points de match','Victoire : 3 points. Match nul : 2 points chacun. Défaite jouée : 1 point. Absence ou forfait : 0 point.'],
+  ['Buchholz','La somme des points de match de tous tes adversaires. Il départage les égalités : avoir affronté des joueurs forts compte plus.'],
+  ['Différence de trous (%)','(Trous gagnés − trous perdus) ÷ trous joués × 100. Le pourcentage rend comparables les matchs de 12 et de 18 trous.'],
+  ['Trous gagnés (%)','Trous gagnés ÷ trous joués × 100. Dernier critère de départage.'],
+  ['Bye','Avec un nombre impair de joueurs, l’un d’eux ne joue pas ce tour : il marque 3 points de match.'],
+  ['Forfait','Un match non joué par un joueur : 0 point pour lui.']]],
+ ['putt','Putt Training','#c2276b',null,[
+  ['Cercle 1 (C1)','La zone jusqu’à 10 m du panier. Dans l’appli, le C1 va de 4 à 10 m : les putts de 3 m et moins rentrent presque toujours. Dans les stats, les putts de 3 m sont affichés à part et n’entrent dans aucune moyenne.'],
+  ['Cercle 2 (C2)','De 11 à 20 m du panier.'],
+  ['C2 court','La partie du Cercle 2 de 11 à 15 m, celle où l’on putte le plus souvent.'],
+  ['C2 long','La partie du Cercle 2 de 16 à 20 m.'],
+  ['Niveau actuel','Ta réussite sur tes 30 derniers jours. Si une distance a moins de 20 putts sur cette période, l’appli complète avec tes putts précédents à cette distance.'],
+  ['Forme du jour','Ta dernière journée d’entraînement comparée à tes habitudes aux mêmes distances : on calcule ce que tu aurais dû rentrer, et on regarde l’écart.'],
+  ['Depuis le début','Ta réussite sur tous tes putts. Sur les barres des stats, c’est le trait noir.'],
+  ['Tendance','Une courbe lissée de ta réussite selon la distance, calculée sur toutes tes distances.'],
+  ['Zone critique','La distance où tu rentres 1 putt sur 2. Dans les stats, elle vient de ta tendance sur toutes tes séances. À l’Échelle, elle se mesure sur la partie jouée.'],
+  ['Creux','Une distance où tu fais nettement moins bien que ta tendance : au moins 10 % de réussite en dessous (par exemple 50 % au lieu de 60 %).'],
+  ['Distance max (Échelle)','La distance la plus longue où tu as rentré un putt pendant l’Échelle.'],
+  ['Zone critique (Échelle)','La zone critique mesurée sur une seule partie d’Échelle : là où tu bascules entre rentré et raté.'],
+  ['Putt de retour','Au Putting golf, le putt joué après un raté.'],
+  ['Par sauvé','Le putt de retour est rentré : le trou est joué en 2 coups.'],
+  ['Séance','Une partie d’un exercice, du premier au dernier putt.'],
+  ['Entraînement','Une suite de 4 étapes proposées par le Plan : échauffement, travail ciblé, progression, sous pression.'],
+  ['Joueur principal','Le joueur à qui appartient l’appareil. Les autres sont des invités.'],
+  ['Tes données','Rien n’est envoyé au club ni mis en ligne : tes séances existent seulement sur ton appareil et dans les sauvegardes que tu fais (accueil → Mes données).']]]];
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm=v=>String(v).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+document.getElementById('toc').innerHTML=L.map(([id,t])=>`<a href="#${id}">${t}</a>`).join('');
+function draw(q){const k=norm(q||'');let n=0;
+  document.getElementById('lx').innerHTML=L.map(([id,t,c,_,T])=>{const R=T.filter(([m,d])=>!k||norm(m+' '+d).includes(k));n+=R.length;return R.length?`<section class="card" id="${id}" style="--c:${c}"><h2>${t}</h2><dl>${R.map(([m,d])=>`<dt>${esc(m)}</dt><dd>${esc(d)}</dd>`).join('')}</dl></section>`:''}).join('')+(n?'':'<p class="none">Aucun mot trouvé.</p>')}
+draw('');document.getElementById('q').addEventListener('input',e=>draw(e.target.value));
+if(location.hash){const el=document.querySelector(location.hash);if(el)el.scrollIntoView()}
+</script>
+</body>
+</html>
