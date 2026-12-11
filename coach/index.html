@@ -14,42 +14,83 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-/* Même famille visuelle que les autres rubriques : bandeau vert, fond papier. Couleur propre au coach : bleu-vert (--coach). */
+/* Même famille visuelle que les autres rubriques. Couleur propre au coach : bleu-vert (--coach). */
 :root{color-scheme:light dark;
 --bg:light-dark(#f4f6f1,#0e1612);--panel:light-dark(#ffffff,#17221c);--ink:light-dark(#13241b,#e8efe9);--mute:light-dark(#5b6b61,#9aaba0);
 --line:light-dark(#dfe5dc,#2a3830);--band:light-dark(#0d7a74,#0b4b47);--bandInk:#fff;
---coach:light-dark(#0f8a83,#3cc9bd);--coachSoft:light-dark(#e1f4f2,#123330)}
+--coach:light-dark(#0f8a83,#3cc9bd);--coachSoft:light-dark(#e1f4f2,#123330);
+--up:light-dark(#00873e,#2ec96e);--down:light-dark(#b5341c,#f08b70)}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif}
 h1,h2,h3{font-family:"Barlow Condensed",Inter,sans-serif}
 h1{font-size:clamp(32px,5vw,46px);line-height:1.05;margin:0;font-weight:700}
-h2{font-size:26px;line-height:1.1;margin:0 0 6px;font-weight:600}
+h2{font-size:24px;line-height:1.1;margin:0;font-weight:600}
+h3{font-size:19px;margin:14px 0 4px;font-weight:600}
 header{background:var(--band);color:var(--bandInk);padding:22px max(4vw,16px) 26px}
-.wrap{max-width:900px;margin:0 auto}
+.wrap{max-width:720px;margin:0 auto}
 .hsub{color:rgba(255,255,255,.85);margin:6px 0 0;font-size:15px}
 .back{display:inline-flex;align-items:center;min-height:44px;margin:-8px 0 2px -10px;padding:0 10px;color:rgba(255,255,255,.9);text-decoration:none;font-weight:600;font-size:15px;border-radius:8px}
 .back:hover{color:#fff}.back:focus-visible{outline:2px solid #fff}
-main{padding:24px max(4vw,16px) 60px}
-.card{background:var(--panel);border:1px solid var(--line);border-left:6px solid var(--coach);border-radius:14px;padding:18px 20px;margin-bottom:18px}
+main{padding:20px max(4vw,14px) 60px}
+.card{background:var(--panel);border:1px solid var(--line);border-left:6px solid var(--coach);border-radius:14px;padding:16px;margin-bottom:16px}
 .tag{display:inline-block;font-size:12.5px;font-weight:600;padding:3px 10px;border-radius:99px;background:var(--coachSoft);color:var(--coach);margin-bottom:8px}
 .tag.soon{background:#fff4e5;color:#9a4a00}
 ul{margin:8px 0 0;padding-left:20px}li{margin:4px 0}
 .muted{color:var(--mute)}.small{font-size:14px}
-.ex{background:var(--coachSoft);border-radius:10px;padding:10px 14px;margin:12px 0 0;font-size:15px}
-.ex b{color:var(--coach)}
 .lock{text-align:center;padding:40px 10px}
+.hd{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+.ib{flex:none;width:30px;height:30px;padding:0;border-radius:50%;border:1.5px solid var(--coach);background:none;color:var(--coach);font:italic 700 16px Georgia,serif;cursor:pointer}
+.sec{font:600 15px Inter,sans-serif;color:var(--mute);text-transform:uppercase;letter-spacing:.04em;margin:26px 0 10px}
+/* sélecteur de joueur */
+.who{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:0 0 16px}
+.who label{font-weight:600}
+.who select{flex:1 1 160px;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);font:inherit;padding:0 10px}
+/* lignes de chiffres : libellé à gauche, valeur à droite */
+.kv{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:7px 0;border-bottom:1px solid var(--line)}
+.kv:last-child{border-bottom:0}
+.kv span{color:var(--mute)}
+.kv b{font-size:19px;text-align:right;flex:none;max-width:60%}
+.kv b small{font-size:14px;font-weight:500;color:var(--mute)}
+.ev{display:block;font-size:14px;font-weight:600;white-space:nowrap}
+.up,.kv .up{color:var(--up)}.down,.kv .down{color:var(--down)}.flat,.kv .flat{color:var(--mute);font-weight:500}
+/* deux colonnes : avant / maintenant */
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:4px 0 8px}
+.two div{background:var(--bg);border-radius:10px;padding:8px 10px}
+.two small{display:block;color:var(--mute);font-size:13px}
+.two b{display:block;font:700 26px/1.15 "Barlow Condensed",Inter,sans-serif}
+.verdict{margin:8px 0 0;font-size:15px}
+.brief{list-style:none;padding:0;margin:4px 0 0}
+.brief li{display:flex;gap:10px;align-items:flex-start;margin:8px 0}
+.brief i{flex:none;font-style:normal;width:22px;text-align:center;font-weight:700}
+.adv{border-top:1px solid var(--line);padding:12px 0 4px}
+.adv:first-of-type{border-top:0;padding-top:2px}
+.adv h3{margin:0 0 4px;display:flex;gap:8px;align-items:baseline}
+.adv h3 em{font-style:normal;flex:none;display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--coach);color:#fff;font:700 14px Inter,sans-serif}
+.adv p{margin:4px 0}
+.adv .ex{background:var(--coachSoft);border-radius:10px;padding:8px 12px;margin:8px 0 0}
+.adv .ex b{color:var(--coach)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 2px}
+.chip{border:1px solid var(--line);border-radius:99px;padding:3px 10px;font-size:14px;white-space:nowrap}
+.empty{color:var(--mute);margin:4px 0}
+/* relier */
 .lk{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
 .lk b{flex:0 1 100px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .lk select{flex:1 1 160px;min-height:40px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);font:inherit;font-size:15px;padding:0 8px}
 .lk button{flex:1 1 100%;min-height:40px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--coach);font:inherit;font-weight:600;cursor:pointer}
-.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--panel);padding:10px 16px;border-radius:10px;font-size:14px;z-index:50}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--panel);padding:10px 16px;border-radius:10px;font-size:14px;z-index:200}
+/* fenêtre (i) */
+.ov{position:fixed;inset:0;background:rgba(5,15,10,.55);display:flex;align-items:flex-start;justify-content:center;padding:max(5vh,env(safe-area-inset-top,0px)) 12px 24px;z-index:100;overflow-y:auto}
+.dlg{background:var(--panel);color:var(--ink);border-radius:16px;padding:18px 16px;width:min(460px,100%);box-shadow:0 10px 30px rgba(0,0,0,.3)}
+.dlg h2{margin:0 0 6px}.dlg ul{padding-left:20px}.dlg li{margin:6px 0}
+.dlg .row{display:flex;justify-content:flex-end;margin-top:14px}
+.btn{min-height:44px;border-radius:10px;border:1px solid var(--coach);background:var(--coach);color:#fff;font:600 15px Inter,sans-serif;padding:0 16px;cursor:pointer}
 </style>
 </head>
 <body>
 <header><div class="wrap">
 <a class="back" href="../" aria-label="Retour à BUD Central Park">← BUD Central Park</a>
 <h1>Coach analyse</h1>
-<p class="hsub">Ton niveau et ta progression, analysés à partir de ton carnet et de tes entraînements au putt</p>
+<p class="hsub">Ton niveau et ta progression, analysés à partir de tes entraînements au putt et de ton carnet</p>
 </div></header>
 <main><div class="wrap" id="app"></div></main>
 <script src="../lib/bud.js"></script>
@@ -58,30 +99,176 @@ ul{margin:8px 0 0;padding-left:20px}li{margin:4px 0}
 'use strict';
 const app=document.getElementById('app');
 if(!BUD.isAdmin()){app.innerHTML='<div class="card lock"><h2>En préparation</h2><p class="muted">Cette rubrique arrive bientôt.</p></div>';return}
-app.innerHTML=`
-<div class="card">
-  <span class="tag">Option 1</span> <span class="tag soon">En préparation</span>
-  <h2>Mon bilan automatique</h2>
-  <p>Chaque mois, l’appli rédige elle‑même un bilan à partir de tes données, avec les règles d’analyse d’un entraîneur.</p>
-  <ul>
-    <li><b>Carnet</b> : évolution de ta moyenne par parcours, tes trous forts et faibles, ta régularité, ta meilleure période.</li>
-    <li><b>Putt Training</b> : progression du C1 et du C2, évolution de ta zone critique, distances qui stagnent ou progressent, volume d’entraînement.</li>
-    <li><b>Conseils</b> : des exercices concrets, choisis d’après tes chiffres.</li>
-  </ul>
-  <div class="ex">Exemple : « Ta zone critique stagne à <b>7&nbsp;m</b> depuis 6 semaines, et tu t’entraînes peu entre 7 et 9 m : fais 2 séances de Classique à 8 m. »</div>
-  <p class="muted small" style="margin:12px 0 0">Gratuit, sans connexion, et tes données restent sur ton téléphone.</p>
-</div>
-<div class="card">
-  <span class="tag">Option 2</span> <span class="tag soon">En préparation</span>
-  <h2>Mon bilan avec Claude</h2>
-  <p>Un bouton prépare un résumé chiffré de tes stats. Tu le colles dans une conversation avec Claude, qui en fait une analyse complète et personnalisée, à laquelle tu peux poser tes questions.</p>
-  <p class="muted small" style="margin:12px 0 0">Pour les fois où tu veux aller plus loin que le bilan automatique. Rien n’est envoyé sans que tu le décides.</p>
-</div>
-<div class="card" id="lien"></div>
-<p class="muted small">À savoir : le carnet enregistre le score de chaque trou, pas le nombre de putts. Le coach compare donc l’évolution de tes entraînements et celle de tes rondes, sans pouvoir les relier putt par putt.</p>`;
+
+/* ---------- outils ---------- */
+const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pc=(m,n)=>n?Math.round(m*100/n):null;
+const fr=n=>Number(n).toLocaleString('fr-FR',{maximumFractionDigits:1});
+const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const today=()=>ymd(new Date());
+const jMoins=(ref,n)=>{const d=new Date((ref||today())+'T12:00:00');d.setDate(d.getDate()-n);return ymd(d)};
+const nb=(n,s,p)=>n+' '+(n>1?(p||s+'s'):s);
+const NB=' ';/* espace insécable */
+const m_=v=>fr(v)+NB+'m';
+
+/* Même définition des zones que Putt Training : les putts de moins de 4 m n'entrent dans aucune moyenne */
+const zone=d=>d<4?'P':d<=10?'C1':d<=20?'C2':'Long';
+const J=30;/* fenêtre « récente » : 30 jours, comme les stats de Putt Training */
+
+/* Réussite par distance sur une liste de séances (putts de retour exclus) */
+function parDist(S){const by={},z={C1:{n:0,m:0},C2:{n:0,m:0},all:{n:0,m:0}};
+  for(const s of S)for(const p of s.putts){if(p.b||p.k==='retour')continue;const d=p.d;by[d]=by[d]||{n:0,m:0};by[d].n+=p.n;by[d].m+=p.m;
+    const Z=zone(d);if(z[Z]){z[Z].n+=p.n;z[Z].m+=p.m}if(Z!=='P'){z.all.n+=p.n;z.all.m+=p.m}}
+  return{by,z}}
+/* Tendance de réussite selon la distance : régression logistique pondérée (identique à Putt Training).
+   Zone critique = là où la courbe passe à 50 %. Creux = distance nettement sous la courbe (≥ 10 points, ≥ 8 putts). */
+function trend(by){const ds=Object.keys(by).map(Number).sort((a,b)=>a-b).filter(d=>d>=4&&by[d].n>=5);if(ds.length<2)return null;
+  /* Newton amorti : chaque pas doit améliorer la vraisemblance, sinon on le réduit (évite que le calcul s'emballe) */
+  let a=0,b=-0.2;const LL=(a,b)=>{let s=0;for(const d of ds){const z=a+b*d;s+=by[d].m*z-by[d].n*Math.log1p(Math.exp(z))}return s};let ll=LL(a,b);
+  for(let it=0;it<60;it++){let g0=0,g1=0,h00=0,h01=0,h11=0;
+    for(const d of ds){const n=by[d].n,m=by[d].m,p=1/(1+Math.exp(-(a+b*d))),w=n*p*(1-p)+1e-9,r=m-n*p;g0+=r;g1+=r*d;h00+=w;h01+=w*d;h11+=w*d*d}
+    const det=h00*h11-h01*h01;if(Math.abs(det)<1e-12)break;const da=(h11*g0-h01*g1)/det,db=(h00*g1-h01*g0)/det;let t=1,ok=false;
+    for(let k=0;k<30;k++){const l2=LL(a+t*da,b+t*db);if(l2>=ll-1e-12){a+=t*da;b+=t*db;ll=l2;ok=true;break}t/=2}
+    if(!ok||Math.abs(t*da)+Math.abs(t*db)<1e-7)break}
+  const fit=d=>1/(1+Math.exp(-(a+b*d)));
+  const creux=!(b<0)?[]:ds.filter(d=>by[d].n>=8&&fit(d)-by[d].m/by[d].n>=0.10).map(d=>({d,p:pc(by[d].m,by[d].n),att:Math.round(fit(d)*100)})).sort((x,y)=>(y.att-y.p)-(x.att-x.p)).slice(0,3);
+  const lo=ds[0],hi=ds[ds.length-1];let res;
+  if(!(b<0)||!isFinite(a)||!isFinite(b)){const P=d=>by[d].m/by[d].n;res=ds.every(d=>P(d)>=.5)?{d:hi,haut:true}:ds.every(d=>P(d)<.5)?{d:lo,bas:true}:{d:ds.find(d=>P(d)<.5)}}
+  else{const d50=-a/b;res=d50<lo?{d:lo,bas:true}:d50>hi?{d:hi,haut:true}:{d:Math.round(d50*10)/10}}
+  res.creux=creux;return res}
+/* Niveau à une date : 30 jours avant cette date, complétés par les putts plus anciens jusqu'à 20 par distance (comme Putt Training) */
+function niveau(S,ref){const lim=jMoins(ref,J),by={};
+  for(const s of S){if(s.date>ref)continue;const inW=s.date>lim;for(const p of s.putts.slice().reverse()){if(p.b||p.k==='retour')continue;const d=p.d;by[d]=by[d]||{n:0,m:0};if(!inW&&by[d].n>=20)continue;by[d].n+=p.n;by[d].m+=p.m}}
+  const z={C1:{n:0,m:0},C2:{n:0,m:0}};for(const d in by){const Z=zone(+d);if(z[Z]){z[Z].n+=by[d].n;z[Z].m+=by[d].m}}
+  return{by,z,tr:trend(by)}}
+const tot=S=>S.reduce((a,s)=>a+s.putts.reduce((b,p)=>b+p.n,0),0);
+const jours=S=>new Set(S.map(s=>s.date)).size;
+const gkey=s=>s.type==='jyly'?'jyly1':s.type;
+
+/* évolution : flèche + écart, en % ou en m */
+function evo(v,ref,unit,seuil){if(v==null||ref==null)return'';const d=unit==='m'?Math.round((v-ref)*10)/10:Math.round(v-ref);
+  if(Math.abs(d)<seuil)return`<span class="ev flat">stable</span>`;
+  const s=(d>0?'+':'−')+fr(Math.abs(d))+NB+(unit==='m'?'m':unit==='%'?'%':unit);return`<span class="ev ${d>0?'up':'down'}">${d>0?'▲':'▼'} ${s}</span>`}
+
+/* ---------- analyse ---------- */
+function analyse(all){
+  const T=today(),L1=jMoins(T,J),L2=jMoins(T,2*J);
+  const S=all.filter(s=>s.date<=T);
+  const R=S.filter(s=>s.date>L1),P=S.filter(s=>s.date>L2&&s.date<=L1);/* 30 derniers jours / 30 jours d'avant */
+  const A={T,nS:S.length,R,P};
+  /* volume */
+  const zR=parDist(R).z,zP=parDist(P).z;
+  A.vol={r:{n:tot(R),s:R.length,j:jours(R),c1:zR.C1.n,c2:zR.C2.n},p:{n:tot(P),s:P.length,j:jours(P),c1:zP.C1.n,c2:zP.C2.n}};
+  /* niveau maintenant / il y a 30 jours */
+  A.now=niveau(S,T);A.av=niveau(S,L1);A.avOk=S.some(s=>s.date<=L1);
+  /* distances : 30 derniers jours contre les 60 jours d'avant, au moins 15 putts de chaque côté */
+  const bR=parDist(R).by,bO=parDist(S.filter(s=>s.date<=L1&&s.date>jMoins(T,3*J))).by,dist=[];
+  for(const d in bR){const x=bR[d],o=bO[d];if(+d<4||!o||x.n<15||o.n<15)continue;const p=pc(x.m,x.n),q=pc(o.m,o.n);dist.push({d:+d,p,q,dd:p-q,n:x.n})}
+  A.monte=dist.filter(x=>x.dd>=8).sort((a,b)=>b.dd-a.dd).slice(0,3);
+  A.baisse=dist.filter(x=>x.dd<=-8).sort((a,b)=>a.dd-b.dd).slice(0,3);
+  /* répartition du travail autour de la zone critique */
+  const zc=A.now.tr&&!A.now.tr.bas&&!A.now.tr.haut?A.now.tr.d:null;A.zc=zc;
+  A.autourZc=zc?Object.entries(bR).filter(([d])=>Math.abs(+d-zc)<=1).reduce((a,[,v])=>a+v.n,0):0;
+  /* sous pression : JYLY (par cercle) et putts de retour du Putting golf */
+  A.jyly={};for(const k of ['jyly1','jyly2']){const L=S.filter(s=>gkey(s)===k&&s.score!=null).sort((a,b)=>(a.date+(a.time||'')).localeCompare(b.date+(b.time||'')));
+    if(!L.length)continue;const der=L.slice(-3),av=L.slice(-6,-3),moy=x=>Math.round(x.reduce((a,s)=>a+s.score,0)/x.length);
+    A.jyly[k]={n:L.length,nR:L.filter(s=>s.date>L1).length,moy:moy(der),moyAv:av.length?moy(av):null,best:Math.max(...L.map(s=>s.score)),max:k==='jyly2'?1500:1000}}
+  let ok=0,ko=0,okR=0,koR=0;for(const s of S.filter(s=>s.type==='retour'))for(const p of s.putts){if(p.k!=='retour')continue;if(p.m)ok++;else ko++;if(s.date>L1){if(p.m)okR++;else koR++}}
+  A.ret={n:ok+ko,p:pc(ok,ok+ko),nR:okR+koR,pR:pc(okR,okR+koR)};
+  A.pression=R.filter(s=>['jyly','jyly1','jyly2','retour','pd'].includes(s.type)).length;
+  A.conseils=conseils(A);
+  return A}
+
+/* ---------- conseils : règles d'entraîneur, la plus importante d'abord, 3 au plus ---------- */
+function conseils(A){const C=[],c1=pc(A.now.z.C1.m,A.now.z.C1.n),c2=pc(A.now.z.C2.m,A.now.z.C2.n),v=A.vol.r,cx=A.now.tr?A.now.tr.creux:[];
+  const add=(prio,t,why,ex)=>C.push({prio,t,why,ex});
+  if(v.n<200)add(1,'Augmente ton volume',[`${nb(v.n,'putt')} en 30 jours, sur ${nb(v.j,'jour')}.`,'Le putting progresse surtout avec la régularité.'],'Vise <b>3 entraînements par semaine</b>, environ 300 putts par mois. Le Plan de la semaine te les prépare.');
+  if(c1!=null&&c1<70&&A.now.z.C1.n>=40)add(2,'Consolide ton Cercle\u00a01',[`Tu rentres ${c1}${NB}% au C1.`,'C’est la zone qui fait gagner le plus de coups.'],'<b>Classique à 5, 6 puis 7 m</b>, 10 séries de 5. Puis une <b>JYLY au Cercle\u00a01</b> pour te tester.');
+  if(cx.length){const x=cx[0];add(3,'Travaille ton creux à '+m_(x.d),[`À ${m_(x.d)}, tu rentres ${x.p}${NB}%.`,`Ta tendance prévoit ${x.att}${NB}% à cette distance.`],`<b>2 séances de Classique à ${m_(x.d)}</b>, 5 séries de 5, puis reviens vérifier ici.`)}
+  for(const x of A.baisse.slice(0,1))add(3,'Reviens sur '+m_(x.d),[`${x.p}${NB}% ces 30 derniers jours.`,`Tu étais à ${x.q}${NB}% avant.`],`<b>Classique à ${m_(x.d)}</b>, 5 séries de 5, dans ton prochain entraînement.`);
+  if(A.zc&&v.n>=100&&A.autourZc<v.n*0.15)add(4,'Entraîne-toi à ta zone critique',[`Tu rentres 1 putt sur 2 vers ${m_(A.zc)}.`,`Seulement ${pc(A.autourZc,v.n)}${NB}% de tes putts sont joués entre ${m_(Math.floor(A.zc-1))} et ${m_(Math.ceil(A.zc+1))}.`],`<b>Une Échelle par semaine</b>, et des séries de <b>Classique à ${m_(Math.round(A.zc))}</b>.`);
+  if(c1!=null&&c1>=75&&v.n>=100&&v.c2<v.n*0.2)add(5,'Ajoute du Cercle\u00a02',[`Ton C1 est solide : ${c1}${NB}%.`,`Mais le C2 ne fait que ${pc(v.c2,v.n)}${NB}% de tes putts.`],'<b>Random au C2 court</b>, 1 fois par semaine.');
+  if(!A.pression&&v.s>=2)add(6,'Mets-toi sous pression',['Aucun jeu à score en 30 jours : JYLY, First & Last ou Putting golf.','En partie, chaque putt compte : il faut s’y habituer.'],'<b>Une JYLY par semaine</b>, à noter pour suivre ton score.');
+  const j=A.jyly.jyly1;if(j&&j.moyAv!=null&&j.moy<=j.moyAv-40)add(6,'Ta JYLY baisse',[`Moyenne des 3 dernières : ${j.moy} points.`,`Les 3 d’avant : ${j.moyAv} points.`],'Reprends des <b>séries de Classique au C1</b> avant ta prochaine JYLY.');
+  if(A.ret.nR>=10&&A.ret.pR<75)add(7,'Soigne tes putts de retour',[`${A.ret.pR}${NB}% de putts de retour rentrés en 30 jours.`,'Un raté suivi d’un retour manqué coûte 2 coups.'],'<b>Un Putting golf par semaine</b>, en visant 2 coups par trou.');
+  return C.sort((a,b)=>a.prio-b.prio).slice(0,3)}
+
+/* ---------- affichage ---------- */
+const INFO={
+  bref:['En bref',['Les trois choses à retenir de tes 30 derniers jours.','Le détail est dans les tuiles suivantes.']],
+  volume:['Volume',['Ce que tu as fait ces 30 derniers jours, comparé aux 30 jours d’avant.','Un jour d’entraînement compte une fois, même avec plusieurs séances.','C1 : putts de 4 à 10 m. C2 : putts de 11 à 20 m. Les putts de 3 m ne comptent dans aucun des deux.']],
+  niveau:['Ta progression',['Ton niveau aujourd’hui, comparé à ton niveau il y a 30 jours.','Le niveau se calcule comme dans les stats de Putt Training : tes 30 derniers jours, complétés par tes putts plus anciens s’il y en a moins de 20 à une distance.','Zone critique : la distance où tu rentres 1 putt sur 2.','Les écarts de moins de 3 % ou de 0,3 m sont affichés «\u00a0stable\u00a0».']],
+  dist:['Tes distances',['Pour chaque distance, ta réussite des 30 derniers jours comparée aux 60 jours d’avant.','Une distance n’apparaît que si elle a au moins 15 putts dans chaque période.','Elle progresse ou recule à partir de 8 % d’écart.']],
+  creux:['Creux',['Une distance où tu rentres nettement moins que ce que prévoit ta tendance : 10 % de moins ou plus.','Il faut au moins 8 putts à cette distance.','C’est souvent une distance peu travaillée, ou une gêne particulière.']],
+  pression:['Sous pression',['Les jeux à score montrent ton putting quand chaque putt compte.','JYLY : moyenne de tes 3 dernières parties, comparée aux 3 d’avant.','Putts de retour : au Putting golf, le putt joué après un raté.']],
+  conseils:['Conseils',['Choisis d’après tes chiffres, avec les règles d’un entraîneur.','Trois conseils au plus, le plus important d’abord.','Ils changent au fil de tes entraînements.']]};
+function info(k,from){const [t,L]=INFO[k],ov=document.createElement('div');ov.className='ov';
+  ov.innerHTML=`<div class="dlg" role="dialog" aria-modal="true" aria-labelledby="iT" tabindex="-1"><h2 id="iT">${t}</h2><ul>${L.map(x=>`<li>${x}</li>`).join('')}</ul><div class="row"><button class="btn" data-x>J’ai compris</button></div></div>`;
+  const end=()=>{ov.remove();removeEventListener('keydown',kd);from&&from.focus({preventScroll:true})},kd=e=>{if(e.key==='Escape')end()};addEventListener('keydown',kd);
+  ov.onclick=e=>{if(e.target===ov||e.target.closest('[data-x]'))end()};document.body.appendChild(ov);ov.querySelector('.dlg').focus()}
+const hd=(k,t)=>`<div class="hd"><h2>${t}</h2><button type="button" class="ib" data-i="${k}" aria-label="Explications : ${esc(t)}">i</button></div>`;
+const kv=(l,v)=>`<div class="kv"><span>${l}</span><b>${v}</b></div>`;
+const pct=(m,n)=>n?pc(m,n)+NB+'%':'–';
+
+function bilanHTML(A,nom){
+  if(!A.nS)return`<div class="card"><p class="empty">Aucune séance de Putt Training pour ${esc(nom)} sur cet appareil.</p></div>`;
+  const v=A.vol,c1=pc(A.now.z.C1.m,A.now.z.C1.n),c2=pc(A.now.z.C2.m,A.now.z.C2.n),c1a=pc(A.av.z.C1.m,A.av.z.C1.n),c2a=pc(A.av.z.C2.m,A.av.z.C2.n);
+  const zt=t=>!t?null:t.bas?'moins de '+m_(t.d):t.haut?'plus de '+m_(t.d):'≈'+NB+m_(t.d),zv=t=>t&&!t.bas&&!t.haut?t.d:null;
+  /* en bref */
+  const B=[];const dv=v.r.n-v.p.n;
+  B.push(v.p.n?(Math.abs(dv)<v.p.n*0.15?['flat','=',`Volume stable : ${nb(v.r.n,'putt')} en 30 jours.`]:dv>0?['up','▲',`Plus de volume : ${nb(v.r.n,'putt')}, contre ${v.p.n} avant.`]:['down','▼',`Moins de volume : ${nb(v.r.n,'putt')}, contre ${v.p.n} avant.`]):['flat','•',`${nb(v.r.n,'putt')} en 30 jours.`]);
+  if(A.avOk&&c1!=null&&c1a!=null){const d=c1-c1a;B.push(Math.abs(d)<3?['flat','=',`Cercle\u00a01 stable à ${c1}${NB}%.`]:d>0?['up','▲',`Cercle\u00a01 en progrès : ${c1}${NB}%, +${d}${NB}% en 30 jours.`]:['down','▼',`Cercle\u00a01 en baisse : ${c1}${NB}%, −${-d}${NB}% en 30 jours.`])}
+  else if(c1!=null)B.push(['flat','•',`Cercle\u00a01 : ${c1}${NB}%.`]);
+  if(A.conseils.length)B.push(['flat','→',`Priorité : ${A.conseils[0].t.charAt(0).toLowerCase()+A.conseils[0].t.slice(1)}.`]);
+  let h=`<div class="card">${hd('bref','En bref')}<ul class="brief">${B.map(([c,i,t])=>`<li><i class="${c}">${i}</i><span>${t}</span></li>`).join('')}</ul></div>`;
+
+  h+=`<div class="sec">Entraînement</div>`;
+  h+=`<div class="card">${hd('volume','Volume')}<div class="two"><div><small>30 jours d’avant</small><b>${v.p.n}</b><small>${nb(v.p.s,'séance')}</small></div><div><small>30 derniers jours</small><b>${v.r.n}</b><small>${nb(v.r.s,'séance')}</small></div></div>
+    ${kv('Jours d’entraînement',`${v.r.j}${evo(v.r.j,v.p.j,'',1)}`)}${kv('Putts au C1',`${v.r.c1}`)}${kv('Putts au C2',`${v.r.c2}`)}</div>`;
+
+  h+=`<div class="sec">Niveau</div>`;
+  const zn=zv(A.now.tr),za=zv(A.av.tr);
+  h+=`<div class="card">${hd('niveau','Ta progression')}
+    ${kv('Cercle 1 <small>4 à 10 m</small>',`${c1!=null?c1+NB+'%':'–'}${A.avOk?evo(c1,c1a,'%',3):''}`)}
+    ${kv('Cercle 2 <small>11 à 20 m</small>',`${c2!=null?c2+NB+'%':'–'}${A.avOk?evo(c2,c2a,'%',3):''}`)}
+    ${kv('Zone critique',`${zt(A.now.tr)||'–'}${A.avOk&&zn!=null&&za!=null?evo(zn,za,'m',0.3):''}`)}
+    ${A.avOk?`<p class="muted small" style="margin:8px 0 0">Il y a 30 jours : C1 ${c1a!=null?c1a+NB+'%':'–'} · C2 ${c2a!=null?c2a+NB+'%':'–'} · zone critique ${zt(A.av.tr)||'–'}</p>`:`<p class="muted small" style="margin:8px 0 0">Pas encore 30 jours d’entraînement : la comparaison viendra.</p>`}</div>`;
+
+  const dl=(L,cl,ar)=>L.map(x=>kv(`${m_(x.d)}`,`${x.p}${NB}%<span class="ev ${cl}">${ar} ${x.dd>0?'+':'−'}${Math.abs(x.dd)}${NB}%</span>`)).join('');
+  h+=`<div class="card">${hd('dist','Tes distances')}
+    <h3 style="margin-top:0">En progrès</h3>${A.monte.length?dl(A.monte,'up','▲'):'<p class="empty">Aucune distance en net progrès.</p>'}
+    <h3>En recul</h3>${A.baisse.length?dl(A.baisse,'down','▼'):'<p class="empty">Aucune distance en net recul.</p>'}</div>`;
+
+  const cx=A.now.tr?A.now.tr.creux:[];
+  h+=`<div class="card">${hd('creux','Creux')}${cx.length?cx.map(x=>kv(m_(x.d),`${x.p}${NB}%<span class="ev flat">tendance ${x.att}${NB}%</span>`)).join(''):'<p class="empty">Aucun creux : ta réussite suit bien ta tendance.</p>'}</div>`;
+
+  const jy=A.jyly,jl=(k,t)=>{const j=jy[k];if(!j)return'';return kv(t,`${j.moy}<small> / ${j.max}</small>${j.moyAv!=null?evo(j.moy,j.moyAv,'pts',15):''}`)};
+  const pr=jl('jyly1','JYLY C1 <small>3 dernières</small>')+jl('jyly2','JYLY C2 <small>3 dernières</small>')+(A.ret.n?kv('Putts de retour <small>Putting golf</small>',A.ret.nR?`${A.ret.pR}${NB}%${evo(A.ret.pR,A.ret.p,'%',3).replace('stable','comme d’habitude')}`:`${A.ret.p}${NB}%<span class="ev flat">depuis le début</span>`):'');
+  h+=`<div class="card">${hd('pression','Sous pression')}${pr||'<p class="empty">Pas encore de jeu à score : JYLY, First &amp; Last ou Putting golf.</p>'}</div>`;
+
+  h+=`<div class="sec">Pour la suite</div>`;
+  h+=`<div class="card">${hd('conseils','Conseils')}${A.conseils.length?A.conseils.map((c,i)=>`<div class="adv"><h3><em>${i+1}</em><span>${c.t}</span></h3>${c.why.map(w=>`<p>${w}</p>`).join('')}<div class="ex">${c.ex}</div></div>`).join(''):'<p class="empty">Rien à signaler : continue comme ça.</p>'}</div>`;
+  return h}
+
+/* ---------- page ---------- */
+let WHO=BUD.read('coach-joueur','p-moi');
+function render(){
+  const st=BUD.get('putt')||{},PL=Object.entries(st.players||{}).map(([id,p])=>({id,...p})).sort((a,b)=>a.id==='p-moi'?-1:b.id==='p-moi'?1:a.name.localeCompare(b.name,'fr'));
+  if(PL.length&&!PL.some(p=>p.id===WHO))WHO=PL[0].id;
+  const nom=(PL.find(p=>p.id===WHO)||{}).name||'Moi';
+  const S=Object.values(st.sessions||{}).map(x=>({...x,pid:x.pid||'p-moi'})).filter(s=>s.pid===WHO);
+  let h=`<div class="who"><label for="who">Joueur</label><select id="who">${PL.map(p=>`<option value="${esc(p.id)}" ${p.id===WHO?'selected':''}>${esc(p.name)}</option>`).join('')||'<option>Moi</option>'}</select></div>`;
+  h+=`<div class="sec" style="margin-top:0">Putt Training · 30 derniers jours</div>`;
+  h+=bilanHTML(analyse(S),nom);
+  h+=`<div class="sec">Carnet</div><div class="card"><span class="tag soon">Prochaine étape</span><h2>Tes rondes</h2><p class="muted" style="margin:6px 0 0">L’analyse de ton carnet arrive dans la partie suivante : moyenne par parcours, trous forts et faibles, régularité.</p></div>`;
+  h+=`<div class="sec">Réglage</div><div class="card" id="lien"></div>`;
+  h+=`<p class="muted small">À savoir : le carnet enregistre le score de chaque trou, pas le nombre de putts. Le coach compare donc l’évolution de tes entraînements et celle de tes rondes, sans pouvoir les relier putt par putt.</p>`;
+  app.innerHTML=h;
+  document.getElementById('who').onchange=e=>{WHO=e.target.value;BUD.write('coach-joueur',WHO);render()};
+  app.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>info(b.dataset.i,b));
+  renderLien()}
 
 /* ---------- Relier Putt Training et le carnet (le lien est rangé avec le joueur de Putt Training : il suit les sauvegardes et les transferts) ---------- */
-const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const normN=n=>String(n||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/\s+/g,' ').trim();
 let CLUBP=null;
 function clubPlayers(){const m=new Map(),seen=new Set();const add=(id,name,al)=>{if(!id||!name)return;const k=normN(name);if(seen.has(k))return;seen.add(k);m.set(id,{id,name,al:al||[]})};
@@ -93,7 +280,7 @@ function suggest(name,L){const k=normN(name),f=k.split(' ')[0];const ex=L.filter
 function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2200)}
 function renderLien(){const box=document.getElementById('lien');const st=BUD.get('putt')||{},P=Object.entries(st.players||{}).map(([id,p])=>({id,...p})).sort((a,b)=>a.id==='p-moi'?-1:b.id==='p-moi'?1:a.name.localeCompare(b.name,'fr'));
   const L=clubPlayers();
-  let h=`<span class="tag">Réglage</span> <span class="tag soon">En préparation</span><h2>Relier Putt Training et le carnet</h2>
+  let h=`<h2>Relier Putt Training et le carnet</h2>
     <p>Pour que le coach analyse ensemble les rondes et le putting d’un joueur, relie chaque joueur de Putt Training à son nom dans le carnet de statistiques.</p>`;
   if(!P.length)h+=`<p class="muted small">Aucun joueur dans Putt Training sur cet appareil.</p>`;
   else if(!L.length)h+=`<p class="muted small">La liste des joueurs du carnet n’est pas disponible pour l’instant (hors ligne ?).</p>`;
@@ -104,7 +291,7 @@ function renderLien(){const box=document.getElementById('lien');const st=BUD.get
     if(c)pl.carnet={id:c.id,name:c.name};else delete pl.carnet;pl._maj=new Date().toISOString();BUD.set('putt',d,(BUD.meta('putt')||{}).schema||1);toast(c?pl.name+' relié à '+c.name:pl.name+' n’est plus relié');renderLien()};
   box.querySelectorAll('[data-link]').forEach(x=>x.onchange=()=>setLink(x.dataset.link,x.value));
   box.querySelectorAll('[data-sugg]').forEach(b=>b.onclick=()=>setLink(b.dataset.sugg,b.dataset.cid))}
-renderLien();
+render();
 BUD.published('../data/carnet.json').then(d=>{CLUBP=(d&&d.players)||[];renderLien()}).catch(()=>{CLUBP=[]});
 })();
 </script>
