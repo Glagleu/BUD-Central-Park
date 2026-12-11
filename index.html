@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>BUD Central Park</title>
-<meta name="description" content="Les apps du club Bigorre Ultimate et Discgolf">
+<meta name="description" content="Les apps du club Bigorre Ultimate &amp; Discgolf">
 <meta name="theme-color" content="#1d4a33">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
@@ -22,11 +22,11 @@
 :root{
   --bg:#f6f8f3;--card:#ffffff;--ink:#12231a;--mute:#566a5e;--line:#dbe4da;
   --forest:#1d4a33;--forest2:#2a6447;--forest-ink:#eaf4ee;--leaf:#e8f1e3;--tiger:#f08a24;--tiger-ink:#9a4a00;
-  --blue:#2f6fd6;--blue-ink:#1d4f9e;--putt:#c2276b;--putt-ink:#9b1650;--par:#e6eae2;--bogey:#f4ad95;--bad:#b23a2b;
+  --blue:#2f6fd6;--blue-ink:#1d4f9e;--putt:#c2276b;--putt-ink:#9b1650;--coach:#0f8a83;--coach-ink:#0a5f5a;--news:#6a3fb5;--news-ink:#4f2a8f;--newsband:#5b34a0;--par:#e6eae2;--bogey:#f4ad95;--bad:#b23a2b;
   --display:Fredoka,Inter,system-ui,sans-serif;--body:Inter,system-ui,sans-serif;color-scheme:light}
 @media (prefers-color-scheme:dark){:root{
   --bg:#0d1511;--card:#14201a;--ink:#e6eee8;--mute:#9aaba1;--line:#26362c;
-  --forest:#143524;--forest2:#1d4a33;--leaf:#17261d;--tiger-ink:#ffb066;--blue:#5b92ee;--blue-ink:#a9c6ff;--putt:#ff7ab0;--putt-ink:#ffb3d1;--par:#26332b;--bogey:#9a5341;--bad:#ff8a7a;color-scheme:dark}}
+  --forest:#143524;--forest2:#1d4a33;--leaf:#17261d;--tiger-ink:#ffb066;--blue:#5b92ee;--blue-ink:#a9c6ff;--putt:#ff7ab0;--putt-ink:#ffb3d1;--coach:#3cc9bd;--coach-ink:#8fe6dd;--news:#b59cf0;--news-ink:#d4c4ff;--newsband:#3a2366;--par:#26332b;--bogey:#9a5341;--bad:#ff8a7a;color-scheme:dark}}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--body);overflow-x:clip}
 h1,h2,h3{font-family:var(--display);font-weight:600;line-height:1.1;margin:0;text-wrap:balance}
@@ -43,6 +43,7 @@ h1{font-size:clamp(34px,7vw,56px);margin:.2em 0 .25em}
 main{padding-block:26px 56px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px}
 .tile{position:relative;overflow:hidden;display:flex;flex-direction:column;gap:12px;background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:20px;color:inherit;text-decoration:none;box-shadow:0 2px 0 var(--line);min-height:220px}
+#grid .tile:not(.soon){border-left:6px solid var(--accent)}
 a.tile:hover{border-color:var(--accent)}
 a.tile:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--tiger);outline-offset:3px}
 .tag{align-self:flex-start;font-size:13px;font-weight:600;border-radius:999px;padding:3px 11px;background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--tagink,var(--ink))}
@@ -53,6 +54,17 @@ a.tile:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-vis
 .sq.b{background:var(--blue);color:#fff}.sq.o{background:var(--bogey)}
 .stop{font-family:var(--display);font-size:15px;font-weight:600;border-radius:10px;padding:5px 11px;background:var(--leaf)}
 .stop.f{background:var(--tiger);color:#1b1205}
+.stop.c{background:var(--coach);color:#fff}
+.tile .head .pcoach{max-width:96px;justify-self:end}
+.tile .head .pcrieur{max-width:150px;justify-self:end}
+.nart{width:100%;background:color-mix(in srgb,var(--news) 9%,transparent);border-radius:12px;padding:10px 12px}.tile .nart p{margin:0}.tile .nart .nl{font-size:13px;color:var(--news-ink);font-weight:600}.tile .nart .nt{color:var(--ink);font-weight:600;font-size:16px;line-height:1.3;margin:2px 0 4px}
+#infos{display:none}.hback{display:none}
+body.newsv .band{background:var(--newsband)}body.newsv .topline,body.newsv #lead,body.newsv #adminpill{display:none!important}
+body.newsv .hback{display:inline-flex;align-items:center;min-height:44px;margin:-8px 0 2px -10px;padding:0 10px;color:rgba(255,255,255,.9);text-decoration:none;font-weight:600;font-size:15px;border-radius:8px}
+body.newsv .nback,body.newsv #infos .sechead{display:none}body.newsv .info{border-left:5px solid var(--news)}.nq{display:none}body.newsv .nq{display:block;width:100%;min-height:46px;border:1.5px solid var(--line);border-radius:12px;padding:0 14px;font:inherit;background:var(--card);color:var(--ink);margin:0 0 14px}.nqr{margin:-4px 0 12px;color:var(--mute)}body.newsv .nq:focus,body.newsv .nq:focus-visible{outline:none;border-color:var(--news);box-shadow:0 0 0 3px color-mix(in srgb,var(--news) 30%,transparent)}body.newsv .nq::-webkit-search-cancel-button{-webkit-appearance:none;width:18px;height:18px;cursor:pointer;background:var(--news);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 6l12 12M18 6L6 18' stroke='black' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E") center/contain no-repeat}
+.nsub{display:none}body.newsv .nsub{display:block;margin:6px 0 0;opacity:.9}body.newsv #infos{display:block;margin-top:0}body.newsv #grid,body.newsv #nouv,body.newsv #lexlink{display:none!important}
+.nback{display:inline-flex;align-items:center;min-height:44px;margin:0 0 6px -10px;padding:0 10px;color:var(--news-ink);font-weight:600;text-decoration:none;border-radius:8px}
+body.newsv #infos .sechead h2{color:var(--news-ink)}
 .pb{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:12px;font-weight:600;color:var(--muted,#5b6b61)}.pb i{display:block;width:26px;height:34px;border-radius:6px;background:linear-gradient(to top,var(--putt) var(--h),var(--par) var(--h))}
 .go{display:flex;align-items:center;justify-content:space-between;gap:10px;font-weight:600;border-top:1px solid var(--line);padding-top:12px}
 .go span:last-child{color:var(--accent)}
@@ -83,7 +95,7 @@ a.tile:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-vis
 .status.warn{color:var(--tiger-ink)}.status.ok{color:var(--forest2)}
 footer{color:var(--mute);font-size:13px;margin-top:40px}
 /* fenêtres */
-.ov{position:fixed;inset:0;background:rgba(5,15,10,.55);display:none;align-items:flex-start;justify-content:center;padding:max(4vh,env(safe-area-inset-top,0px)) 12px 24px;z-index:40;overflow-y:auto}
+.ov{position:fixed;inset:0;background:rgba(5,15,10,.55);display:none;align-items:flex-start;justify-content:center;padding:max(4vh,env(safe-area-inset-top,0px)) 12px 24px;z-index:70;overflow-y:auto}
 .ov.on{display:flex}
 .nouv{display:flex;gap:14px;align-items:center;background:var(--card);border:2px solid var(--tiger);border-radius:18px;padding:14px 16px;margin:-8px 0 22px;box-shadow:0 6px 20px rgba(240,138,36,.18);animation:nouvIn .5s ease-out}
 .nouv .megasm{width:78px;height:auto;flex:none;animation:nouvWig 1.2s ease-in-out .3s 2}
@@ -98,7 +110,7 @@ body:has(.ov.on){overflow:hidden}
 [hidden]{display:none!important}
 .pubsec{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:10px 0}.pubsec .row{gap:8px}
 .dlg{background:var(--bg);color:var(--ink);border-radius:18px;width:min(620px,100%);padding:20px;box-shadow:0 20px 60px rgba(0,0,0,.35)}
-.dlg h3{font-size:24px;margin-bottom:6px}
+.dlg h3{font-size:24px;margin-bottom:6px}.mhead{display:flex;align-items:center;justify-content:space-between;gap:10px}.mhead h3,.dlg .mhead h4{margin:0}.mcard .mhead{margin:0 0 6px}.mib{flex:none;width:30px;height:30px;min-height:0;padding:0;border-radius:50%;border:1.5px solid var(--forest2);background:none;color:var(--forest2);font:italic 700 16px Georgia,serif;cursor:pointer}ul.minfo{margin:6px 0 0;padding-left:20px}.minfo li{margin:6px 0}.mcard{background:var(--card);border:1.5px solid var(--line);border-left:5px solid var(--forest2);border-radius:14px;padding:12px;margin:12px 0}.dlg .mcard h4{margin:0 0 6px}.mcard p{margin:6px 0}.mcard .btn{margin:6px 0}.mcard.org{border-left-color:var(--ink)}.mcard.org summary{margin:0}.ov2{z-index:80}#bud-toast{z-index:200}@media(max-width:420px){.dlg{padding:16px 14px}}
 .dlg h4{font:600 17px var(--display);margin:20px 0 6px}
 .dlg p{margin:6px 0}
 .dlg .small{font-size:14px;color:var(--mute)}
@@ -113,8 +125,9 @@ textarea{min-height:150px;resize:vertical}
 .tile>*{position:relative;z-index:1}
 .tile .head{display:grid;grid-template-columns:minmax(0,1fr) clamp(118px,34%,170px);gap:10px;align-items:center}
 .tile .headtxt{display:flex;flex-direction:column;gap:10px}
-.tile .head.trio{grid-template-columns:clamp(78px,27%,140px) minmax(0,1fr) clamp(58.5px,20.25%,105px);align-items:end}
-.tile .head.trio .pbask{align-self:end}.tile .head.trio .headtxt{align-items:flex-start}
+.tile .head.trio{grid-template-columns:clamp(62px,21%,120px) minmax(0,1fr) clamp(46px,15.5%,88px);align-items:end;gap:8px}
+.tile .head.trio p{align-self:center;font-size:15px;line-height:1.4}
+.tile .headtxt h2{margin-top:2px}
 .tile .pic{width:100%;height:auto;display:block}
 .go.solo{justify-content:flex-end}
 .sechead .mega{width:clamp(86px,22vw,120px);height:auto;flex:none}
@@ -127,9 +140,9 @@ textarea{min-height:150px;resize:vertical}
 </style>
 </head>
 <body>
-<header class="band"><div class="wrap">
-  <div class="topline"><div class="club">Bigorre Ultimate et Discgolf</div><button class="mine" id="mine" type="button">Mes données</button></div>
-  <h1>BUD Central Park</h1>
+<header class="band"><div class="wrap"><a class="hback" href="#">← BUD Central Park</a>
+  <div class="topline"><div class="club">Bigorre Ultimate &amp; Discgolf</div><button class="mine" id="mine" type="button">Mes données</button></div>
+  <h1 id="htitle">BUD Central Park</h1><p class="nsub">Les infos, rendez-vous et nouvelles du club.</p>
   <p class="lead" id="lead">Les apps du club, au même endroit.</p>
   <span class="adminpill" id="adminpill" hidden>Mode admin</span>
 </div></header>
@@ -138,13 +151,16 @@ textarea{min-height:150px;resize:vertical}
   <div class="nouv" id="nouv" hidden role="status"></div>
   <div class="grid" id="grid"></div>
 
-  <section class="sec" id="infos" aria-labelledby="infosT">
-    <div class="sechead"><h2 id="infosT">Infos du club</h2><svg class="mega" aria-hidden="true" viewBox="0 0 232 158" stroke="#2b1d12" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"> <g transform="rotate(-12 110 80)"> <path d="M70 92 l-8 34 q-1 6 5 7 l10 2 q6 1 7-5 l6-34z" fill="#3a3f45"/> <path d="M86 96 q8 2 8 10 q-2 4 -8 2" fill="none" stroke-width="3"/> <path d="M28 68 h18 v24 h-18 q-6 0 -6-6 v-12 q0-6 6-6z" fill="#3a3f45"/> <path d="M46 66 L150 34 L150 126 L46 94z" fill="#e2442f"/> <path d="M100 50 L118 44 L118 116 L100 110z" fill="#ffffff"/> <ellipse cx="150" cy="80" rx="14" ry="46" fill="#f7f2ea"/> <ellipse cx="152" cy="80" rx="7" ry="26" fill="#c9c2b6" stroke-width="2"/> <path d="M58 72 L130 50" fill="none" stroke="#ff9b85" stroke-width="5"/> </g> <g fill="none" stroke="#f08a24" stroke-width="5"> <path d="M178 46 q10 12 8 28"/><path d="M192 34 q16 18 12 46"/><path d="M206 24 q20 24 14 62"/> </g> <path d="M186 104 l6 0 M189 101 l0 6 M200 120 l8 0 M204 116 l0 8" fill="none" stroke="#2f6fd6" stroke-width="3"/> </svg> </div>
+  <section class="sec" id="infos" aria-labelledby="infosT"><a class="nback" href="#">← Toutes les rubriques</a>
+    <div class="sechead"><h2 id="infosT">News du club</h2><svg class="mega" aria-hidden="true" viewBox="0 0 232 158" stroke="#2b1d12" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"> <g transform="rotate(-12 110 80)"> <path d="M70 92 l-8 34 q-1 6 5 7 l10 2 q6 1 7-5 l6-34z" fill="#3a3f45"/> <path d="M86 96 q8 2 8 10 q-2 4 -8 2" fill="none" stroke-width="3"/> <path d="M28 68 h18 v24 h-18 q-6 0 -6-6 v-12 q0-6 6-6z" fill="#3a3f45"/> <path d="M46 66 L150 34 L150 126 L46 94z" fill="#e2442f"/> <path d="M100 50 L118 44 L118 116 L100 110z" fill="#ffffff"/> <ellipse cx="150" cy="80" rx="14" ry="46" fill="#f7f2ea"/> <ellipse cx="152" cy="80" rx="7" ry="26" fill="#c9c2b6" stroke-width="2"/> <path d="M58 72 L130 50" fill="none" stroke="#ff9b85" stroke-width="5"/> </g> <g fill="none" stroke="#f08a24" stroke-width="5"> <path d="M178 46 q10 12 8 28"/><path d="M192 34 q16 18 12 46"/><path d="M206 24 q20 24 14 62"/> </g> <path d="M186 104 l6 0 M189 101 l0 6 M200 120 l8 0 M204 116 l0 8" fill="none" stroke="#2f6fd6" stroke-width="3"/> </svg> </div>
     <div id="infoTools"></div>
     <div id="pub" hidden></div>
+    <input type="search" id="nq" class="nq" placeholder="🔍 Chercher une info" aria-label="Rechercher une info">
+    <p class="nqr small" id="nqr" hidden></p>
     <div class="news" id="news"><p class="empty">Chargement…</p></div>
   </section>
 
+  <p id="lexlink" style="text-align:center;margin:18px 0 0"><a href="lexique/" style="display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border:1px solid var(--line,#dfe5dc);border-radius:999px;text-decoration:none;color:inherit;font-weight:600">📖 Lexique</a></p>
   <footer id="foot"></footer>
 </div></main>
 
@@ -169,16 +185,25 @@ const MODULES=[
    url:'tournoi/',ready:true,accent:'var(--tiger)',tagink:'var(--tiger-ink)',pic:'chasseur',
    art:{type:'tours',items:['Tour 1','Tour 2','Tour 3','Tour 4','Tour 5','Finale']},cta:'Voir le tournoi'},
   {id:'putt',tag:'Entraînement',title:'Putt Training',
-   text:'Parce que la longueur du lancer, ça compte… mais s’entraîner pour savoir où on l’envoie, ça aide aussi !',
-   url:'putt/',ready:true,adminOnly:true,accent:'var(--putt)',tagink:'var(--putt-ink)',pic:'putter',pic2:'basket',
-   art:{type:'putt',items:[['4 m',94],['6 m',81],['8 m',63],['10 m',47],['12 m',30],['15 m',18]]},cta:'S’entraîner'}
+   text:'La longueur du lancer, ça compte… mais s’entraîner pour savoir où on l’envoie, ça aide aussi !',
+   url:'putt/',ready:true,accent:'var(--putt)',tagink:'var(--putt-ink)',pic:'putter',pic2:'basket',
+   art:{type:'putt',items:[['4 m',94],['6 m',81],['8 m',63],['10 m',47],['12 m',30],['15 m',18]]},cta:'S’entraîner'},
+  {id:'coach',tag:'Analyse',title:'Coach analyse',
+   text:'Ton niveau et ta progression analysés, avec des conseils pour la suite.',
+   url:'coach/',ready:true,adminOnly:true,accent:'var(--coach)',tagink:'var(--coach-ink)',pic:'coach',
+   art:{type:'coach',items:['Bilan','Points forts','Conseils']},cta:'Voir mon bilan'},
+  {id:'news',tag:'Vie du club',title:'News du club',
+   text:'Les infos et les rendez-vous du club.',
+   url:'#news',ready:true,wide:true,accent:'var(--news)',tagink:'var(--news-ink)',pic:'crieur',
+   art:{type:'news',items:[]},cta:'Lire les news'}
 ];
 const SOON='Mais qu’est-ce qui se prépare ???';
 /* Dessins en filigrane des tuiles */
-const PICS={putter:'<svg class="pic pman" aria-hidden="true" viewBox="0 0 160 220" stroke="#2b1d12" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"> <ellipse cx="74" cy="208" rx="64" ry="6" fill="#000" opacity=".12" stroke="none"/> <path d="M62 132 L30 196" fill="none" stroke="#2b1d12" stroke-width="19"/> <path d="M62 132 L30 196" fill="none" stroke="#d8d2c4" stroke-width="13"/> <path d="M14 204 q-2-10 10-12 h12 q6 2 6 10 z" fill="#3a2f28"/> <path d="M74 128 L104 160 L108 196" fill="none" stroke="#2b1d12" stroke-width="19"/> <path d="M74 128 L104 160 L108 196" fill="none" stroke="#d8d2c4" stroke-width="13"/> <path d="M98 205 q-2-10 10-12 h10 q12 2 14 12 z" fill="#3a2f28"/> <path d="M54 136 q-2 -12 4 -22 l14 -40 q14 -8 30 2 l-6 46 q-2 14 -22 16 q-14 2 -20 -2 z" fill="#c2276b"/> <path d="M66 100 q8 6 18 2" fill="none" stroke="#8e1a4e" stroke-width="2.5"/> <path d="M76 84 L40 104 L26 98" fill="none" stroke="#2b1d12" stroke-width="11"/> <path d="M76 84 L40 104 L26 98" fill="none" stroke="#f2c6a0" stroke-width="7"/> <path d="M76 84 L58 94" fill="none" stroke="#c2276b" stroke-width="12"/> <circle cx="24" cy="97" r="5.5" fill="#f2c6a0"/> <path d="M98 84 L140 86" fill="none" stroke="#2b1d12" stroke-width="11"/> <path d="M98 84 L140 86" fill="none" stroke="#f2c6a0" stroke-width="7"/> <path d="M96 83 L114 84" fill="none" stroke="#c2276b" stroke-width="12"/> <path d="M140 80 q6 2 8 6 q-2 4 -8 6 z" fill="#f2c6a0"/> <path d="M94 66 l0 10" fill="none" stroke="#f2c6a0" stroke-width="10"/> <circle cx="102" cy="50" r="21" fill="#f6d2b0"/> <path d="M80 44 q4 -22 24 -22 q20 0 22 18 l14 2 q2 4 -4 6 l-56 0 z" fill="#c0392b"/> <path d="M84 42 q20 -6 38 0" fill="none" stroke="#8e2a1f" stroke-width="2"/> <path d="M82 54 q-6 0 -5 7 q2 5 6 3" fill="#f2c6a0"/> <path d="M100 52 q5 -3 9 0" fill="none" stroke-width="3"/> <ellipse cx="117" cy="51" rx="6.5" ry="8" fill="#fff"/> <circle cx="120" cy="49" r="2.8" fill="#2b1d12" stroke="none"/> <path d="M98 46 l12 2 M112 42 l10 -2" fill="none" stroke="#6b4226" stroke-width="3"/> <path d="M118 58 q8 2 6 6 q-4 2 -8 -1" fill="#f3a98a" stroke-width="2.5"/> <path d="M106 69 q6 2 11 -1" fill="none" stroke-width="2.5"/> <path d="M112 69 q3 5 5 -1" fill="#e8657a" stroke-width="2"/> <g transform="rotate(-28 112 62)"><circle cx="104" cy="62" r="5" fill="#e6f4ff" fill-opacity=".7" stroke-width="2"/><circle cx="117" cy="62" r="5" fill="#e6f4ff" fill-opacity=".7" stroke-width="2"/><path d="M109 62 h3" fill="none" stroke-width="2"/></g><path d="M85 52 q8 4 14 10" fill="none" stroke-width="1.6"/> <path d="M88 34 q3 5 0 8 q-3 -3 0 -8z" fill="#8fd0ff" stroke-width="1.5"/> </svg>',basket:'<svg class="pic pbask" aria-hidden="true" viewBox="0 0 120 220" stroke="#2b1d12" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"> <ellipse cx="66" cy="208" rx="50" ry="6" fill="#000" opacity=".12" stroke="none"/> <path d="M70 206 V90" fill="none" stroke-width="7"/> <path d="M70 206 V90" fill="none" stroke="#9aa3ab" stroke-width="3.5"/> <path d="M53 206 h34" fill="none" stroke-width="5"/> <ellipse cx="70" cy="84" rx="30" ry="7" fill="#b8321f"/> <path d="M40 84 v4 q0 7 30 7 q30 0 30 -7 v-4 q0 7 -30 7 q-30 0 -30 -7z" fill="#e2442f"/> <g fill="none" stroke="#8d97a0" stroke-width="2" stroke-dasharray="3 2"><path d="M45 92 q10 18 22 32"/><path d="M57 94 q6 16 12 30"/><path d="M83 94 q-6 16 -12 30"/><path d="M95 92 q-10 18 -22 32"/></g> <ellipse cx="70" cy="134" rx="30" ry="6" fill="#7a1f14"/> <path d="M40 134 l6 18 q4 5 24 5 q20 0 24 -5 l6 -18 q0 6 -30 6 q-30 0 -30 -6z" fill="#c7cdd2"/> <g transform="rotate(-10 16 82)"><ellipse cx="16" cy="82" rx="13" ry="4.5" fill="#f08a24"/><ellipse cx="16" cy="81" rx="7" ry="2" fill="none" stroke="#ffd2a3" stroke-width="1.5"/></g> <ellipse cx="30" cy="206" rx="13" ry="4" fill="#f08a24" stroke-width="2.5"/> <ellipse cx="104" cy="204" rx="12" ry="3.6" fill="#2f6fd6" stroke-width="2.5"/> <g transform="rotate(-8 44 198)"><ellipse cx="44" cy="198" rx="12" ry="3.6" fill="#c2276b" stroke-width="2.5"/></g> <ellipse cx="92" cy="212" rx="11" ry="3.4" fill="#1f9a5a" stroke-width="2.5"/> </svg>',chasseur:'<svg class="pic" aria-hidden="true" viewBox="0 0 260 250" stroke="#2b1d12" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"> <ellipse cx="118" cy="236" rx="92" ry="8" fill="#000" opacity=".12" stroke="none"/> <path d="M112 162 L132 206" fill="none" stroke="#f2c6a0" stroke-width="13"/> <path d="M112 162 L132 206" fill="none" stroke="#2b1d12" stroke-width="3" opacity="0"/> <path d="M124 198 h20 q8 0 10 8 l2 8 h-38z" fill="#2f2620"/> <path d="M118 214 h40 q2 0 2 3 v2 q0 2 -2 2 h-40 q-2 0 -2-2 v-2 q0-3 2-3z" fill="#d9c49a"/> <path d="M100 160 L74 198" fill="none" stroke="#f2c6a0" stroke-width="13"/> <path d="M10 232 q-6-10 6-14 h40 q12 4 6 14z" fill="#a8703a"/> <path d="M18 218 q-4-10 8-12 h24 q10 3 6 12z" fill="#b8803f"/> <path d="M26 206 q-2-9 8-10 h10 q8 2 5 10z" fill="#c38b48"/> <path d="M36 196 q2-8 8-6 q-4 1 -3 6" fill="#c38b48" stroke-width="2.5"/> <path d="M18 226 h30 M26 212 h20" fill="none" stroke="#7d4f20" stroke-width="2"/> <path d="M24 186 q-5-6 0-11 q5-5 0-11 M46 182 q-5-6 0-11 q5-5 0-11" fill="none" stroke="#8fbf3a" stroke-width="3"/> <g transform="translate(12 164)"><ellipse cx="0" cy="0" rx="3.5" ry="3" fill="#2b1d12" stroke="none"/><ellipse cx="-3" cy="-4" rx="3" ry="2" fill="#dff3ff" stroke-width="1.2"/><ellipse cx="3" cy="-4" rx="3" ry="2" fill="#dff3ff" stroke-width="1.2"/></g> <path d="M16 170 q6 4 4 10" fill="none" stroke="#2b1d12" stroke-width="1.2" stroke-dasharray="2 3"/> <path d="M50 206 q0-12 12-12 h14 q10 0 12 10 l1 6 h-39z" fill="#2f2620"/> <path d="M49 210 h41 q2 0 2 3 v2 q0 2 -2 2 h-41 q-2 0 -2-2 v-2 q0-3 2-3z" fill="#d9c49a"/> <path d="M90 140 h40 l6 26 q-10 6 -22 2 l-6-12 l-8 14 q-12 2 -20-6z" fill="#b59a62"/> <path d="M92 92 q18-10 36 0 l8 50 q-26 8 -50 0z" fill="#cdb27a"/> <path d="M110 90 l0 52" fill="none" stroke-width="2"/> <path d="M100 104 h8 v10 h-8z M114 104 h8 v10 h-8z" fill="#b59a62" stroke-width="2"/> <path d="M86 138 q24 8 52 0 l1 8 q-27 8 -54 0z" fill="#6b3f1d"/> <rect x="104" y="139" width="12" height="9" rx="2" fill="#e7c34a" stroke-width="2"/> <path d="M68 126 l18 -10 l10 10 l-16 12 q-10 2 -12-12z" fill="#8a5a2b"/> <path d="M88 118 L192 58" fill="none" stroke="#2b1d12" stroke-width="10"/> <path d="M88 118 L192 58" fill="none" stroke="#8d97a0" stroke-width="5"/> <path d="M192 58 q8 12 2 26" fill="none" stroke-width="1.5"/> <path d="M190 84 l8 0 l-1 8 l-6 0z" fill="#c98f4e" stroke-width="2"/> <path d="M96 98 q-10 14 -6 24 l16 0" fill="none" stroke="#cdb27a" stroke-width="11"/> <circle cx="108" cy="121" r="6" fill="#f2c6a0"/> <path d="M126 98 q14 4 24 -4" fill="none" stroke="#cdb27a" stroke-width="11"/> <circle cx="152" cy="90" r="6" fill="#f2c6a0"/> <path d="M86 54 q0-30 28-30 q28 0 28 30 q0 30 -28 32 q-28-2 -28-32z" fill="#f6d2b0"/> <path d="M88 58 q-10-2 -9 8 q1 8 10 6" fill="#f2c6a0"/> <path d="M110 48 q6-4 12 0" fill="none" stroke-width="3"/> <ellipse cx="134" cy="47" rx="8" ry="10" fill="#fff"/> <circle cx="137" cy="44" r="3.5" fill="#2b1d12" stroke="none"/> <path d="M106 38 q8-6 16-2 M128 32 q8-4 16 2" fill="none" stroke="#5a3415" stroke-width="4"/> <ellipse cx="132" cy="62" rx="13" ry="11" fill="#f3a98a"/> <path d="M104 74 q10-10 24-4 q14-6 24 4 q8 6 14 -2 q-2 14 -16 10 q-10-2 -22-2 q-12 0 -22 2 q-14 4 -16-10 q6 8 14 2z" fill="#6b3a1a"/> <path d="M92 40 q4 6 0 10 q-4-4 0-10z" fill="#8fd0ff" stroke-width="1.5"/> <path d="M80 34 q34-12 70 0 q-6 6 -70 0z" fill="#d9c08a"/> <path d="M88 32 q0-24 27-24 q27 0 27 24z" fill="#e6d09c"/> <path d="M88 30 q27 6 54 0" fill="none" stroke="#7a5a2e" stroke-width="5"/> <circle cx="115" cy="8" r="3" fill="#d9c08a" stroke-width="2"/> <g transform="translate(222 36)"> <path d="M-14 4 q0-16 16-16 q14 0 14 14 q0 12 -16 12 q-14 0 -14-10z" fill="#f4c430"/> <path d="M-12 0 q-14-10 -16 4 q8 2 16 0z" fill="#e0a800"/> <circle cx="6" cy="-3" r="2.6" fill="#2b1d12" stroke="none"/> <path d="M15 -1 l9 3 l-9 3z" fill="#f08a24"/> <path d="M16 5 q4 6 0 8 q-3-2 -2-7" fill="#ff6f8a" stroke-width="1.5"/> <path d="M-2 18 l-2 8 M4 18 l2 8" fill="none" stroke-width="2.5"/> </g> <path d="M200 70 l6-4 M212 62 l5-3" fill="none" stroke="#2b1d12" stroke-width="2.5" opacity=".5"/> </svg> ',panier:'<svg class="pic" aria-hidden="true" viewBox="0 0 260 250" stroke="#2b1d12" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"> <ellipse cx="130" cy="238" rx="66" ry="7" fill="#000" opacity=".12" stroke="none"/> <g font-family="Arial Rounded MT Bold,Arial,sans-serif" font-weight="700" stroke="none"> <text x="18" y="52" font-size="34" fill="#2f6fd6">+</text> <text x="206" y="40" font-size="32" fill="#f08a24">%</text> <text x="18" y="150" font-size="30" fill="#7b5cd6">÷</text> <text x="218" y="140" font-size="34" fill="#1f7a4a">×</text> <text x="50" y="100" font-size="26" fill="#7b5cd6">Σ</text> <text x="174" y="216" font-size="28" fill="#2f6fd6">π</text> <text x="34" y="214" font-size="30" fill="#f08a24">=</text> <text x="216" y="188" font-size="28" fill="#1f7a4a">√</text> <text x="104" y="22" font-size="22" fill="#2f6fd6">−</text> </g> <path d="M130 74 V234" fill="none" stroke-width="11"/> <path d="M130 74 V234" fill="none" stroke="#9aa3ab" stroke-width="6"/> <path d="M127 80 V228" fill="none" stroke="#d7dde2" stroke-width="2"/> <path d="M110 234 h40" fill="none" stroke-width="6"/> <g fill="none" stroke="#8d97a0" stroke-width="2.5" stroke-dasharray="4 2"> <path d="M90 66 q16 32 36 62"/><path d="M104 70 q10 30 24 58"/><path d="M118 72 q6 28 12 56"/> <path d="M142 72 q-6 28 -12 56"/><path d="M156 70 q-10 30 -24 58"/><path d="M170 66 q-16 32 -36 62"/> </g> <ellipse cx="130" cy="58" rx="50" ry="10" fill="#b8321f"/> <path d="M80 58 v8 q0 10 50 10 q50 0 50-10 v-8 q0 10 -50 10 q-50 0 -50-10z" fill="#e2442f"/> <path d="M92 70 q38 6 76 0" fill="none" stroke="#ff9b85" stroke-width="3"/> <ellipse cx="130" cy="130" rx="54" ry="11" fill="#7a1f14"/> <path d="M76 130 l10 34 q4 8 44 8 q40 0 44-8 l10-34 q0 11 -54 11 q-54 0 -54-11z" fill="#e2442f"/> <path d="M80 144 q50 14 100 0 l-2 8 q-48 14 -96 0z" fill="#ffffff" stroke-width="2"/> <g fill="none" stroke="#7a1f14" stroke-width="2"><path d="M98 140 l4 30 M116 141 l2 31 M144 141 l-2 31 M162 140 l-4 30"/></g> <path d="M86 136 l6 24" fill="none" stroke="#ff9b85" stroke-width="3"/> <g transform="rotate(-14 200 84)"><ellipse cx="200" cy="84" rx="22" ry="8" fill="#f08a24"/><ellipse cx="200" cy="82" rx="12" ry="3.5" fill="none" stroke="#ffd2a3" stroke-width="2"/></g> <path d="M234 74 l8-3 M230 92 l9 0" fill="none" stroke="#2b1d12" stroke-width="2.5" opacity=".5"/> </svg>'};
+const PICS={crieur:'<svg class="pic pcrieur" aria-hidden="true" viewBox="0 0 224 200" stroke="#2b1d12" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"> <path d="M2 190 q30 -6 60 0 t60 0 t60 0 t40 -2" fill="none" stroke="#5f8f3e" stroke-width="3"/> <path d="M14 190 l2 -7 l3 7 M96 191 l2 -6 l3 6 M200 190 l2 -7 l3 7" fill="none" stroke="#5f8f3e" stroke-width="2"/> <ellipse cx="128" cy="190" rx="86" ry="5" fill="#000" opacity=".1" stroke="none"/> <g stroke-width="2.5"> <path d="M30 76 L30 188" fill="none" stroke="#2b1d12" stroke-width="6"/> <path d="M30 76 L30 188" fill="none" stroke="#9aa0a8" stroke-width="3"/> <ellipse cx="30" cy="76" rx="19" ry="5" fill="#e2574c"/> <path d="M13 78 L20 110 M20 79 L24 110 M30 80 L30 110 M40 79 L36 110 M47 78 L40 110" fill="none" stroke="#8a8f98" stroke-width="1.8"/> <path d="M8 112 h44 l-5 12 h-34 z" fill="#e2574c"/> </g> <g> <circle cx="114" cy="66" r="11" fill="#f2c14e"/> <circle cx="114" cy="66" r="5" fill="none" stroke-width="1.5" opacity=".5"/> <circle cx="126" cy="60" r="11" fill="#c2276b"/> <circle cx="126" cy="60" r="5" fill="none" stroke-width="1.5" opacity=".5"/> <circle cx="139" cy="58" r="11" fill="#3cc9bd"/> <circle cx="139" cy="58" r="5" fill="none" stroke-width="1.5" opacity=".5"/> <circle cx="151" cy="63" r="11" fill="#2f6fd6"/> <circle cx="151" cy="63" r="5" fill="none" stroke-width="1.5" opacity=".5"/> <circle cx="120" cy="70" r="11" fill="#ffffff"/> <circle cx="120" cy="70" r="5" fill="none" stroke-width="1.5" opacity=".5"/> <circle cx="145" cy="68" r="11" fill="#f4ad95"/> <circle cx="145" cy="68" r="5" fill="none" stroke-width="1.5" opacity=".5"/> <circle cx="132" cy="66" r="11" fill="#b59cf0"/> <circle cx="132" cy="66" r="5" fill="none" stroke-width="1.5" opacity=".5"/> <circle cx="104" cy="88" r="11" fill="#f08a24"/> <circle cx="104" cy="88" r="5" fill="none" stroke-width="1.5" opacity=".5"/> <circle cx="102" cy="104" r="11" fill="#7fe0a0"/> <circle cx="102" cy="104" r="5" fill="none" stroke-width="1.5" opacity=".5"/> <circle cx="104" cy="120" r="11" fill="#e2574c"/> <circle cx="104" cy="120" r="5" fill="none" stroke-width="1.5" opacity=".5"/> <circle cx="103" cy="136" r="11" fill="#f2c14e"/> <circle cx="103" cy="136" r="5" fill="none" stroke-width="1.5" opacity=".5"/> <circle cx="158" cy="92" r="11" fill="#7fe0a0"/> <circle cx="158" cy="92" r="5" fill="none" stroke-width="1.5" opacity=".5"/> <path d="M108 74 q23 -12 46 0 l2 72 q-25 8 -50 0 z" fill="#2e6b4a"/> <path d="M110 96 h44 M110 122 h44" fill="none" stroke="#1d4a33" stroke-width="2.5"/> <rect x="116" y="101" width="24" height="17" rx="4" fill="#e9dfc8" stroke-width="2"/> </g> <path d="M158 128 L140 182" fill="none" stroke="#2b1d12" stroke-width="18"/> <path d="M158 128 L140 182" fill="none" stroke="#3d4a5c" stroke-width="12"/> <path d="M168 128 L184 180" fill="none" stroke="#2b1d12" stroke-width="18"/> <path d="M168 128 L184 180" fill="none" stroke="#3d4a5c" stroke-width="12"/> <path d="M124 190 q-2 -9 10 -11 h12 q4 2 4 9 z" fill="#3a2f28"/> <path d="M178 188 q0 -8 6 -10 h12 q10 2 10 11 z" fill="#3a2f28"/> <path d="M146 136 q-4 -32 2 -60 q16 -10 32 0 q6 28 2 60 q-18 6 -36 0 z" fill="#6a3fb5"/> <path d="M152 92 q12 6 24 0" fill="none" stroke="#4f2a8f" stroke-width="2.5"/> <path d="M150 78 L178 126" fill="none" stroke="#2b1d12" stroke-width="7"/> <path d="M150 78 L178 126" fill="none" stroke="#1d4a33" stroke-width="3.5"/> <path d="M150 84 L142 108 L134 128" fill="none" stroke="#2b1d12" stroke-width="11"/> <path d="M150 84 L142 108 L134 128" fill="none" stroke="#f2c6a0" stroke-width="7"/> <path d="M150 84 L145 100" fill="none" stroke="#6a3fb5" stroke-width="12"/> <circle cx="133" cy="130" r="6" fill="#f2c6a0"/> <path d="M176 84 L194 84 L186 70" fill="none" stroke="#2b1d12" stroke-width="11"/> <path d="M176 84 L194 84 L186 70" fill="none" stroke="#f2c6a0" stroke-width="7"/> <path d="M176 84 L187 84" fill="none" stroke="#6a3fb5" stroke-width="12"/> <path d="M156 66 l0 12 q6 3 10 0 l0 -12" fill="#f2c6a0"/> <circle cx="160" cy="50" r="17" fill="#f2c6a0"/> <path d="M143 46 q2 -20 19 -20 q15 0 17 16 z" fill="#6a3fb5"/> <path d="M176 42 h14 q3 2 0 4 h-15" fill="#4f2a8f" stroke-width="2.5"/> <circle cx="168" cy="50" r="2" fill="#2b1d12" stroke="none"/> <path d="M150 52 q-4 4 0 8" fill="none" stroke-width="2"/> <path d="M176 54 L204 40 L204 76 L176 64 z" fill="#f0ece2"/> <path d="M196 44 L196 72" fill="none" stroke="#6a3fb5" stroke-width="4"/> <rect x="180" y="62" width="7" height="12" rx="2" fill="#3a3f45" stroke-width="2"/> <circle cx="186" cy="70" r="5" fill="#f2c6a0"/> <path d="M211 46 q5 12 0 24 M218 40 q8 18 0 36" fill="none" stroke="#6a3fb5" stroke-width="3"/> </svg>',coach:'<svg class="pic pcoach" aria-hidden="true" viewBox="0 0 160 220" stroke="#2b1d12" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"> <ellipse cx="80" cy="208" rx="56" ry="6" fill="#000" opacity=".12" stroke="none"/> <path d="M66 140 L60 198" fill="none" stroke="#2b1d12" stroke-width="19"/> <path d="M66 140 L60 198" fill="none" stroke="#3d4a5c" stroke-width="13"/> <path d="M92 140 L98 198" fill="none" stroke="#2b1d12" stroke-width="19"/> <path d="M92 140 L98 198" fill="none" stroke="#3d4a5c" stroke-width="13"/> <path d="M42 206 q-2-10 10-12 h14 q6 2 6 10 z" fill="#3a2f28"/> <path d="M90 204 q0-8 6-10 h14 q12 2 12 12 z" fill="#3a2f28"/> <path d="M52 146 q-4 -30 2 -56 q24 -14 50 0 q6 26 2 56 q-27 8 -54 0 z" fill="#0f8a83"/> <path d="M70 84 l10 14 l10 -14" fill="none" stroke="#0a5f5a" stroke-width="2.5"/> <path d="M80 98 l0 40" fill="none" stroke="#0a5f5a" stroke-width="2"/> <path d="M72 88 q8 22 2 30" fill="none" stroke="#e8e2d2" stroke-width="2"/> <circle cx="74" cy="120" r="4" fill="#d6d9de"/> <path d="M56 96 L36 128 L52 140" fill="none" stroke="#2b1d12" stroke-width="11"/> <path d="M56 96 L36 128 L52 140" fill="none" stroke="#f2c6a0" stroke-width="7"/> <path d="M56 96 L46 112" fill="none" stroke="#0f8a83" stroke-width="12"/> <path d="M104 96 L122 122 L104 128" fill="none" stroke="#2b1d12" stroke-width="11"/> <path d="M104 96 L122 122 L104 128" fill="none" stroke="#f2c6a0" stroke-width="7"/> <path d="M104 96 L114 110" fill="none" stroke="#0f8a83" stroke-width="12"/> <rect x="70" y="104" width="40" height="50" rx="4" fill="#c98a4a" transform="rotate(-8 90 129)"/> <rect x="75" y="112" width="30" height="38" rx="2" fill="#fffdf6" stroke-width="2" transform="rotate(-8 90 129)"/> <path d="M80 141 l6 -7 l6 3 l8 -12" fill="none" stroke="#0f8a83" stroke-width="3" transform="rotate(-8 90 129)"/> <rect x="84" y="102" width="12" height="6" rx="2" fill="#8a8f98" stroke-width="2" transform="rotate(-8 90 129)"/> <circle cx="102" cy="126" r="5" fill="#f2c6a0"/> <circle cx="52" cy="140" r="5" fill="#f2c6a0"/> <path d="M74 66 l0 14 q6 4 12 0 l0 -14" fill="#f2c6a0"/> <circle cx="80" cy="50" r="20" fill="#f2c6a0"/> <path d="M60 46 q2 -22 22 -22 q18 0 20 20 z" fill="#0f8a83"/> <path d="M98 42 q14 0 18 6 q-8 2 -18 0 z" fill="#0a5f5a"/> <path d="M62 44 l38 0" fill="none" stroke="#0a5f5a" stroke-width="2"/> <circle cx="74" cy="53" r="2" fill="#2b1d12" stroke="none"/> <circle cx="88" cy="53" r="2" fill="#2b1d12" stroke="none"/> <path d="M75 61 q5 4 10 0" fill="none" stroke-width="2.5"/> <path d="M60 52 q-4 2 -2 8 q3 2 4 -2" fill="#f2c6a0" stroke-width="2.5"/> </svg>',putter:'<svg class="pic pman" aria-hidden="true" viewBox="0 0 160 220" stroke="#2b1d12" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"> <ellipse cx="74" cy="208" rx="64" ry="6" fill="#000" opacity=".12" stroke="none"/> <path d="M62 132 L30 196" fill="none" stroke="#2b1d12" stroke-width="19"/> <path d="M62 132 L30 196" fill="none" stroke="#d8d2c4" stroke-width="13"/> <path d="M14 204 q-2-10 10-12 h12 q6 2 6 10 z" fill="#3a2f28"/> <path d="M74 128 L104 160 L108 196" fill="none" stroke="#2b1d12" stroke-width="19"/> <path d="M74 128 L104 160 L108 196" fill="none" stroke="#d8d2c4" stroke-width="13"/> <path d="M98 205 q-2-10 10-12 h10 q12 2 14 12 z" fill="#3a2f28"/> <path d="M54 136 q-2 -12 4 -22 l14 -40 q14 -8 30 2 l-6 46 q-2 14 -22 16 q-14 2 -20 -2 z" fill="#c2276b"/> <path d="M66 100 q8 6 18 2" fill="none" stroke="#8e1a4e" stroke-width="2.5"/> <path d="M76 84 L40 104 L26 98" fill="none" stroke="#2b1d12" stroke-width="11"/> <path d="M76 84 L40 104 L26 98" fill="none" stroke="#f2c6a0" stroke-width="7"/> <path d="M76 84 L58 94" fill="none" stroke="#c2276b" stroke-width="12"/> <circle cx="24" cy="97" r="5.5" fill="#f2c6a0"/> <path d="M98 84 L140 86" fill="none" stroke="#2b1d12" stroke-width="11"/> <path d="M98 84 L140 86" fill="none" stroke="#f2c6a0" stroke-width="7"/> <path d="M96 83 L114 84" fill="none" stroke="#c2276b" stroke-width="12"/> <path d="M140 80 q6 2 8 6 q-2 4 -8 6 z" fill="#f2c6a0"/> <path d="M94 66 l0 10" fill="none" stroke="#f2c6a0" stroke-width="10"/> <circle cx="102" cy="50" r="21" fill="#f6d2b0"/> <path d="M80 44 q4 -22 24 -22 q20 0 22 18 l14 2 q2 4 -4 6 l-56 0 z" fill="#c0392b"/> <path d="M84 42 q20 -6 38 0" fill="none" stroke="#8e2a1f" stroke-width="2"/> <path d="M82 54 q-6 0 -5 7 q2 5 6 3" fill="#f2c6a0"/> <path d="M100 52 q5 -3 9 0" fill="none" stroke-width="3"/> <ellipse cx="117" cy="51" rx="6.5" ry="8" fill="#fff"/> <circle cx="120" cy="49" r="2.8" fill="#2b1d12" stroke="none"/> <path d="M98 46 l12 2 M112 42 l10 -2" fill="none" stroke="#6b4226" stroke-width="3"/> <path d="M118 58 q8 2 6 6 q-4 2 -8 -1" fill="#f3a98a" stroke-width="2.5"/> <path d="M106 69 q6 2 11 -1" fill="none" stroke-width="2.5"/> <path d="M112 69 q3 5 5 -1" fill="#e8657a" stroke-width="2"/> <g transform="rotate(-28 112 62)"><circle cx="104" cy="62" r="5" fill="#e6f4ff" fill-opacity=".7" stroke-width="2"/><circle cx="117" cy="62" r="5" fill="#e6f4ff" fill-opacity=".7" stroke-width="2"/><path d="M109 62 h3" fill="none" stroke-width="2"/></g><path d="M85 52 q8 4 14 10" fill="none" stroke-width="1.6"/> <path d="M88 34 q3 5 0 8 q-3 -3 0 -8z" fill="#8fd0ff" stroke-width="1.5"/> </svg>',basket:'<svg class="pic pbask" aria-hidden="true" viewBox="0 0 120 220" stroke="#2b1d12" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"> <ellipse cx="66" cy="208" rx="50" ry="6" fill="#000" opacity=".12" stroke="none"/> <path d="M70 206 V90" fill="none" stroke-width="7"/> <path d="M70 206 V90" fill="none" stroke="#9aa3ab" stroke-width="3.5"/> <path d="M53 206 h34" fill="none" stroke-width="5"/> <ellipse cx="70" cy="84" rx="30" ry="7" fill="#b8321f"/> <path d="M40 84 v4 q0 7 30 7 q30 0 30 -7 v-4 q0 7 -30 7 q-30 0 -30 -7z" fill="#e2442f"/> <g fill="none" stroke="#8d97a0" stroke-width="2" stroke-dasharray="3 2"><path d="M45 92 q10 18 22 32"/><path d="M57 94 q6 16 12 30"/><path d="M83 94 q-6 16 -12 30"/><path d="M95 92 q-10 18 -22 32"/></g> <ellipse cx="70" cy="134" rx="30" ry="6" fill="#7a1f14"/> <path d="M40 134 l6 18 q4 5 24 5 q20 0 24 -5 l6 -18 q0 6 -30 6 q-30 0 -30 -6z" fill="#c7cdd2"/> <g transform="rotate(-10 16 82)"><ellipse cx="16" cy="82" rx="13" ry="4.5" fill="#f08a24"/><ellipse cx="16" cy="81" rx="7" ry="2" fill="none" stroke="#ffd2a3" stroke-width="1.5"/></g> <ellipse cx="30" cy="206" rx="13" ry="4" fill="#f08a24" stroke-width="2.5"/> <ellipse cx="104" cy="204" rx="12" ry="3.6" fill="#2f6fd6" stroke-width="2.5"/> <g transform="rotate(-8 44 198)"><ellipse cx="44" cy="198" rx="12" ry="3.6" fill="#c2276b" stroke-width="2.5"/></g> <ellipse cx="92" cy="212" rx="11" ry="3.4" fill="#1f9a5a" stroke-width="2.5"/> </svg>',chasseur:'<svg class="pic" aria-hidden="true" viewBox="0 0 260 250" stroke="#2b1d12" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"> <ellipse cx="118" cy="236" rx="92" ry="8" fill="#000" opacity=".12" stroke="none"/> <path d="M112 162 L132 206" fill="none" stroke="#f2c6a0" stroke-width="13"/> <path d="M112 162 L132 206" fill="none" stroke="#2b1d12" stroke-width="3" opacity="0"/> <path d="M124 198 h20 q8 0 10 8 l2 8 h-38z" fill="#2f2620"/> <path d="M118 214 h40 q2 0 2 3 v2 q0 2 -2 2 h-40 q-2 0 -2-2 v-2 q0-3 2-3z" fill="#d9c49a"/> <path d="M100 160 L74 198" fill="none" stroke="#f2c6a0" stroke-width="13"/> <path d="M10 232 q-6-10 6-14 h40 q12 4 6 14z" fill="#a8703a"/> <path d="M18 218 q-4-10 8-12 h24 q10 3 6 12z" fill="#b8803f"/> <path d="M26 206 q-2-9 8-10 h10 q8 2 5 10z" fill="#c38b48"/> <path d="M36 196 q2-8 8-6 q-4 1 -3 6" fill="#c38b48" stroke-width="2.5"/> <path d="M18 226 h30 M26 212 h20" fill="none" stroke="#7d4f20" stroke-width="2"/> <path d="M24 186 q-5-6 0-11 q5-5 0-11 M46 182 q-5-6 0-11 q5-5 0-11" fill="none" stroke="#8fbf3a" stroke-width="3"/> <g transform="translate(12 164)"><ellipse cx="0" cy="0" rx="3.5" ry="3" fill="#2b1d12" stroke="none"/><ellipse cx="-3" cy="-4" rx="3" ry="2" fill="#dff3ff" stroke-width="1.2"/><ellipse cx="3" cy="-4" rx="3" ry="2" fill="#dff3ff" stroke-width="1.2"/></g> <path d="M16 170 q6 4 4 10" fill="none" stroke="#2b1d12" stroke-width="1.2" stroke-dasharray="2 3"/> <path d="M50 206 q0-12 12-12 h14 q10 0 12 10 l1 6 h-39z" fill="#2f2620"/> <path d="M49 210 h41 q2 0 2 3 v2 q0 2 -2 2 h-41 q-2 0 -2-2 v-2 q0-3 2-3z" fill="#d9c49a"/> <path d="M90 140 h40 l6 26 q-10 6 -22 2 l-6-12 l-8 14 q-12 2 -20-6z" fill="#b59a62"/> <path d="M92 92 q18-10 36 0 l8 50 q-26 8 -50 0z" fill="#cdb27a"/> <path d="M110 90 l0 52" fill="none" stroke-width="2"/> <path d="M100 104 h8 v10 h-8z M114 104 h8 v10 h-8z" fill="#b59a62" stroke-width="2"/> <path d="M86 138 q24 8 52 0 l1 8 q-27 8 -54 0z" fill="#6b3f1d"/> <rect x="104" y="139" width="12" height="9" rx="2" fill="#e7c34a" stroke-width="2"/> <path d="M68 126 l18 -10 l10 10 l-16 12 q-10 2 -12-12z" fill="#8a5a2b"/> <path d="M88 118 L192 58" fill="none" stroke="#2b1d12" stroke-width="10"/> <path d="M88 118 L192 58" fill="none" stroke="#8d97a0" stroke-width="5"/> <path d="M192 58 q8 12 2 26" fill="none" stroke-width="1.5"/> <path d="M190 84 l8 0 l-1 8 l-6 0z" fill="#c98f4e" stroke-width="2"/> <path d="M96 98 q-10 14 -6 24 l16 0" fill="none" stroke="#cdb27a" stroke-width="11"/> <circle cx="108" cy="121" r="6" fill="#f2c6a0"/> <path d="M126 98 q14 4 24 -4" fill="none" stroke="#cdb27a" stroke-width="11"/> <circle cx="152" cy="90" r="6" fill="#f2c6a0"/> <path d="M86 54 q0-30 28-30 q28 0 28 30 q0 30 -28 32 q-28-2 -28-32z" fill="#f6d2b0"/> <path d="M88 58 q-10-2 -9 8 q1 8 10 6" fill="#f2c6a0"/> <path d="M110 48 q6-4 12 0" fill="none" stroke-width="3"/> <ellipse cx="134" cy="47" rx="8" ry="10" fill="#fff"/> <circle cx="137" cy="44" r="3.5" fill="#2b1d12" stroke="none"/> <path d="M106 38 q8-6 16-2 M128 32 q8-4 16 2" fill="none" stroke="#5a3415" stroke-width="4"/> <ellipse cx="132" cy="62" rx="13" ry="11" fill="#f3a98a"/> <path d="M104 74 q10-10 24-4 q14-6 24 4 q8 6 14 -2 q-2 14 -16 10 q-10-2 -22-2 q-12 0 -22 2 q-14 4 -16-10 q6 8 14 2z" fill="#6b3a1a"/> <path d="M92 40 q4 6 0 10 q-4-4 0-10z" fill="#8fd0ff" stroke-width="1.5"/> <path d="M80 34 q34-12 70 0 q-6 6 -70 0z" fill="#d9c08a"/> <path d="M88 32 q0-24 27-24 q27 0 27 24z" fill="#e6d09c"/> <path d="M88 30 q27 6 54 0" fill="none" stroke="#7a5a2e" stroke-width="5"/> <circle cx="115" cy="8" r="3" fill="#d9c08a" stroke-width="2"/> <g transform="translate(222 36)"> <path d="M-14 4 q0-16 16-16 q14 0 14 14 q0 12 -16 12 q-14 0 -14-10z" fill="#f4c430"/> <path d="M-12 0 q-14-10 -16 4 q8 2 16 0z" fill="#e0a800"/> <circle cx="6" cy="-3" r="2.6" fill="#2b1d12" stroke="none"/> <path d="M15 -1 l9 3 l-9 3z" fill="#f08a24"/> <path d="M16 5 q4 6 0 8 q-3-2 -2-7" fill="#ff6f8a" stroke-width="1.5"/> <path d="M-2 18 l-2 8 M4 18 l2 8" fill="none" stroke-width="2.5"/> </g> <path d="M200 70 l6-4 M212 62 l5-3" fill="none" stroke="#2b1d12" stroke-width="2.5" opacity=".5"/> </svg> ',panier:'<svg class="pic" aria-hidden="true" viewBox="0 0 260 250" stroke="#2b1d12" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"> <ellipse cx="130" cy="238" rx="66" ry="7" fill="#000" opacity=".12" stroke="none"/> <g font-family="Arial Rounded MT Bold,Arial,sans-serif" font-weight="700" stroke="none"> <text x="18" y="52" font-size="34" fill="#2f6fd6">+</text> <text x="206" y="40" font-size="32" fill="#f08a24">%</text> <text x="18" y="150" font-size="30" fill="#7b5cd6">÷</text> <text x="218" y="140" font-size="34" fill="#1f7a4a">×</text> <text x="50" y="100" font-size="26" fill="#7b5cd6">Σ</text> <text x="174" y="216" font-size="28" fill="#2f6fd6">π</text> <text x="34" y="214" font-size="30" fill="#f08a24">=</text> <text x="216" y="188" font-size="28" fill="#1f7a4a">√</text> <text x="104" y="22" font-size="22" fill="#2f6fd6">−</text> </g> <path d="M130 74 V234" fill="none" stroke-width="11"/> <path d="M130 74 V234" fill="none" stroke="#9aa3ab" stroke-width="6"/> <path d="M127 80 V228" fill="none" stroke="#d7dde2" stroke-width="2"/> <path d="M110 234 h40" fill="none" stroke-width="6"/> <g fill="none" stroke="#8d97a0" stroke-width="2.5" stroke-dasharray="4 2"> <path d="M90 66 q16 32 36 62"/><path d="M104 70 q10 30 24 58"/><path d="M118 72 q6 28 12 56"/> <path d="M142 72 q-6 28 -12 56"/><path d="M156 70 q-10 30 -24 58"/><path d="M170 66 q-16 32 -36 62"/> </g> <ellipse cx="130" cy="58" rx="50" ry="10" fill="#b8321f"/> <path d="M80 58 v8 q0 10 50 10 q50 0 50-10 v-8 q0 10 -50 10 q-50 0 -50-10z" fill="#e2442f"/> <path d="M92 70 q38 6 76 0" fill="none" stroke="#ff9b85" stroke-width="3"/> <ellipse cx="130" cy="130" rx="54" ry="11" fill="#7a1f14"/> <path d="M76 130 l10 34 q4 8 44 8 q40 0 44-8 l10-34 q0 11 -54 11 q-54 0 -54-11z" fill="#e2442f"/> <path d="M80 144 q50 14 100 0 l-2 8 q-48 14 -96 0z" fill="#ffffff" stroke-width="2"/> <g fill="none" stroke="#7a1f14" stroke-width="2"><path d="M98 140 l4 30 M116 141 l2 31 M144 141 l-2 31 M162 140 l-4 30"/></g> <path d="M86 136 l6 24" fill="none" stroke="#ff9b85" stroke-width="3"/> <g transform="rotate(-14 200 84)"><ellipse cx="200" cy="84" rx="22" ry="8" fill="#f08a24"/><ellipse cx="200" cy="82" rx="12" ry="3.5" fill="none" stroke="#ffd2a3" stroke-width="2"/></g> <path d="M234 74 l8-3 M230 92 l9 0" fill="none" stroke="#2b1d12" stroke-width="2.5" opacity=".5"/> </svg>'};
 
 const $=s=>document.querySelector(s);
 const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const frT=t=>String(t||'').replace(/« +/g,'«\u00a0').replace(/ +([»?!:;])/g,'\u00a0$1').replace(/([^\s\u00a0/=&?!])([?!]+)(?=\s|$)/g,'$1\u202f$2');
 const linkify=t=>esc(t).replace(/https?:\/\/[^\s<]+[^\s<.,;:!?)]/g,u=>`<a href="${u}" target="_blank" rel="noopener noreferrer">${u}</a>`);
 const fmtD=d=>{if(!d)return'';const t=new Date(d.length===10?d+'T12:00:00':d);return isNaN(t)?d:t.toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'})};
 const fmtDT=d=>{const t=new Date(d);return isNaN(t)?'':t.toLocaleDateString('fr-FR',{day:'numeric',month:'short'})+' à '+t.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})};
@@ -188,6 +213,14 @@ const draft=()=>BUD.get('club-brouillon');
 const admin=()=>BUD.isAdmin();
 /* Ce qu'on affiche : le brouillon pour l'admin s'il en a un, sinon la version publiée */
 function current(){const d=admin()&&draft();return d||PUB||{presentation:'',infos:[]}}
+
+/* ---------- News du club : tuile + espace dédié (#news) ---------- */
+function newsList(){return[...((current().infos)||[])].sort((a,b)=>(b.date||'').localeCompare(a.date||''))}
+function newsArt(){const L=newsList();if(!L.length)return'<div class="nart" id="nart"><p class="nl">Les prochaines infos du club arriveront ici.</p></div>';
+  const i=L[0];return`<div class="nart" id="nart"><p class="nl">Dernière info · ${esc(fmtD(i.date))}</p><p class="nt">${esc(i.titre)}</p>${L.length>1?`<p class="nl">+ ${L.length-1} autre${L.length>2?'s':''} info${L.length>2?'s':''}</p>`:''}</div>`}
+function route(){const on=location.hash==='#news'||location.hash==='#infos';document.body.classList.toggle('newsv',on);$('#htitle').textContent=on?'News du club':'BUD Central Park';document.title=on?'News du club · BUD Central Park':'BUD Central Park';const m=document.querySelector('meta[name=theme-color]');if(m)m.content=on?'#5b34a0':'#1d4a33';scrollTo(0,0)}
+addEventListener('hashchange',route);
+document.addEventListener('input',e=>{if(e.target.id==='nq')renderInfos()});
 
 /* ---------- menu ---------- */
 function renderTiles(){
@@ -200,14 +233,23 @@ function renderTiles(){
     let art='';
     if(m.art.type==='scores')art=m.art.items.map(([n,c])=>`<span class="sq ${c}">${esc(n)}</span>`).join('');
     if(m.art.type==='putt')art=m.art.items.map(([d,p])=>`<span class="pb"><i style="--h:${p}%"></i>${esc(d)}</span>`).join('');
+    if(m.art.type==='coach')art=m.art.items.map((x,i,a)=>`<span class="stop${i===a.length-1?' c':''}">${esc(x)}</span>`).join('');
+    if(m.art.type==='news')art=newsArt();
     if(m.art.type==='tours')art=m.art.items.map((x,i,a)=>`<span class="stop${i===a.length-1?' f':''}">${esc(x)}</span>`).join('');
-    const head=`<span class="tag">${esc(m.tag)}</span>${m.adminOnly?'<span class="tag" style="background:#fff4e5;color:#9a4a00;margin-left:6px">En test · admin</span>':''}<h2>${esc(m.title)}</h2><p>${esc(m.text)}</p>`;
-    t.innerHTML=`${m.pic2&&PICS[m.pic2]?`<div class="head trio">${PICS[m.pic]}<div class="headtxt">${head}</div>${PICS[m.pic2]}</div>`:m.pic&&PICS[m.pic]?`<div class="head"><div class="headtxt">${head}</div>${PICS[m.pic]}</div>`:head}<div class="art" aria-hidden="true">${art}</div>
+    const top=`<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:flex-start"><span class="tag">${esc(m.tag)}</span>${m.adminOnly?'<span class="tag" style="background:#fff4e5;color:#9a4a00">En test · admin</span>':''}</div><h2>${esc(m.title)}</h2>`,head=top+`<p>${esc(m.text)}</p>`;
+    /* tuile « trio » : étiquettes et titre sur toute la largeur, puis le dessin avec le texte entre le joueur et le panier */
+    t.innerHTML=`${m.pic2&&PICS[m.pic2]?`<div class="headtxt">${top}</div><div class="head trio">${PICS[m.pic]}<p>${esc(m.text)}</p>${PICS[m.pic2]}</div>`:m.pic&&PICS[m.pic]&&(m.adminOnly||m.wide)?`<div class="headtxt">${top}</div><div class="head"><p style="align-self:center">${esc(m.text)}</p>${PICS[m.pic]}</div>`:m.pic&&PICS[m.pic]?`<div class="head"><div class="headtxt">${head}</div>${PICS[m.pic]}</div>`:head}<div class="art" aria-hidden="true">${art}</div>
       ${m.ready?'<div class="go solo"><span>Ouvrir →</span></div>':`<div class="go"><span>${esc(m.cta)}</span><span>En préparation</span></div>`}`;
     g.appendChild(t);
   }
   const s=document.createElement('div');s.className='tile soon';s.innerHTML=`<h2>À venir</h2><p>${esc(SOON)}</p>`;g.appendChild(s);
+  eqTiles();
 }
+/* toutes les tuiles des rubriques ont la même hauteur (celle de la plus haute) */
+function eqTiles(){const T=[...document.querySelectorAll('#grid .tile:not(.soon)')];T.forEach(t=>t.style.minHeight='');
+  const h=Math.max(0,...T.map(t=>t.getBoundingClientRect().height));T.forEach(t=>t.style.minHeight=h+'px')}
+addEventListener('resize',()=>{clearTimeout(eqTiles.t);eqTiles.t=setTimeout(eqTiles,150)});
+if(document.fonts)document.fonts.ready.then(eqTiles);
 
 /* ---------- infos ---------- */
 function renderInfos(){
@@ -217,14 +259,17 @@ function renderInfos(){
   const box=$('#news');
   if(!PUB&&!draft()&&pubErr){box.innerHTML=`<p class="empty">Infos indisponibles pour le moment (pas de réseau ?).</p>`}
   else{
-    const list=[...(c.infos||[])].sort((a,b)=>(b.date||'').localeCompare(a.date||''));
-    box.innerHTML=list.length?list.map(i=>`<article class="info"><div class="when">${esc(fmtD(i.date))}</div><h3>${esc(i.titre)}</h3><p class="txt">${linkify(i.texte)}</p>
+    const nz=v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(),q=nz(($('#nq')||{}).value).trim();
+    const all=[...(c.infos||[])].sort((a,b)=>(b.date||'').localeCompare(a.date||'')),list=q?all.filter(i=>q.split(/\s+/).every(w=>nz(i.titre+' '+i.texte+' '+fmtD(i.date)).includes(w))):all;
+    const r=$('#nqr');if(r){r.hidden=!q;r.textContent=q?(list.length?`${list.length} info${list.length>1?'s':''} sur ${all.length}`:''):''}
+    box.innerHTML=list.length?list.map(i=>`<article class="info"><div class="when">${esc(fmtD(i.date))}</div><h3>${esc(frT(i.titre))}</h3><p class="txt">${linkify(frT(i.texte))}</p>
       ${admin()?`<div class="tools"><button class="btn" data-edit="${esc(i.id)}">Modifier</button><button class="btn ghost danger" data-del="${esc(i.id)}">Supprimer</button></div>`:''}</article>`).join('')
-      :'<p class="empty">Aucune info pour l’instant.</p>';
+      :(q?'<p class="empty">Aucune info ne contient ces mots.</p>':'<p class="empty">Aucune info pour l’instant.</p>');
   }
+  {const n=document.getElementById('nart');if(n)n.outerHTML=newsArt()}
   $('#infoTools').innerHTML=admin()?'<span class="row"><button class="btn" id="editPres">Modifier la présentation</button><button class="btn pri" id="addInfo">Ajouter une info</button></span>':'';
   renderPub();
-  const f=[];if(PUB&&PUB.publieLe)f.push('Infos publiées le '+fmtDT(PUB.publieLe));f.push('BUD Central Park');
+  const f=[];if(PUB&&PUB.publieLe)f.push('Infos publiées le '+fmtDT(PUB.publieLe));f.push('BUD\u00a0Central\u00a0Park');
   $('#foot').textContent=f.join(' · ');
 }
 
@@ -307,7 +352,7 @@ function rondesHTML(){
    <p class="small">Corriger ou supprimer une ronde déjà au club : ouvre le carnet et coche seulement <b>Club</b>. <button class="btn ghost" id="oPrNon" style="min-height:28px;padding:2px 8px">Ce n’est plus mon appareil principal</button></p></div>`}
 function adminApps(){return BUD.ORGA.filter(a=>BUD.get(a)!=null&&(a!=='carnet-club'||principal()!==false))}
 function orgHTML(){const sec=BUD.secoursList().filter(x=>x.app!=='carnet-club'||principal()!==false);
-  return`<p><button class="btn" id="oMemo">📋 Pense‑bête de l’organisateur</button></p><h4>Mise en ligne</h4>
+  return`<p><button class="btn" id="oMemo">📋 Pense‑bête de l’administrateur</button></p><h4>Mise en ligne</h4>
   <p class="small">Les joueurs ne voient tes changements qu’après publication : tu télécharges le fichier, puis tu le déposes dans le dossier <b>data</b> sur GitHub (Commit changes). <b>La version en ligne fait foi</b> : tes autres appareils en mode admin la reprennent tout seuls.</p>
   ${rondesHTML()}
   <div class="pubsec"><b>Tournoi interne</b><p class="small" id="oTou">…</p><div class="row"><button class="btn acc" id="oPubT" hidden>Télécharger tournoi.json</button></div><p class="small">Les résultats se saisissent dans Tournoi → Gestion, sur n’importe lequel de tes appareils : publie juste après.</p></div>
@@ -335,7 +380,7 @@ async function orgStatus(){
 /* tournoi : reprise automatique de la version en ligne (mode admin) */
 function syncTournoi(P){const r=BUD.tournoiSync(P);if(r==='taken')BUD.toast('Tournoi de cet appareil mis à jour avec la version en ligne');return r}
 function memoDlg(){
-  open(`<h3 id="dlgT">📋 Pense‑bête de l’organisateur</h3>
+  open(`<h3 id="dlgT">📋 Pense‑bête de l’administrateur</h3>
   <h4>Mes données de joueur ≠ données d’organisation</h4>
   <p><b>Tes rondes et tes séances</b> fonctionnent comme pour tout le monde : « Créer ma sauvegarde » / « Restaurer » entre tes appareils, « Envoyer mes rondes » pour le club.</p>
   <p><b>Tournoi et infos</b> : saisis‑les sur n’importe lequel de tes appareils en mode admin, et <b>publie juste après</b>. La version en ligne fait foi : tes autres appareils la reprennent tout seuls à l’ouverture (une copie de sécurité est gardée).</p>
@@ -403,48 +448,68 @@ function carnetEmpreinte(st){if(!st||!st.rounds)return null;const C=st.courses||
   return{n:rs.length,code:empreinte(rs.map(r=>[nm((C[r.courseId]||{}).name),r.date||'',r.time||'',(r.entries||[]).map(e=>nm((P[e.playerId]||{}).name)+':'+(e.scores||[]).join(',')).sort().join('|')].join('#')))}}
 function puttEmpreinte(st){if(!st||!st.sessions)return null;const ss=Object.entries(st.sessions);if(!ss.length)return null;
   return{n:ss.length,code:empreinte(ss.map(([id,x])=>id+'#'+JSON.stringify(x.putts||[])+'#'+(x.score==null?'':x.score)))}}
+const MINFO={
+  donnees:['Où sont tes données',['Tout ce que tu saisis reste sur cet appareil. Personne d’autre ne le voit.','Rien n’est mis en ligne, sauf les rondes de ton carnet si tu les envoies au club.','Tes séances de Putt Training ne sont jamais envoyées : elles existent seulement sur ton appareil et dans tes sauvegardes.']],
+  install:['Installer l’app',['Installée, l’app s’ouvre même sans réseau.','Elle protège aussi mieux tes données.']],
+  envoi:['Envoyer mes rondes au club',['Le fichier contient uniquement les rondes de ton carnet.','Envoie‑le à l’administrateur quand tu veux (télécharge le fichier et envoie‑le par WhatsApp, mail…). Rien n’est compté deux fois.','Seules les rondes du Sailhet sont publiées : <b>Chaton, Tigrou et Tigre</b>. Les autres restent dans ton carnet, pour toi.']],
+  nettoyer:['Nettoyer mon carnet',['Tes rondes transmises sont visibles par tous dans les stats du club.','Tu peux donc les retirer de cet appareil.','Seules les rondes en ligne à l’identique sont proposées. Les autres restent chez toi.']],
+  sauver:['Sauvegarder mes données',['La sauvegarde contient <b>ton carnet</b>, avec toutes les rondes encore sur cet appareil, <b>et tes séances de Putt Training</b>.','Sans elle, tes données sont perdues si tu changes d’appareil ou vides le navigateur : fais‑en une de temps en temps.','Garde‑la pour toi : mail à toi‑même, Drive…']],
+  restaurer:['Restaurer',['La restauration ajoute ce qui manque, sans rien écraser.','Pour passer d’un appareil à l’autre, téléphone et PC par exemple : sauvegarde sur le premier, restaure ce fichier sur le second.','Fais‑le dans les deux sens pour avoir tout partout.']],
+  empreinte:['Empreinte',['Un code calculé à partir de tes données.','Même code sur tes deux appareils = mêmes données.','Code différent : sauvegarde ici et restaure là‑bas, puis dans l’autre sens.']]};
+const mib=k=>`<button type="button" class="mib" data-mi="${k}" aria-label="Explications : ${esc(MINFO[k][0])}">i</button>`;
+const mh=(k,t)=>`<div class="mhead">${t}${mib(k)}</div>`;
+function mineInfo(k,from){
+  const [t,L]=MINFO[k];
+  const ov=document.createElement('div');ov.className='ov ov2 on';
+  ov.innerHTML=`<div class="dlg" role="dialog" aria-modal="true" aria-labelledby="miT" tabindex="-1" style="max-width:460px"><h3 id="miT">${t}</h3><ul class="minfo">${L.map(x=>`<li>${x}</li>`).join('')}</ul>
+  <div class="row" style="margin-top:14px"><span style="flex:1"></span><button class="btn pri" data-x>J’ai compris</button></div></div>`;
+  const end=()=>{ov.remove();document.removeEventListener('keydown',esc2,true);if(from)from.focus({preventScroll:true})};
+  const esc2=e=>{if(e.key==='Escape'){e.stopPropagation();end()}};document.addEventListener('keydown',esc2,true);
+  ov.onclick=e=>{if(e.target===ov||e.target.closest('[data-x]'))end()};
+  document.body.appendChild(ov);ov.querySelector('.dlg').focus({preventScroll:true});
+}
 async function mineDlg(){
   const inst=BUD.installMode(),last=BUD.lastBackup(),per=await BUD.persisted(),list=BUD.apps();
   const carn=BUD.get('carnet'),nbR=carn&&carn.rounds?Object.keys(carn.rounds).length:0,env=BUD.read('carnet-dernier-envoi',null);
   const perso=BUD.persoApps(),nbS=perso.length;
   const instHTML=inst==='installee'?'<p>✓ L’app est installée sur cet appareil.</p>'
     :inst==='bouton'?'<p>Installe l’app pour l’ouvrir comme une vraie app, même sans réseau.</p><button class="btn pri" id="mInst">Installer l’app</button>'
-    :inst==='ios'?'<p>Sur iPhone / iPad, dans Safari : bouton <b>Partager</b> (carré avec une flèche), puis <b>« Sur l’écran d’accueil »</b>. Installée, l’app protège mieux tes données.</p>'
-    :'<p>Dans le menu du navigateur, choisis <b>« Installer l’application »</b> ou <b>« Ajouter à l’écran d’accueil »</b>.</p>';
-  open(`<h3 id="dlgT">Mes données</h3>
-   <p class="small">Tes saisies restent sur cet appareil. Personne d’autre ne les voit, sauf si tu envoies tes rondes au club.</p>
-   <h4>Installer sur cet appareil</h4>${instHTML}
-   <h4>Envoyer mes rondes au club</h4>
-   <p>Pour que tes rondes comptent dans les statistiques du club : crée le fichier puis envoie‑le à l’organisateur (WhatsApp, mail…). Il ne contient <b>que les rondes de ton carnet</b>. Renvoie quand tu veux : ce qui est déjà au club n’est pas compté deux fois.</p>
-   <p class="small">Seules les rondes jouées sur les parcours du Sailhet (<b>Chaton, Tigrou et Tigre</b>) sont publiées. Tes rondes sur d’autres parcours restent dans ton carnet, pour toi.</p>
+    :inst==='ios'?'<p>Sur iPhone / iPad, dans Safari : bouton <b>Partager</b> (carré avec une flèche), puis <b>« Sur l’écran d’accueil »</b>. Installée, l’app protège mieux tes données.</p>'
+    :'<p>Dans le menu du navigateur, choisis <b>« Installer l’application »</b> ou <b>« Ajouter à l’écran d’accueil »</b>.</p>';
+  open(`${mh('donnees','<h3 id="dlgT">Mes données</h3>')}
+   <p class="small">Tes données restent sur cet appareil.</p>
+   ${inst==='installee'?'':`<section class="mcard">${mh('install','<h4>Installer l’app</h4>')}${instHTML}</section>`}
+   <section class="mcard">${mh('envoi','<h4>Envoyer mes rondes au club</h4>')}
+   <p>Pour que tes rondes du Sailhet comptent dans les stats du club.</p>
    ${nbR?`<label for="mNom">Ton nom</label><input type="text" id="mNom" autocomplete="name" value="${esc(BUD.read('envoi-nom',''))}" placeholder="Prénom et nom" style="max-width:320px">
-   <label for="mMsg">Message pour l’organisateur <span class="small">(facultatif)</span></label><textarea id="mMsg" rows="3" style="min-height:80px" placeholder="ex. le 12/09 j’ai joué avec Denis H (pas Denis D)">${esc(BUD.read('envoi-message',''))}</textarea>`:''}
-   <button class="btn pri" id="mEnv" ${nbR?'':'disabled'}>${nbR?'Envoyer mes rondes à l’organisateur…':'Aucune ronde dans ton carnet'}</button>
+   <label for="mMsg">Message pour l’administrateur <span class="small">(facultatif)</span></label><textarea id="mMsg" rows="3" style="min-height:80px" placeholder="ex. le 12/09 j’ai joué avec Denis H (pas Denis D)">${esc(BUD.read('envoi-message',''))}</textarea>`:''}
+   <button class="btn pri" id="mEnv" ${nbR?'':'disabled'}>${nbR?'Envoyer mes rondes à l’administrateur…':'Aucune ronde dans ton carnet'}</button>
    <div id="mEnvChk" hidden></div>
-   <p class="small">Dernier envoi de mes rondes : ${env?esc(fmtDT(env)):'jamais'}<br>Rondes du club mises à jour le : <span id="mClubMaj">…</span></p>
-   ${nbR?`<h4>Nettoyer mon carnet</h4>
-   <p>Une fois tes rondes publiées par l’organisateur, tu peux les retirer de cet appareil : elles restent visibles dans les stats du club. Seules les rondes <b>en ligne à l’identique</b> sont proposées ; celles des autres parcours ou pas encore publiées restent toujours chez toi.</p>
-   <button class="btn" id="mClean">Nettoyer mon carnet…</button>`:''}
-   <h4>Sauvegarder mes données</h4>
-   <p>Une copie de tes données, à garder pour toi (mail à toi‑même, Drive…) ou pour tout retrouver sur un autre appareil.</p>
-   ${perso.length?`<p class="small">Contenu : ${perso.map(a=>esc(APPNAMES[a]||a)).join(' · ')}</p>`:''}
-   ${admin()?'<p class="small">Les données d’organisation (base du club, tournoi, infos) n’y sont pas : elles ont leur propre sauvegarde dans <b>Organisation du club</b>, plus bas.</p>':''}
+   <p class="small">Dernier envoi de mes rondes : ${env?esc(fmtDT(env)):'jamais'}<br>Rondes du club mises à jour le : <span id="mClubMaj">…</span></p></section>
+   ${nbR?`<section class="mcard">${mh('nettoyer','<h4>Nettoyer mon carnet</h4>')}
+   <p>Retire de cet appareil les rondes déjà publiées par le club.</p>
+   <button class="btn" id="mClean">Nettoyer mon carnet…</button></section>`:''}
+   <section class="mcard">${mh('sauver','<h4>Sauvegarder mes données</h4>')}
+   <p>Une copie de tes données, à garder pour toi.</p>
+   ${perso.length?`<p class="small">Contenu : ${perso.map(a=>esc(APPNAMES[a]||a)).join(' et ')}</p>`:''}
+   ${admin()?'<p class="small">Sans les données d’organisation : elles ont leur propre sauvegarde, plus bas.</p>':''}
    <button class="btn pri" id="mSave" ${nbS?'':'disabled'}>${nbS?'Créer ma sauvegarde':'Aucune donnée pour l’instant'}</button>
    <p class="small">Dernière sauvegarde : ${last?esc(fmtDT(last)):'jamais'}</p>
+   ${per===false?'<p class="small" style="color:var(--bad)">Ton navigateur peut effacer tes données s’il manque de place : pense à te faire une sauvegarde régulièrement pour ne pas tout perdre.</p>':''}
    ${(()=>{const c=carnetEmpreinte(carn),q=puttEmpreinte(BUD.get('putt'));if(!c&&!q)return'';
-     return`<div class="pubbox" style="margin:6px 0"><b>Empreinte de mes données</b><p class="small" style="margin:4px 0">${c?`Mon carnet : ${c.n} ronde${c.n>1?'s':''} · <b style="font-family:ui-monospace,monospace;font-size:1.1em;letter-spacing:.05em">${esc(c.code)}</b>`:''}${c&&q?'<br>':''}${q?`Putt Training : ${q.n} séance${q.n>1?'s':''} · <b style="font-family:ui-monospace,monospace;font-size:1.1em;letter-spacing:.05em">${esc(q.code)}</b>`:''}</p>
-     <p class="small" style="margin:0">Même code sur ton autre appareil = mêmes données. Code différent : crée ta sauvegarde ici et restaure‑la là‑bas (puis dans l’autre sens).</p></div>`})()}
-   <h4>Restaurer</h4>
-   <p>Choisis un fichier de sauvegarde : son contenu est <b>ajouté</b> à ce qui est déjà ici, rien n’est écrasé.</p>
+     return`<div class="pubbox" style="margin:6px 0">${mh('empreinte','<b>Empreinte de mes données</b>')}<p class="small" style="margin:4px 0">${c?`Mon carnet : ${c.n} ronde${c.n>1?'s':''} · <b style="font-family:ui-monospace,monospace;font-size:1.1em;letter-spacing:.05em">${esc(c.code)}</b>`:''}${c&&q?'<br>':''}${q?`Putt Training : ${q.n} séance${q.n>1?'s':''} · <b style="font-family:ui-monospace,monospace;font-size:1.1em;letter-spacing:.05em">${esc(q.code)}</b>`:''}</p>
+     <p class="small" style="margin:0">Même code sur ton autre appareil = mêmes données.</p></div>`})()}</section>
+   <section class="mcard">${mh('restaurer','<h4>Restaurer</h4>')}
+   <p>Ajoute le contenu d’une sauvegarde, sans rien effacer.</p>
    <input type="file" id="mFile" accept=".json,application/json" hidden><button class="btn" id="mRest">Choisir une sauvegarde…</button>
    <div id="mRep"></div>
-   ${per===false?'<p class="small">Le navigateur n’a pas confirmé la protection des données : installe l’app et fais des sauvegardes régulières.</p>':''}
-   <hr>
-   <details${admin()?' open':''}><summary style="cursor:pointer;font-weight:600;min-height:36px">Organisation du club</summary>
+</section>
+   <section class="mcard org"><details${admin()?' open':''}><summary style="cursor:pointer;font-weight:600;min-height:36px">Organisation du club</summary>
     ${admin()?`<p>✓ Mode admin activé sur cet appareil. <button class="btn ghost" id="mAdmOff">Désactiver</button></p>${orgHTML()}`
-      :`<p class="small">Réservé à l’organisateur : le mode admin affiche les outils pour modifier les infos, intégrer les envois des joueurs et publier.</p>
-       <label for="mCode">Code admin</label><div class="row"><input id="mCode" type="password" autocomplete="off" style="max-width:220px"><button class="btn" id="mAdmOn">Activer</button></div><p class="err" id="mCodeErr" hidden>Code incorrect.</p>`}</details>
+      :`<p class="small">Réservé à l’administrateur : le mode admin affiche les outils pour modifier les infos, intégrer les envois des joueurs et publier.</p>
+       <label for="mCode">Code admin</label><div class="row"><input id="mCode" type="password" autocomplete="off" style="max-width:220px"><button class="btn" id="mAdmOn">Activer</button></div><p class="err" id="mCodeErr" hidden>Code incorrect.</p>`}</details></section>
    <div class="row" style="margin-top:16px"><span style="flex:1"></span><button class="btn" data-close>Fermer</button></div>`);
+  $('#dlg').querySelectorAll('[data-mi]').forEach(b=>b.onclick=()=>mineInfo(b.dataset.mi,b));
   const ib=$('#mInst');if(ib)ib.onclick=async()=>{if(await BUD.install()){BUD.toast('App installée');close()}};
   BUD.published('data/carnet.json').then(d=>{const e=$('#mClubMaj');if(e)e.textContent=d&&d.publieLe?fmtDT(d.publieLe):'pas encore publié'}).catch(()=>{const e=$('#mClubMaj');if(e)e.textContent='indisponible'});
   const sv=$('#mSave');if(sv)sv.onclick=async()=>{
@@ -452,7 +517,7 @@ async function mineDlg(){
     BUD.write('derniereSauvegarde',new Date().toISOString());BUD.toast(r==='partagé'?'Sauvegarde envoyée':'Sauvegarde téléchargée');mineDlg()};
   const nomI=$('#mNom'),msgI=$('#mMsg');if(nomI)nomI.oninput=()=>BUD.write('envoi-nom',nomI.value.trim());if(msgI)msgI.oninput=()=>BUD.write('envoi-message',msgI.value);
   const ev=$('#mEnv');if(ev)ev.onclick=()=>{
-    const nom=(nomI&&nomI.value||'').trim();if(!nom){BUD.toast('Indique ton nom : l’organisateur saura de qui vient l’envoi');nomI&&nomI.focus();return}
+    const nom=(nomI&&nomI.value||'').trim();if(!nom){BUD.toast('Indique ton nom : l’administrateur saura de qui vient l’envoi');nomI&&nomI.focus();return}
     const cnt={};for(const r of Object.values(carn.rounds||{}))for(const e of r.entries||[])cnt[e.playerId]=(cnt[e.playerId]||0)+1;
     const ps=Object.entries(cnt).map(([id,n])=>({n,name:((carn.players||{})[id]||{}).name||'?'})).sort((a,b)=>b.n-a.n||a.name.localeCompare(b.name,'fr'));
     const box=$('#mEnvChk');box.hidden=false;ev.hidden=true;
@@ -465,13 +530,15 @@ async function mineDlg(){
     $('#mEnvGo').onclick=async()=>{const now=new Date().toISOString(),msg=(msgI&&msgI.value||'').trim();
       const out={...BUD.backup(['carnet']),envoi:{nom,message:msg,envoyeLe:now}};
       const r=await BUD.saveFile(out,'bud-envoi-club-'+BUD.stamp()+'.json',{share:true});if(r==='annulé')return;
-      BUD.write('carnet-dernier-envoi',now);BUD.remove('envoi-message');BUD.toast(r==='partagé'?'Fichier prêt : choisis l’organisateur dans la liste':'Fichier téléchargé : envoie‑le à l’organisateur');mineDlg()}};
+      BUD.write('carnet-dernier-envoi',now);BUD.remove('envoi-message');BUD.toast(r==='partagé'?'Fichier prêt : choisis l’administrateur dans la liste':'Fichier téléchargé : envoie‑le à l’administrateur');mineDlg()}};
   const mcl=$('#mClean');if(mcl)mcl.onclick=()=>{BUDCLUB.onChange=()=>{BUDCLUB.onChange=admin()?orgStatus:null;mineDlg()};BUDCLUB.cleanDlg()};
   if(admin())bindOrg();
   $('#mRest').onclick=()=>$('#mFile').click();
   $('#mFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;
     e.target.value='';
-    try{const rep=BUD.restore(await BUD.readFile(f),a=>!BUD.ORGA.includes(a));
+    try{const obj=await BUD.readFile(f);
+      if(obj&&obj.transfert&&obj.apps&&obj.apps.putt){puttTransfer(obj);return}
+      const rep=BUD.restore(obj,a=>!BUD.ORGA.includes(a));
       const shown=rep.filter(r=>!r.skipped),skip=rep.filter(r=>r.skipped);
       $('#mRep').innerHTML=(shown.length?'<p class="status ok">Sauvegarde intégrée :</p><ul class="list">'+shown.map(r=>`<li>${esc(APPNAMES[r.app]||r.app)} : ${esc(r.report)}</li>`).join('')+'</ul>':'<p class="small">Aucune donnée de joueur dans ce fichier.</p>')
         +(skip.length?`<p class="small">Données d’organisation ignorées ici (${skip.map(r=>esc(APPNAMES[r.app]||r.app)).join(', ')})${admin()?' : pour les reprendre, « Restaurer une sauvegarde administrateur… » dans Organisation du club.':'.'}</p>`:'');renderInfos()}
@@ -480,6 +547,28 @@ async function mineDlg(){
   const mc=$('#mCode');if(mc)mc.onkeydown=e=>{if(e.key==='Enter')on.click()};
   const off=$('#mAdmOff');if(off)off.onclick=()=>{BUD.setAdmin(false);renderInfos();renderTiles();BUD.toast('Mode admin désactivé');mineDlg()};
 }
+
+/* Putt Training : fichier de séances d'un joueur, envoyé depuis l'appareil d'un autre. On demande à qui les ranger. */
+function puttTransfer(obj){const T=obj.transfert,nom=String(T.nom||'?'),loc=BUD.get('putt')||{},P=loc.players||{},me=P['p-moi'],hasMe=me&&me.name&&me.name!=='Moi';
+  const same=n=>String(n||'').trim().toLowerCase()===nom.trim().toLowerCase();
+  const guests=Object.entries(P).filter(([id])=>id!=='p-moi');
+  const g=guests.find(([,p])=>same(p.name));
+  const def=!hasMe||same(me.name)?'p-moi':g?g[0]:'new';
+  const opt=(v,l)=>`<label style="display:flex;gap:10px;align-items:flex-start;margin:8px 0;font-weight:400"><input type="radio" name="tTo" value="${esc(v)}" ${v===def?'checked':''} style="margin-top:3px;flex:none"><span>${l}</span></label>`;
+  $('#mRep').innerHTML=`<div class="panel" style="margin-top:10px"><p style="margin:0 0 6px"><b>Ces ${T.seances||''} séances Putt Training sont celles de ${esc(nom)}.</b> À qui les ajouter sur cet appareil ?</p>
+    ${hasMe?opt('p-moi',`À moi (<b>${esc(me.name)}</b>, joueur principal)`):opt('p-moi',`C’est moi : <b>${esc(nom)}</b> devient le joueur principal de cet appareil`)}
+    ${guests.map(([id,p])=>opt(id,`À <b>${esc(p.name)}</b> (invité)`)).join('')}
+    ${opt('new',`À un nouveau joueur invité «&nbsp;<b>${esc(nom)}</b>&nbsp;»`)}
+    <div class="row" style="margin-top:10px"><button class="btn pri" id="tOk">Ajouter les séances</button><button class="btn ghost" id="tNo">Annuler</button></div></div>`;
+  try{$('#mRep').scrollIntoView({block:'center',behavior:'smooth'})}catch(_){}
+  $('#tNo').onclick=()=>{$('#mRep').innerHTML=''};
+  $('#tOk').onclick=()=>{const to=($('input[name=tTo]:checked')||{}).value;if(!to)return;
+    const now=new Date().toISOString(),tgt=to==='new'?BUD.uid('j'):to,env=obj.apps.putt,src=T.pid,ses={};
+    for(const [k,x] of Object.entries((env.data&&env.data.sessions)||{}))if(!src||x.pid===src)ses[k]={...x,pid:tgt};
+    const players={};if(to==='new')players[tgt]={name:nom,_maj:now};else if(to==='p-moi'&&!hasMe)players['p-moi']={name:nom,_maj:now};
+    try{const rep=BUD.restore({format:obj.format,version:obj.version,creeLe:obj.creeLe,apps:{putt:{...env,data:{players,sessions:ses,suppr:{}}}}});
+      $('#mRep').innerHTML=`<p class="status ok">Séances de ${esc(nom)} ajoutées${to==='p-moi'?' à ton profil':''} : ${esc(rep[0]?rep[0].report:'')}.</p><p class="small">À voir dans Putt Training → Séances${to==='p-moi'?'':' (choisis le joueur en haut)'}.</p>`;renderInfos()}
+    catch(err){$('#mRep').innerHTML=`<p class="err">${esc(err.message)}</p>`}}}
 
 /* ---------- événements ---------- */
 document.addEventListener('click',e=>{
@@ -499,7 +588,7 @@ document.addEventListener('click',e=>{
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#ov').classList.contains('on'))close()});
 
 /* ---------- démarrage ---------- */
-renderTiles();renderInfos();
+renderTiles();renderInfos();route();
 BUD.persist();
 BUD.initUpdates('sw.js');
 async function load(){
