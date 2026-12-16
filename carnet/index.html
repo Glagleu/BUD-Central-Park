@@ -555,7 +555,7 @@ function bindCsv(){const C=S.imp.csv;
   $('#csvall').onclick=()=>{C.list.forEach(R=>{if(!csvDup(R,C.cmap))C.sel.add(R.key)});render()};$('#csvnone').onclick=()=>{C.sel.clear();render()};
   if($('#csvmore'))$('#csvmore').onclick=()=>{C.show+=30;render()};
   $('#csvcancel').onclick=()=>{S.imp={stage:'idle'};render()};
-  $('#csvgo').onclick=async()=>{const todo=C.list.filter(R=>C.sel.has(R.key));if(!todo.length)return;const b=$('#csvgo');b.disabled=true;
+  $('#csvgo').onclick=async()=>{const sel=C.list.filter(R=>C.sel.has(R.key)),todo=sel.filter(R=>(R.date||'')>=DEBUT),nAv=sel.length-todo.length;if(!todo.length){if(nAv)toast(`${nAv>1?'Ces rondes datent':'Cette ronde date'} d'avant 2026. ${AVANT}`,5000);return}const b=$('#csvgo');b.disabled=true;
     try{const cids={},pids={};let k=0;
       for(const R of todo){b.textContent=`Ajout ${++k}/${todo.length}…`;
         let cid=cids[R.ckey]||C.cmap[R.ckey];
@@ -566,7 +566,7 @@ function bindCsv(){const C=S.imp.csv;
           else{const pl=player(pid);if(pl&&![pl.name,...(pl.aliases||[])].some(a=>norm(a)===norm(p.name))){await put('players',pid,{name:pl.name,aliases:[...(pl.aliases||[]),p.name]});pl.aliases=[...(pl.aliases||[]),p.name]}}
           entries.push({playerId:pid,scores:Array.from({length:n},(_,i)=>p.scores[i]>0?p.scores[i]:null),active:true})}
         if(entries.length)await put('rounds',uid('r'),{date:R.date,time:R.time||null,weather:null,courseId:cid,entries,createdAt:new Date().toISOString(),source:'udisc-csv'})}
-      S.imp={stage:'idle'};toast(`${todo.length} ronde${todo.length>1?'s':''} ajoutée${todo.length>1?'s':''}`);location.hash='#rondes';render();
+      S.imp={stage:'idle'};toast(`${todo.length} ronde${todo.length>1?'s':''} ajoutée${todo.length>1?'s':''}`+(nAv?` · ${nAv} d'avant 2026 ignorée${nAv>1?'s':''}`:''),nAv?5000:undefined);location.hash='#rondes';render();
     }catch(e){b.disabled=false;b.textContent='Réessayer';$('#ederr').innerHTML=`<div class="err">Échec pendant l'ajout${e?.code==='quota_exceeded'?' : base pleine':''}. Les rondes déjà ajoutées sont conservées ; décochez-les avant de réessayer.</div>`}}}
 
 function draftCourseHoles(d){const cc=clubCourse(d.courseSel);if(cc)return cc.holes.map(h=>+h.par);const c=d.courseSel!=='__new'&&course(d.courseSel);return c?c.holes.map(h=>+h.par):d.pars}
@@ -705,9 +705,12 @@ async function saveDraft(){
     const wfull=[d.sky,wx].filter(Boolean).join(' · ');
     await put('rounds',id,{date:d.date,time:d.time||null,weather:wfull||null,sky:d.sky||null,wx:wx||null,temp:tm?+tm[1]:null,wind:wm?+wm[1].replace(',','.'):null,windDir:dm?dm[1].toUpperCase():null,courseId:cid,entries,createdAt:old?.createdAt||new Date().toISOString(),source:d.fromCard?'udisc':(old?.source||'manuel')});
     S.draft=null;S.imp={stage:'idle'};S.open.add(id);S.openMonth=d.date.slice(0,7);if(!d.editId)S.celebrate=id;toast(d.editId?'Ronde modifiée':'Ronde enregistrée');if(retourVue())return;location.hash='#rondes';render();
-  }catch(e){btn.disabled=false;btn.textContent='Enregistrer la ronde';$('#ederr').innerHTML=`<div class="err">Échec de l'enregistrement${e?.code==='quota_exceeded'?' : base pleine':''}. Réessayez.</div>`}
+  }catch(e){btn.disabled=false;btn.textContent='Enregistrer la ronde';$('#ederr').innerHTML=e?.code==='avant2026'?`<div class="err">Cette ronde date d'avant 2026 : elle ne peut pas être enregistrée. ${AVANT}</div>`:`<div class="err">Échec de l'enregistrement${e?.code==='quota_exceeded'?' : base pleine':''}. Réessayez.</div>`}
 }
-async function put(col,id,data){await S.db.collection(col).doc(id).set(data)}
+/* règle du club : pas de ronde jouée avant le 1er janvier 2026, ni au club ni dans les carnets */
+const DEBUT='2026-01-01';
+async function put(col,id,data){if(col==='rounds'&&(data.date||'')<DEBUT){const e=new Error('avant');e.code='avant2026';throw e}await S.db.collection(col).doc(id).set(data)}
+const AVANT='Le club ne garde que les rondes jouées à partir du 1er janvier 2026.';
 
 /* ===================== RONDES ===================== */
 /* ---------- sélection de parcours : '' = tous, 'id' = un parcours, 'm:id1,id2' = plusieurs ---------- */
@@ -731,17 +734,24 @@ function vRounds(){
     <label class="f">Joueur<select id="rp">${opt('','Tous les joueurs',F.player)}${playersByUse().map(p=>opt(p.id,p.name,F.player)).join('')}</select></label>
     <label class="f">Parcours<select id="rc">${cOpts(F.course,S.courses,'Tous les parcours')}</select></label></div>
     <p class="muted small">${rs.length} ronde${rs.length>1?'s':''}. Cliquez sur une ronde pour voir la carte.</p>`;
+  /* sélection de plusieurs rondes à supprimer : dans Mon carnet, et pour l'administrateur dans la base du club */
+  const SELOK=(VUEV()==='perso'||(VUEV()==='club'&&ADMIN))&&rs.length>0;if(!SELOK)S.sel=null;
+  if(SELOK){if(S.sel){for(const id of [...S.sel])if(!rs.some(r=>r.id===id))S.sel.delete(id);const n=S.sel.size;
+      h+=`<div class="panel selbar" style="position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:8px;align-items:center"><b style="flex:1 1 100%">${n} ronde${n>1?'s':''} sélectionnée${n>1?'s':''}</b>
+        <button data-selall>${n===rs.length?'Tout désélectionner':`Tout sélectionner (${rs.length})`}</button><button data-selno>Terminer</button>
+        ${S.selAsk?`<span class="small" style="flex:1 1 100%">Supprimer définitivement ${n} ronde${n>1?'s':''}${VUEV()==='club'?' de la base du club':' de ton carnet'} ?</span><button data-selnon>Non</button><button class="danger" data-seloui>Oui, supprimer</button>`:`<button class="danger" data-seldel${n?'':' disabled'}>Supprimer la sélection</button>`}</div>`}
+    else h+=`<div class="row" style="margin:-4px 0 10px"><button data-selon>Sélectionner plusieurs rondes</button></div>`}
   {const rset=new Set(rs),lr=roundsSorted().find(r=>rset.has(r)),lc=lr&&course(lr.courseId);if(lr&&lc){const lp=all.filter(p=>p.r===lr&&p.complete).sort((a,b)=>F.player?((b.pid===F.player)-(a.pid===F.player))||(a.total-b.total):a.total-b.total);
     h+=`<div class="panel round" style="--c:${esc(lc.color)};background:color-mix(in srgb,${esc(lc.color)} 8%,var(--panel))"><div class="small muted" style="font-weight:600;text-transform:uppercase;letter-spacing:.5px">Dernière ronde${F.player?' de '+esc(pname(F.player)):''}${F.course&&course(F.course)?' · '+esc(course(F.course).name):''}</div><div class="row" style="gap:8px;align-items:center;margin:4px 0"><b>${dfr(lr.date)}</b>${lr.time?`<span class="muted">${esc(lr.time)}</span>`:''}${courseChip(lc)}</div>${lp.length?`<div style="font-family:'Barlow Condensed',sans-serif;font-size:26px;line-height:1.25"><span style="white-space:nowrap"><span style="font-weight:700">${esc(pname(lp[0].pid))} ${sg(lp[0].diff)}</span> <span class="muted" style="font-family:inherit;font-size:18px">(${lp[0].total})</span></span>${lp.slice(1).map(p=>`<span class="muted"> · </span><span style="white-space:nowrap;color:var(--mute);font-weight:500">${esc(pname(p.pid))} ${sg(p.diff)}</span>`).join('')}</div>`:''}${featHTML(FT[lr.id])}<p style="margin:8px 0 0"><button data-last="${esc(lr.id)}" style="min-height:38px;padding:6px 12px">Voir la carte</button></p></div>`}}
   if(!rs.length)h+=`<div class="panel">Aucune ronde. <a href="#importer">Importer une fiche UDisc</a>.</div>`;
   const MOIS=['Janvier','Février','Mars','Avril','Mai','Juin','Juillet','Août','Septembre','Octobre','Novembre','Décembre'],mcnt={};rs.forEach(r=>{const k=r.date.slice(0,7);mcnt[k]=(mcnt[k]||0)+1});S.mopen=S.mopen||new Set();let lastM=''; // mois dépliés (tous repliés à l'arrivée)
   for(const r of rs){const c=course(r.courseId);if(!c)continue;
     const mk=r.date.slice(0,7);if(mk!==lastM){lastM=mk;const fo=!S.mopen.has(mk),yy=+mk.slice(0,4);h+=`<h3 data-mk="${mk}" role="button" tabindex="0" aria-expanded="${!fo}" style="cursor:pointer;user-select:none;margin:20px 0 10px;display:flex;align-items:baseline;gap:8px"><span style="color:var(--mute);width:1em">${fo?'▸':'▾'}</span>${MOIS[+mk.slice(5,7)-1]}${yy!==new Date().getFullYear()?' '+yy:''} <span class="small muted" style="font-family:Inter,sans-serif;font-weight:400">${mcnt[mk]} ronde${mcnt[mk]>1?'s':''}</span></h3>`}
-    if(!S.mopen.has(mk))continue;
+    if(!S.mopen.has(mk)&&!S.sel)continue;
     const ps=all.filter(p=>p.r===r);const v=ps.filter(p=>p.valid).sort((a,b)=>a.total-b.total);
     const open=S.open.has(r.id),P=par(c);
     h+=`<div class="panel round" style="--c:${esc(c.color)}"><div class="rhead" data-tog="${esc(r.id)}" style="cursor:pointer" role="button" tabindex="0" aria-expanded="${open}">
-      <div><h3 style="margin:0">${dfr(r.date)}${r.time?` <span class="muted" style="font-weight:500">${esc(r.time)}</span>`:''}</h3>
+      <div>${S.sel?`<label class="selck" style="display:inline-flex;gap:8px;align-items:center;margin-bottom:4px;font-weight:600" onclick="event.stopPropagation()"><input type="checkbox" data-sel="${esc(r.id)}"${S.sel.has(r.id)?' checked':''} style="width:22px;height:22px"> Sélectionner</label>`:''}<h3 style="margin:0">${dfr(r.date)}${r.time?` <span class="muted" style="font-weight:500">${esc(r.time)}</span>`:''}</h3>
       <div class="row small muted" style="gap:8px;align-items:center">${courseChip(c)} par ${P} · ${ps.length} joueur${ps.length>1?'s':''}${r.sky||r.weather?` · ${r.sky?`<span class="skyi" title="${esc(r.sky)}">${skyIcon(r.sky)}</span> `:''}${esc(r.wx??r.weather??'')}`:''}</div>
       <div class="small" style="margin-top:4px">${[...ps].sort((a,b)=>(a.complete?a.total:999)-(b.complete?b.total:999)).map(p=>`<span style="white-space:nowrap${p.valid?'':';opacity:.55'}">${esc(pname(p.pid))} <span class="muted">${p.complete?sg(p.diff):'–'}</span></span>`).join('<span class="muted"> · </span>')}</div>${featHTML(FT[r.id])}</div>
       <div class="small rsum" style="text-align:right">${v.length?`<b>${esc(pname(v[0].pid))}</b> ${sg(v[0].diff)} (${v[0].total})${v.length>1?`<br><span class="muted">moyenne ${sg(mean(v.map(x=>x.diff)))} (${f1(mean(v.map(x=>x.total)))})</span>`:''}`:'<span class="muted">aucun score valide</span>'}</div></div>`;
@@ -767,6 +777,12 @@ function vRounds(){
   document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{S.confirmDel=b.dataset.del;render()});
   document.querySelectorAll('[data-delno]').forEach(b=>b.onclick=()=>{S.confirmDel=null;render()});
   document.querySelectorAll('[data-delyes]').forEach(b=>b.onclick=async()=>{try{await S.db.collection('rounds').doc(b.dataset.delyes).delete();S.confirmDel=null;toast('Ronde supprimée')}catch{toast('Échec de la suppression')}});
+  const sb=(q,f)=>document.querySelectorAll(q).forEach(b=>b.onclick=f);
+  sb('[data-selon]',()=>{S.sel=new Set();S.selAsk=false;render()});sb('[data-selno]',()=>{S.sel=null;S.selAsk=false;render()});
+  sb('[data-selall]',()=>{S.sel=S.sel.size===rs.length?new Set():new Set(rs.map(r=>r.id));S.selAsk=false;render()});
+  sb('[data-seldel]',()=>{S.selAsk=true;render()});sb('[data-selnon]',()=>{S.selAsk=false;render()});
+  sb('[data-seloui]',async()=>{const ids=[...S.sel];let ok=0;for(const id of ids){try{await S.db.collection('rounds').doc(id).delete();ok++}catch{}}S.sel=null;S.selAsk=false;toast(ok===ids.length?`${ok} ronde${ok>1?'s':''} supprimée${ok>1?'s':''}`:`${ok} sur ${ids.length} supprimées`);render()});
+  document.querySelectorAll('[data-sel]').forEach(cb=>cb.onchange=()=>{cb.checked?S.sel.add(cb.dataset.sel):S.sel.delete(cb.dataset.sel);S.selAsk=false;render()});
 }
 
 /* ===================== STATS ===================== */
@@ -888,10 +904,10 @@ function vStats(){
      ['Température',[['Froid (moins de 10 °C)',w=>w.temp!=null&&w.temp<10],['Frais (10 à 17 °C)',w=>w.temp>=10&&w.temp<18],['Doux (18 à 24 °C)',w=>w.temp>=18&&w.temp<25],['Chaud (25 °C et plus)',w=>w.temp>=25]]],
      ['Ciel',SKIES.map(k=>[k,w=>w.sky===k])]];
    const W=LC.map(p=>({p,w:wxOf(p.r)}));let body='';
-   for(const[g,bks]of groups){const rows=bks.map(([lab,f])=>{const l=W.filter(o=>f(o.w)).map(o=>o.p);if(!l.length)return'';const dd=dist(l);
-       return`<tr><td>${g==='Ciel'?`<span class="skyi">${skyIcon(lab)}</span> `:''}${lab}</td><td class="c">${new Set(l.map(p=>p.r.id)).size}</td><td class="c">${l.length}</td><td class="c">${c?sg(mean(l.map(p=>p.diff)))+' <span class="muted">('+f1(mean(l.map(p=>p.total)))+')</span>':'<b>'+sg(mean(l.map(p=>p.diff)))+'</b>'}</td><td class="c">${pct(dd.eagle+dd.birdie,dd.n)}</td><td class="c">${pct(dd.par,dd.n)}</td><td class="c">${pct(dd.bogey+dd.double+dd.triple,dd.n)}</td></tr>`}).join('');
-     const miss=W.filter(o=>g==='Vent'?o.w.wind==null:g==='Température'?o.w.temp==null:!o.w.sky).length;
-     body+=`<tr><td colspan="7" style="padding-top:14px"><span style="position:sticky;left:8px;display:inline-block;white-space:nowrap"><b>${g}</b>${miss?` <span class="small muted">· ${miss} partie${miss>1?'s':''} sans donnée</span>`:''}</span></td></tr>`+(rows||`<tr><td colspan="7" class="small muted"><span style="position:sticky;left:8px;display:inline-block">Pas encore de données.</span></td></tr>`)}
+   const nd=g=>w=>g==='Vent'?w.wind==null:g==='Température'?w.temp==null:!w.sky;
+   for(const[g,bks0]of groups){const bks=[...bks0,['Météo non définie',nd(g)]];const rows=bks.map(([lab,f])=>{const l=W.filter(o=>f(o.w)).map(o=>o.p);if(!l.length)return'';const dd=dist(l);
+       return`<tr><td>${lab==='Météo non définie'?`<span class="muted">${lab}</span>`:`${g==='Ciel'?`<span class="skyi">${skyIcon(lab)}</span> `:''}${lab}`}</td><td class="c">${new Set(l.map(p=>p.r.id)).size}</td><td class="c">${l.length}</td><td class="c">${c?sg(mean(l.map(p=>p.diff)))+' <span class="muted">('+f1(mean(l.map(p=>p.total)))+')</span>':'<b>'+sg(mean(l.map(p=>p.diff)))+'</b>'}</td><td class="c">${pct(dd.eagle+dd.birdie,dd.n)}</td><td class="c">${pct(dd.par,dd.n)}</td><td class="c">${pct(dd.bogey+dd.double+dd.triple,dd.n)}</td></tr>`}).join('');
+     body+=`<tr><td colspan="7" style="padding-top:14px"><span style="position:sticky;left:8px;display:inline-block;white-space:nowrap"><b>${g}</b></span></td></tr>`+(rows||`<tr><td colspan="7" class="small muted"><span style="position:sticky;left:8px;display:inline-block">Pas encore de données.</span></td></tr>`)}
    h+=`<div class="panel" data-pn="wx"><div class="rhead" style="margin-bottom:6px">${tHead('Selon la météo','player','course')}</div><p class="small muted">Score moyen${c?'':' (écart au par)'} selon les conditions de jeu, sur la période analysée. À lire avec prudence tant qu'il y a peu de rondes par catégorie.</p><div class="scroll"><table class="cmp"><thead><tr><th>Conditions</th><th class="c">Rondes</th><th class="c">Parties</th><th class="c">Score moyen</th><th class="c">Birdies ou mieux</th><th class="c">Par</th><th class="c">Bogey ou pire</th></tr></thead><tbody>${body}</tbody></table></div></div>`}
   $('#view').innerHTML=h;bindStatsFilters();bindTous();
   document.querySelectorAll('[data-pl]').forEach(a=>a.onclick=e=>{e.preventDefault();const y=a.closest('[data-pn]').getBoundingClientRect().top;F.player=F.player===a.dataset.pl?'':a.dataset.pl;render();const n=document.querySelector('[data-pn="lb"]');if(n)scrollBy(0,n.getBoundingClientRect().top-y)});
@@ -1202,7 +1218,7 @@ const GLOSS=[
   ['Trou par trou','Moyenne : coups moyens sur le trou.\nÉcart : moyenne − par (la couleur indique la difficulté).\nRecord : meilleur score sur le trou.\nBirdie ou mieux : % des passages.\nMeilleurs / Pires : les 3 trous à l’écart le plus bas / le plus haut.'],
   ['Classement','Trié par score moyen.\nClassés : seulement les joueurs qui ont le nombre minimum de rondes (réglable).\nRéférence : moyenne des 5 dernières rondes sur le parcours, dans la période.\nMeilleur / pire trou : trou à l’écart moyen le plus bas / le plus haut du joueur.\nForme du mois : même calcul que la tuile Forme du mois de l’onglet Évolution (dernier mois joué vs les 3 mois précédents) ; « 2/3 rondes » = une ronde sans référence.'],
   ['Par parcours','Les mêmes indicateurs, parcours par parcours.'],
-  ['Selon la météo','Score moyen par tranche de vent, de température et par type de ciel.\nÀ lire avec prudence quand il y a peu de rondes.']]],
+  ['Selon la météo','Score moyen par tranche de vent, de température et par type de ciel.\nLes rondes sans météo sur la carte sont regroupées sous « Météo non définie ».\nÀ lire avec prudence quand il y a peu de rondes.']]],
  ['Évolution',[
   ['Écart moyen au par','Moyenne des écarts au par sur la période.'],
   ['Tendance','Pente de la droite de tendance, en coups toutes les 10 rondes.\nNégatif = en progrès.'],
@@ -1595,6 +1611,9 @@ function mixData(base,perso){
   keys.forEach(k=>db.collection(k).onSnapshot(snap=>{
     S[k]=snap.docs.map(d=>{const x=structuredClone(d.data());x.id=d.id;if(k==='rounds')x.entries=Array.isArray(x.entries)?x.entries:[];if(k==='courses')x.holes=Array.isArray(x.holes)?x.holes:[];if(k==='players')x.aliases=Array.isArray(x.aliases)?x.aliases:[];return x});
     S.loaded[k]=true;if(keys.every(q=>S.loaded[q])){clearTimeout(timer);S.db=db;
+      /* retire les rondes d'avant 2026 de Mon carnet (et de la base du club sur l'appareil principal) */
+      if((key==='carnet'||ADMIN)&&!S.purging){const old=S.rounds.filter(r=>(r.date||'')<DEBUT);if(old.length){S.purging=true;
+        Promise.all(old.map(r=>db.collection('rounds').doc(r.id).delete().catch(()=>{}))).then(()=>{S.purging=false;toast(`${old.length} ronde${old.length>1?'s':''} d'avant 2026 retirée${old.length>1?'s':''} du carnet. ${AVANT}`,6000)});return}}
       const a=document.activeElement;if(a&&a.closest&&a.closest('.ed')&&route()==='importer')return; // don't wipe the editor while typing
       render()}
   },e=>{clearTimeout(timer);S.dbState='none';render()}));
