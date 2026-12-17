@@ -399,7 +399,8 @@ main{padding-bottom:84px}.toast{bottom:84px}footer{padding-bottom:96px}
 <script>
 {
 /*LOGIC*/
-const ROUNDS=5;
+/* nombre de tours de Swiss Draw avant la phase finale : propre à chaque édition (5 par défaut) */
+const TOURS_DEF=5;Object.defineProperty(globalThis,'ROUNDS',{configurable:true,get:()=>{try{return Math.max(1,+(S&&S.rounds)||TOURS_DEF)}catch(e){return TOURS_DEF}}});
 const TEES={bleu:'Bleu',blanc:'Blanc (adulte)',blancE:'Blanc (enfant −16 ans)',rouge:'Rouge (enfant −13 ans)'};
 const COURSES={Chaton:12,Tigrou:12,Tigre:18};
 const SITS={joue:'Match joué',abandonA:'Abandon de A',abandonB:'Abandon de B',forfaitA:'Forfait de A',forfaitB:'Forfait de B',double:'Double forfait'};
@@ -659,7 +660,7 @@ function renderTop(){
   }
   const fm=S.finals?S.finals.matches.filter(m=>m.stage!=='S'):[];
   const fd=fm.filter(m=>winnerOf(m)).length;
-  strip.push(`<div class="hole"><b>Finale</b><span>${S.finals?fd+'/'+fm.length+' joués':'après le tour 5'}</span><div class="bar"><i style="width:${fm.length?Math.round(fd/fm.length*100):0}%"></i></div></div>`);
+  strip.push(`<div class="hole"><b>Finale</b><span>${S.finals?fd+'/'+fm.length+' joués':'après le tour '+ROUNDS}</span><div class="bar"><i style="width:${fm.length?Math.round(fd/fm.length*100):0}%"></i></div></div>`);
   $('#strip').innerHTML=strip.join('');
   const st=sim?'Simulation':ARCH>=0?'Archive · consultation':mode==='admin'?'Mode admin'+(pubState().k==='warn'?' · non publié':''):'';
   $('#status').textContent=st;
@@ -829,7 +830,7 @@ function vFinale(){
   const g=st=>f.matches.find(m=>m.stage===st);
   const bars=f.matches.filter(m=>m.stage==='BAR'),p56=f.matches.filter(m=>m.stage==='P56');
   let h=`<div class="row"><h2>Phase finale</h2><span class="sp"></span>${canWrite?(preview?`<button class="btn acc" id="launchF" ${cr>=ROUNDS?'':'disabled'}>Lancer la phase finale</button>`:'<button class="btn ghost" id="resetF">Annuler la phase finale</button>'):''}</div>
-  <p class="${preview?'mute':'small mute'}">${preview?(done?'Les 5 tours sont terminés : la phase finale peut être lancée.':cr>=ROUNDS?'Il reste des matchs du tour 5 à saisir.':'Projection si le Swiss Draw s’arrêtait aujourd’hui (après le tour '+cr+').')+' ':''}Compteurs remis à zéro, pas de match nul (mort subite). À côté de chaque nom : le classement final du Swiss Draw ; clique un joueur pour sa fiche. ${bars.length?'Étape 1 : barrages et 1er tour du bas de tableau · étape 2 : demi‑finales · étape 3 : finale et petite finale.':'Étape 1 : demi‑finales et 1er tour du bas de tableau · étape 2 : finale, petite finale et fin du bas de tableau.'}</p>`;
+  <p class="${preview?'mute':'small mute'}">${preview?(done?`Les ${ROUNDS} tours sont terminés : la phase finale peut être lancée.`:cr>=ROUNDS?'Il reste des matchs du tour 5 à saisir.':'Projection si le Swiss Draw s’arrêtait aujourd’hui (après le tour '+cr+').')+' ':''}Compteurs remis à zéro, pas de match nul (mort subite). À côté de chaque nom : le classement final du Swiss Draw ; clique un joueur pour sa fiche. ${bars.length?'Étape 1 : barrages et 1er tour du bas de tableau · étape 2 : demi‑finales · étape 3 : finale et petite finale.':'Étape 1 : demi‑finales et 1er tour du bas de tableau · étape 2 : finale, petite finale et fin du bas de tableau.'}</p>`;
   h+=`<div class="sec"><h2>Qualification</h2><p>${f.direct.length?'Qualifié'+(f.direct.length>1?'s':'')+' directement : <b>'+f.direct.map(x=>esc(nm(x))).join(', ')+'</b>.':''} ${bars.length?`${f.bar.length} joueurs à égalité de points (${esc(String(standings(S).find(r=>r.id===f.bar[0])?.pts??''))} pts) se disputent ${bars.length} place${bars.length>1?'s':''} en barrage.`:'Pas de barrage.'}</p>
    ${bars.length?`<div class="grid">${bars.map(m=>card(m)).join('')}</div>`:''}</div>`;
   h+=`<div class="bk bkmain">
@@ -869,6 +870,8 @@ function vGestion(){
   if(ARCH>=0)return `<h2>Gestion</h2><p>Cette édition est archivée : elle reste consultable mais n’est plus modifiable. Choisis l’édition en cours dans le menu en haut de page pour la gérer.</p>`;
   return `<h2>Gestion du tournoi</h2>${sim?'':pub}${simBox}
   <div class="sec"><label for="gName">Nom du tournoi</label><div class="row"><input id="gName" value="${esc(S.name)}" style="flex:1"><button class="btn" id="saveName">Enregistrer</button></div></div>
+  <div class="sec"><label for="gTours">Nombre de tours avant la phase finale</label><div class="row"><select id="gTours" ${S.finals?'disabled':''} style="flex:1">${[3,4,5,6,7,8].filter(n=>n>=curRound()).map(n=>`<option value="${n}" ${n===ROUNDS?'selected':''}>${n} tours</option>`).join('')}</select><button class="btn" id="saveTours" ${S.finals?'disabled':''}>Enregistrer</button></div>
+  <p class="small mute">${S.finals?'La phase finale est lancée : le nombre de tours ne peut plus changer.':'Modifiable tant que la phase finale n’est pas lancée, sans descendre sous le tour en cours.'}</p></div>
   <div class="sec"><div class="row"><h2>Joueurs</h2><span class="sp"></span><button class="btn pri" id="addP">Ajouter un joueur</button></div>
   <div class="scroll"><table><thead><tr><th>Nom</th><th>Départ</th><th>Statut</th><th>Notes</th><th></th></tr></thead><tbody>${S.players.map(p=>`<tr><td><b>${esc(p.name)}</b></td><td>${esc(TEES[p.tee]||'')}</td><td>${p.status==='retire'?'Retiré après T'+esc(p.retiredAfter??'?'):'Actif'}</td><td class="mute">${esc(p.notes||'')}</td><td><button class="btn ghost" data-editp="${esc(p.id)}">Modifier</button></td></tr>`).join('')}</tbody></table></div></div>
   ${sim?'':edBox}
@@ -878,34 +881,42 @@ function vGestion(){
   <div class="row" style="margin-top:8px"><button class="btn" id="doImp">Remplacer les données</button></div></div>`;
 }
 function newEditionDlg(){
-  openDlg(`<h3>Nouvelle édition</h3>
+  const fini=!!(S.finals&&S.finals.matches&&S.finals.matches.length&&S.finals.matches.every(m=>winnerOf(m)));
+  openDlg(`<h3>Nouvelle édition</h3>${fini?'':'<div class="note">L’édition actuelle n’est pas terminée : elle sera archivée en l’état, et ne pourra plus être modifiée.</div>'}
   <label for="neName">Nom de la nouvelle édition</label><input id="neName" value="Édition ${new Date().getFullYear()+1}">
   <label for="neOld">Nom sous lequel archiver l’édition actuelle</label><input id="neOld" value="${esc(S.edition||'Édition 2026')}">
-  <label for="nePl">Joueurs (un par ligne)</label><textarea id="nePl" style="font:15px Inter;min-height:200px" placeholder="Francis&#10;Zinzin&#10;Zoé">${esc(S.players.map(p=>p.name).join('\n'))}</textarea>
-  <p class="small mute">La liste est pré‑remplie avec les joueurs actuels : retire ou ajoute des noms. Le départ de chacun se choisit à l’étape suivante.</p>
+  <label for="neR">Nombre de tours avant la phase finale</label><select id="neR">${[3,4,5,6,7,8].map(n=>`<option value="${n}" ${n===ROUNDS?'selected':''}>${n} tours</option>`).join('')}</select>
+  <label for="nePl">Joueurs (un par ligne, facultatif)</label><textarea id="nePl" style="font:15px Inter;min-height:160px" placeholder="Francis&#10;Zinzin&#10;Zoé"></textarea>
+  <p class="small mute">Tu peux laisser la liste vide si tu ne connais pas encore les inscrits : tu les ajouteras ensuite dans Gestion → « Ajouter un joueur ». Il en faudra au moins 4 pour tirer le tour 1.</p>
+  ${S.players.length?`<button type="button" class="btn ghost" id="neCopy" style="margin-top:4px">Reprendre les ${S.players.length} joueurs actuels</button>`:''}
   <div class="note" id="neErr" hidden></div>
   <div class="row" style="margin-top:12px"><span class="sp"></span><button class="btn ghost" data-close>Annuler</button><button class="btn pri" id="neNext">Choisir les départs</button></div>`);
-  $('#neNext').onclick=()=>{const name=$('#neName').value.trim();const oldName0=$('#neOld').value.trim();const names=[...new Set($('#nePl').value.split('\n').map(x=>x.trim()).filter(Boolean))];
-    if(!name||names.length<4){$('#neErr').hidden=false;$('#neErr').textContent='Indique un nom et au moins 4 joueurs.';return}
+  const cp=$('#neCopy');if(cp)cp.onclick=()=>{$('#nePl').value=S.players.map(p=>p.name).join('\n')};
+  $('#neNext').onclick=()=>{const name=$('#neName').value.trim();const oldName0=$('#neOld').value.trim();const names=[...new Set($('#nePl').value.split('\n').map(x=>x.trim()).filter(Boolean))];const nbT=+$('#neR').value||TOURS_DEF;
+    if(!name){$('#neErr').hidden=false;$('#neErr').textContent='Indique un nom pour la nouvelle édition.';return}
+    const creer=players=>{const old=clone(S),arch=old.archives||[];delete old.archives;
+      const n=Object.assign(empty(),{name:old.name,edition:name,rounds:nbT,players,archives:arch.concat([{name:oldName0||old.edition||'Édition 2026',data:old}])});
+      closeDlg();save(n,'Nouvelle édition créée (pense à publier pour les joueurs)')};
+    if(!names.length){creer([]);return}
     const prev={};S.players.forEach(p=>prev[p.name.toLowerCase()]=p.tee);
     openDlg(`<h3>${esc(name)} · ${names.length} joueurs</h3><p class="small mute">Départ choisi à l’inscription, définitif pour toute la compétition.</p>
     <div class="scroll"><table><tbody>${names.map((n,i)=>`<tr><td><b>${esc(n)}</b></td><td><select data-tee="${i}" aria-label="Départ de ${esc(n)}">${Object.entries(TEES).map(([k,v])=>`<option value="${k}" ${(prev[n.toLowerCase()]||'bleu')===k?'selected':''}>${v}</option>`).join('')}</select></td></tr>`).join('')}</tbody></table></div>
-    <p class="small">L’édition actuelle sera archivée (consultable, plus modifiable) et la nouvelle deviendra l’édition en cours, prête pour le tirage du tour 1.</p>
+    <p class="small">L’édition actuelle sera archivée (consultable, plus modifiable) et la nouvelle deviendra l’édition en cours, prête pour le tirage du tour 1, avec ${nbT} tours avant la phase finale.</p>
     <div class="row" style="margin-top:12px"><span class="sp"></span><button class="btn ghost" data-close>Annuler</button><button class="btn acc" id="neGo">Créer l’édition</button></div>`);
     const oldName=oldName0;
-    $('#neGo').onclick=()=>{const players=names.map((n,i)=>({id:'p'+(i+1),name:n,tee:$('#dlg').querySelector(`[data-tee="${i}"]`).value,status:'actif',notes:'',retiredAfter:null}));
-      const old=clone(S),arch=old.archives||[];delete old.archives;
-      const n=Object.assign(empty(),{name:old.name,edition:name,players,archives:arch.concat([{name:oldName||old.edition||'Édition 2026',data:old}])});
-      closeDlg();save(n,'Nouvelle édition créée (pense à publier pour les joueurs)')};
+    $('#neGo').onclick=()=>{creer(names.map((n,i)=>({id:'p'+(i+1),name:n,tee:$('#dlg').querySelector(`[data-tee="${i}"]`).value,status:'actif',notes:'',retiredAfter:null})))};
   };
 }
-function vReglement(){return document.getElementById('regTpl').innerHTML}
+const MOTS={1:'un',2:'deux',3:'trois',4:'quatre',5:'cinq',6:'six',7:'sept',8:'huit',9:'neuf',10:'dix'};
+/* le règlement suit le nombre de tours de l'édition affichée */
+function vReglement(){const n=ROUNDS,m=MOTS[n]||String(n);return document.getElementById('regTpl').innerHTML.replace(/cinq tours/g,m+' tours').replace(/\b5 tours\b/g,n+' tours').replace(/dispute ainsi 5 matchs/g,'dispute ainsi '+n+' match'+(n>1?'s':''))}
 function emptyState(){
   let t;
   if(mode==='loading')t='Chargement…';
-  else if(mode==='public')t='Le tournoi n’est pas encore publié : reviens bientôt !';
+  else if(mode==='public')t=S.edition&&!S.players.length?`${S.edition} se prépare : les inscriptions sont ouvertes, reviens bientôt !`:'Le tournoi n’est pas encore publié : reviens bientôt !';
+  else if(S.edition&&!S.players.length)t=`${S.edition} est créée, avec ${ROUNDS} tours avant la phase finale. Les inscriptions sont ouvertes !`;
   else t='Aucune donnée pour l’instant.';
-  return `<div class="panel"><h2>Bienvenue</h2><p>${t}</p>${canWrite&&mode!=='loading'?'<p class="small">Ajoute les joueurs dans l’onglet Gestion, ou reprends les données de la version Claude (Gestion → Sauvegarde et reprise).</p>':''}</div>`;
+  return `<div class="panel"><h2>Bienvenue</h2><p>${t}</p>${canWrite&&mode!=='loading'?'<p class="small">Ajoute les joueurs dans l’onglet Gestion → « Ajouter un joueur ». Il en faut au moins 4 pour tirer le tour 1.</p>':''}</div>`;
 }
 
 function render(){
@@ -1049,6 +1060,7 @@ document.addEventListener('click',e=>{
   if(t.id==='launchF'){const n=clone(S);n.finals=finalsInit(n);save(n,'Phase finale lancée');return}
   if(t.id==='resetF'){openDlg(`<h3>Annuler la phase finale ?</h3><p>Tous les résultats de la phase finale seront effacés.</p><div class="row"><span class="sp"></span><button class="btn ghost" data-close>Non</button><button class="btn acc" id="yesF">Oui</button></div>`);$('#yesF').onclick=()=>{const n=clone(S);n.finals=null;closeDlg();save(n,'Phase finale annulée')};return}
   if(t.id==='addP'){playerDlg(null);return}
+  if(t.id==='saveTours'){const v=+$('#gTours').value;if(v&&v!==ROUNDS&&!S.finals&&v>=curRound()){const n=clone(S);n.rounds=v;save(n,`${v} tours avant la phase finale`)}return}
   if(t.id==='saveName'){const n=clone(S);n.name=$('#gName').value.trim()||n.name;save(n,'Nom enregistré');return}
   if(t.id==='expJ'){copyText(JSON.stringify(S));return}
   if(t.id==='expPub'){publishFile();return}
