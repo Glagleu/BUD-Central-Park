@@ -145,6 +145,22 @@ function niveau(S,ref){const lim=jMoins(ref,J),by={};
   for(const s of S){if(s.date>ref)continue;const inW=s.date>lim;for(const p of s.putts.slice().reverse()){if(p.b||p.k==='retour')continue;const d=p.d;by[d]=by[d]||{n:0,m:0};if(!inW&&by[d].n>=20)continue;by[d].n+=p.n;by[d].m+=p.m}}
   const z={C1:{n:0,m:0},C2:{n:0,m:0}};for(const d in by){const Z=zone(+d);if(z[Z]){z[Z].n+=by[d].n;z[Z].m+=by[d].m}}
   return{by,z,tr:trend(by)}}
+/* Cercle 1 à distances égales : moyenne des réussites par mètre (4 à 10 m) présentes des deux côtés avec 15 putts ou plus.
+   Évite qu'un changement de distances travaillées (plus de putts longs, par exemple) masque une progression. */
+function c1E(X,R){if(!X||!R)return null;const ga=pc(X.z.C1.m,X.z.C1.n),gb=pc(R.z.C1.m,R.z.C1.n),ds=[];
+  for(let d=4;d<=10;d++){const x=X.by[d],r=R.by[d];if(x&&r&&x.n>=15&&r.n>=15)ds.push(d)}
+  const lg=B=>{let l=0,n=0;for(let d=4;d<=10;d++){const x=B.by[d];if(!x)continue;n+=x.n;if(d>=7)l+=x.n}return n?l/n:0},dl=Math.round((lg(X)-lg(R))*100);
+  if(ds.length<3)return{a:ga,b:gb,eq:false,ga,gb,dl};
+  const av=B=>Math.round(ds.reduce((t,d)=>t+B.by[d].m/B.by[d].n,0)*100/ds.length);
+  return{a:av(X),b:av(R),eq:true,ga,gb,dl,ds}}
+/* ligne « En bref » du Cercle 1 : niveau actuel, évolution jugée à distances égales */
+function c1Brief(E,c1,quand,pre){pre=pre||'Cercle\u00a01';if(!E)return['flat','•',`${pre} : ${c1}\u00a0%.`];const d=E.a-E.b,eg=E.eq?' à distances égales':'';
+  if(Math.abs(d)<3)return['flat','=',`${pre} : ${c1}\u00a0%, stable${eg} ${quand==='mois'?'en 30 jours':'depuis tes débuts'}.`];
+  return[d>0?'up':'down',d>0?'▲':'▼',`${pre} : ${c1}\u00a0%. ${eg?'Sur les mêmes distances, tu ':'Tu '}es passé de ${E.b}\u00a0% ${quand==='mois'?'il y a 30 jours':'le premier mois'} à ${E.a}\u00a0% aujourd’hui.`]}
+/* phrase d'explication quand le chiffre global et la comparaison à distances égales ne disent pas la même chose */
+function c1Mix(E){if(!E||!E.eq)return'';const d=E.a-E.b,g=E.ga-E.gb;if(Math.abs(d-g)<3||Math.abs(d)<3)return'';
+  const pour=E.dl>=8?'tu t’entraînes aujourd’hui davantage de 7 à 10\u00a0m, des putts plus difficiles':E.dl<=-8?'tu t’entraînes aujourd’hui davantage de 4 à 6\u00a0m, des putts plus faciles':'tu ne travailles plus les mêmes distances';
+  return`Ton pourcentage global, ${E.gb}\u00a0% puis ${E.ga}\u00a0%, ${Math.abs(g)<3?'bouge peu':g>0?'monte moins':'baisse'} parce que ${pour}. Distance par distance, la comparaison est plus juste.`}
 const tot=S=>S.reduce((a,s)=>a+s.putts.reduce((b,p)=>b+p.n,0),0);
 const jours=S=>new Set(S.map(s=>s.date)).size;
 const gkey=s=>s.type==='jyly'?'jyly1':s.type;
@@ -224,7 +240,8 @@ function bilanHTML(A,nom){
   /* en bref */
   const B=[];const dv=v.r.n-v.p.n;
   B.push(v.p.n?(Math.abs(dv)<v.p.n*0.15?['flat','=',`Volume stable : ${nb(v.r.n,'putt')} en 30 jours.`]:dv>0?['up','▲',`Plus de volume : ${nb(v.r.n,'putt')}, contre ${v.p.n} avant.`]:['down','▼',`Moins de volume : ${nb(v.r.n,'putt')}, contre ${v.p.n} avant.`]):['flat','•',`${nb(v.r.n,'putt')} en 30 jours.`]);
-  if(A.avOk&&c1!=null&&c1a!=null){const d=c1-c1a;B.push(Math.abs(d)<3?['flat','=',`Cercle\u00a01 stable à ${c1}${NB}%.`]:d>0?['up','▲',`Cercle\u00a01 en progrès : ${c1}${NB}%, +${d}${NB}% en 30 jours.`]:['down','▼',`Cercle\u00a01 en baisse : ${c1}${NB}%, −${-d}${NB}% en 30 jours.`])}
+  const E1=A.avOk?c1E(A.now,A.av):null;
+  if(E1&&c1!=null)B.push(c1Brief(E1,c1,'mois'))
   else if(c1!=null)B.push(['flat','•',`Cercle\u00a01 : ${c1}${NB}%.`]);
   if(A.conseils.length)B.push(['flat','→',`Priorité : ${A.conseils[0].t.charAt(0).toLowerCase()+A.conseils[0].t.slice(1)}.`]);
   let h=`<div class="card">${hd('bref','En bref')}<ul class="brief">${B.map(([c,i,t])=>`<li><i class="${c}">${i}</i><span>${t}</span></li>`).join('')}</ul></div>`;
@@ -236,10 +253,10 @@ function bilanHTML(A,nom){
   h+=`<div class="sec">Niveau</div>`;
   const zn=zv(A.now.tr),za=zv(A.av.tr);
   h+=`<div class="card">${hd('niveau','Ta progression')}
-    ${kv('Cercle 1 <small>4 à 10 m</small>',`${c1!=null?c1+NB+'%':'–'}${A.avOk?evo(c1,c1a,'%',3):''}`)}
+    ${kv('Cercle 1 <small>4 à 10 m</small>',`${c1!=null?c1+NB+'%':'–'}${E1?evo(E1.a,E1.b,'%',3):''}`)}
     ${kv('Cercle 2 <small>11 à 20 m</small>',`${c2!=null?c2+NB+'%':'–'}${A.avOk?evo(c2,c2a,'%',3):''}`)}
     ${kv('Zone critique',`${zt(A.now.tr)||'–'}${A.avOk&&zn!=null&&za!=null?evo(zn,za,'m',0.3):''}`)}
-    ${A.avOk?`<p class="muted small" style="margin:8px 0 0">Il y a 30 jours : C1 ${c1a!=null?c1a+NB+'%':'–'} · C2 ${c2a!=null?c2a+NB+'%':'–'} · zone critique ${zt(A.av.tr)||'–'}</p>`:`<p class="muted small" style="margin:8px 0 0">Pas encore 30 jours d’entraînement : la comparaison viendra.</p>`}</div>`;
+    ${E1&&E1.eq?`<p class="muted small" style="margin:8px 0 0">Évolution du Cercle 1 jugée à distances égales : ${E1.b}${NB}% il y a 30 jours, ${E1.a}${NB}% aujourd’hui.${c1Mix(E1)?' '+c1Mix(E1):''}</p>`:''}${A.avOk?`<p class="muted small" style="margin:8px 0 0">Il y a 30 jours : C1 ${c1a!=null?c1a+NB+'%':'–'} · C2 ${c2a!=null?c2a+NB+'%':'–'} · zone critique ${zt(A.av.tr)||'–'}</p>`:`<p class="muted small" style="margin:8px 0 0">Pas encore 30 jours d’entraînement : la comparaison viendra.</p>`}</div>`;
 
   const dl=(L,cl,ar)=>L.map(x=>kv(`${m_(x.d)}`,`${x.p}${NB}%<span class="ev ${cl}">${ar} ${x.dd>0?'+':'−'}${Math.abs(x.dd)}${NB}%</span>`)).join('');
   h+=`<div class="card">${hd('dist','Tes distances')}
@@ -681,7 +698,7 @@ function analyseDebut(all){const T=today(),L1=jMoins(T,J),S=all.filter(s=>s.date
   return A}
 Object.assign(INFO,{
   dbref:['En bref',['Ce qui a changé depuis ta première séance.','Le détail est dans les tuiles suivantes.']],
-  chemin:['Le chemin parcouru',['Ton niveau d’aujourd’hui, comparé à ton premier mois d’entraînement.','Aujourd’hui : tes 30 derniers jours, complétés par tes putts plus anciens s’il y en a moins de 20 à une distance, comme dans les stats de Putt Training.','Premier mois : les 30 jours qui suivent ta première séance.']],
+  chemin:['Le chemin parcouru',['Ton niveau d’aujourd’hui, comparé à ton premier mois d’entraînement.','Aujourd’hui : tes 30 derniers jours, complétés par tes putts plus anciens s’il y en a moins de 20 à une distance, comme dans les stats de Putt Training.','Premier mois : les 30 jours qui suivent ta première séance.','Cercle 1 à distances égales : la réussite moyenne de chaque mètre joué dans les deux périodes. Si tu t’entraînes aujourd’hui plus souvent loin, ton pourcentage global baisse sans que ton niveau baisse : cette ligne corrige cet effet.']],
   pmois:['Mois par mois',['Chaque mois : le nombre de putts joués, et ta réussite au Cercle 1 et au Cercle 2.','Les putts de 3 m ne comptent dans aucun cercle.']],
   pdist:['Tes distances',['Pour chaque distance, ta réussite d’aujourd’hui comparée à ton premier mois.','Une distance n’apparaît que si elle a au moins 15 putts dans chaque période.','Elle progresse ou recule à partir de 8 % d’écart.']],
   ppress:['Sous pression',['JYLY : la moyenne de tes premières parties, comparée à celle de tes dernières.','Jusqu’à 3 parties de chaque côté.']]});
@@ -690,12 +707,14 @@ function bilanDebutHTML(A,nom){
   const c1=pc(A.now.z.C1.m,A.now.z.C1.n),c2=pc(A.now.z.C2.m,A.now.z.C2.n),c1f=pc(A.F.z.C1.m,A.F.z.C1.n),c2f=pc(A.F.z.C2.m,A.F.z.C2.n);
   const zt=t=>!t?null:t.bas?'moins de '+m_(t.d):t.haut?'plus de '+m_(t.d):'≈'+NB+m_(t.d),zv=t=>t&&!t.bas&&!t.haut?t.d:null,zn=zv(A.now.tr),zf=zv(A.F.tr);
   const dt=A.first.split('-').reverse().join('/'),B=[['flat','•',`Depuis le ${dt} : ${nb(A.nS,'séance')}, ${nb(A.tot,'putt')}.`]];
-  if(!A.memePeriode&&c1!=null&&c1f!=null){const d=c1-c1f;B.push(Math.abs(d)<3?['flat','=',`Cercle${NB}1 stable depuis tes débuts : ${c1}${NB}%.`]:d>0?['up','▲',`Cercle${NB}1 : de ${c1f}${NB}% le premier mois à ${c1}${NB}% aujourd’hui.`]:['down','▼',`Cercle${NB}1 : de ${c1f}${NB}% le premier mois à ${c1}${NB}% aujourd’hui.`])}
+  const EF=!A.memePeriode?c1E(A.now,A.F):null;
+  if(EF&&c1!=null)B.push(c1Brief(EF,c1,'debut'));
   if(!A.memePeriode&&zn!=null&&zf!=null&&Math.abs(zn-zf)>=0.3)B.push([zn>zf?'up':'down',zn>zf?'▲':'▼',`Zone critique : de ${m_(zf)} à ${m_(zn)}.`]);
   if(A.conseils.length)B.push(['flat','→',`Priorité : ${A.conseils[0].t.charAt(0).toLowerCase()+A.conseils[0].t.slice(1)}.`]);
   let h=`<div class="sec" style="margin-top:0">Putt Training · depuis le début</div><div class="card">${hd('dbref','En bref')}<ul class="brief">${B.map(([c,i,t])=>`<li><i class="${c}">${i}</i><span>${t}</span></li>`).join('')}</ul></div>`;
   if(A.memePeriode)h+=`<div class="card"><p class="empty">Tu t’entraînes depuis moins de 30 jours : l’évolution depuis le début viendra avec le temps. Choisis « Le dernier mois » pour ton bilan actuel.</p></div>`;
   else h+=`<div class="card">${hd('chemin','Le chemin parcouru')}<div class="two"><div><small>Premier mois</small><b>${c1f!=null?c1f+NB+'%':'–'}</b><small>au Cercle${NB}1</small></div><div><small>Aujourd’hui</small><b>${c1!=null?c1+NB+'%':'–'}</b><small>au Cercle${NB}1</small></div></div>
+    ${EF&&EF.eq?kv('Cercle 1 à distances égales',`${EF.a}${NB}%${evo(EF.a,EF.b,'%',3)}`)+`<p class="muted small" style="margin:-2px 0 6px">Premier mois : ${EF.b}${NB}%, sur les mêmes distances : ${EF.ds.map(d=>d).join(', ')}${NB}m.${c1Mix(EF)?' '+c1Mix(EF):''}</p>`:''}
     ${kv('Cercle 2 <small>11 à 20 m</small>',`${c2!=null?c2+NB+'%':'–'}${evo(c2,c2f,'%',3)}`)}${kv('Zone critique',`${zt(A.now.tr)||'–'}${zn!=null&&zf!=null?evo(zn,zf,'m',0.3):''}`)}
     <p class="muted small" style="margin:8px 0 0">Premier mois : C2 ${c2f!=null?c2f+NB+'%':'–'} · zone critique ${zt(A.F.tr)||'–'}</p></div>`;
   if(A.mois.length>1)h+=`<div class="card">${hd('pmois','Mois par mois')}<table class="tbl"><thead><tr><th>Mois</th><th>Putts</th><th>C1</th><th>C2</th></tr></thead><tbody>${A.mois.map(x=>`<tr><td>${moisN(x.m)}</td><td>${x.n}</td><td>${x.c1!=null?x.c1+NB+'%':'–'}</td><td>${x.c2!=null?x.c2+NB+'%':'–'}</td></tr>`).join('')}</tbody></table></div>`;
@@ -716,9 +735,9 @@ Object.assign(INFO,{
   mputt:['Ton putting et tes rondes',['Ce que ton entraînement au putt dit de tes rondes, et l’inverse : Putt Training croisé avec ton jeu court en ronde.','Seuls les putts enregistrés sur cet appareil comptent.','Trous à attaquer : le birdie s’y joue sur un putt court, au Cercle 1.']],
   mconseils:['Conseils',['Les conseils de ton entraînement au putt et de tes rondes, réunis.','Quatre au plus.']]});
 function mixHTML(P,C,S,Mall){const per=C.per;
-  const c1=P.now?pc(P.now.z.C1.m,P.now.z.C1.n):null,ref=per==='mois'?(P.avOk?pc(P.av.z.C1.m,P.av.z.C1.n):null):(P.F&&!P.memePeriode?pc(P.F.z.C1.m,P.F.z.C1.n):null);
+  const c1=P.now?pc(P.now.z.C1.m,P.now.z.C1.n):null,EM=!P.now?null:per==='mois'?(P.avOk?c1E(P.now,P.av):null):(P.F&&!P.memePeriode?c1E(P.now,P.F):null);
   const B=[];
-  if(c1!=null)B.push(ref==null||Math.abs(c1-ref)<3?['flat','=',`Putt : Cercle${NB}1 à ${c1}${NB}%.`]:c1>ref?['up','▲',`Putt : Cercle${NB}1 à ${c1}${NB}%, contre ${ref}${NB}% ${per==='mois'?'il y a 30 jours':'le premier mois'}.`]:['down','▼',`Putt : Cercle${NB}1 à ${c1}${NB}%, contre ${ref}${NB}% ${per==='mois'?'il y a 30 jours':'le premier mois'}.`]);
+  if(c1!=null)B.push(c1Brief(EM,c1,per,'Putt, Cercle\u00a01'));
   const P0=C.parc&&C.parc[0];
   /* tes rondes, parcours par parcours (le parcours choisi, ou tous ceux joués sur la période) */
   if(P0){const scN=v=>Math.abs(v)<0.05?'le par':sgn(v),q=per==='mois'?'avant':'à tes débuts',
@@ -750,16 +769,16 @@ function motCarnet(A){if(!A||!A.n)return[];const P=[],m=A.mot||{};
   return P}
 function motPutt(A,per){if(!A||!A.nS)return[];const P=[],c1=pc(A.now.z.C1.m,A.now.z.C1.n),c2=pc(A.now.z.C2.m,A.now.z.C2.n);
   if(per==='mois'){const v=A.vol;P.push(v.r.n<150?`Ce mois-ci, tu t’es peu entraîné : ${nb(v.r.n,'putt')} sur ${nb(v.r.j,'jour')}.`:v.p.n&&v.r.n>v.p.n*1.15?`Tu t’es bien entraîné ce mois-ci : ${nb(v.r.n,'putt')}, plus que le mois d’avant.`:`Ce mois-ci, tu as joué ${nb(v.r.n,'putt')} sur ${nb(v.r.j,'jour')}.`);
-    const c1a=A.avOk?pc(A.av.z.C1.m,A.av.z.C1.n):null;if(c1!=null)P.push(c1a==null||Math.abs(c1-c1a)<3?`Au Cercle${NB}1, tu tiens ton niveau : ${c1}${NB}%.`:c1>c1a?`Ton Cercle${NB}1 monte : ${c1}${NB}%, contre ${c1a}${NB}% il y a 30 jours.`:`Ton Cercle${NB}1 baisse un peu : ${c1}${NB}%, contre ${c1a}${NB}% il y a 30 jours.`);
+    const E=A.avOk?c1E(A.now,A.av):null,eg=E&&E.eq?', à distances égales':'';if(c1!=null)P.push(!E||Math.abs(E.a-E.b)<3?`Au Cercle${NB}1, tu tiens ton niveau : ${c1}${NB}%.`:E.a>E.b?`Ton Cercle${NB}1 monte : ${E.a}${NB}% contre ${E.b}${NB}% il y a 30 jours${eg}.`:`Ton Cercle${NB}1 baisse un peu : ${E.a}${NB}% contre ${E.b}${NB}% il y a 30 jours${eg}.`);
     if(A.monte&&A.monte[0])P.push(`Belle progression à ${m_(A.monte[0].d)} : ${A.monte[0].p}${NB}%.`)}
   else{P.push(`Depuis le ${A.first.split('-').reverse().join('/')}, tu as joué ${nb(A.tot,'putt')} en ${nb(A.nS,'séance')}.`);
-    const c1f=pc(A.F.z.C1.m,A.F.z.C1.n);if(!A.memePeriode&&c1!=null&&c1f!=null)P.push(c1-c1f>=3?`Le travail paie : ton Cercle${NB}1 est passé de ${c1f} à ${c1}${NB}%.`:c1f-c1>=3?`Ton Cercle${NB}1 a baissé depuis tes débuts : de ${c1f} à ${c1}${NB}%.`:`Ton Cercle${NB}1 n’a pas encore bougé depuis tes débuts : ${c1}${NB}%.`);}
+    const E=!A.memePeriode?c1E(A.now,A.F):null,eg=E&&E.eq?', à distances égales':'';if(E&&c1!=null){P.push(E.a-E.b>=3?`Le travail paie : ton Cercle${NB}1 est passé de ${E.b} à ${E.a}${NB}%${eg}.`:E.b-E.a>=3?`Ton Cercle${NB}1 a baissé depuis tes débuts : de ${E.b} à ${E.a}${NB}%${eg}.`:`Ton Cercle${NB}1 n’a pas encore bougé depuis tes débuts : ${c1}${NB}%.`);const x=c1Mix(E);if(x)P.push(x)}}
   if(c2!=null)P.push(c2>=40?`Au Cercle${NB}2, ${c2}${NB}% : c’est solide.`:`Au Cercle${NB}2, ${c2}${NB}% : il y a de la marge.`);
   if(A.conseils&&A.conseils.length)P.push(`Ta priorité : ${low(A.conseils[0].t)}.`);
   return P}
 function motMix(P,C,per){const L=[],P0=C&&C.parc&&C.parc[0],c1=P&&P.now?pc(P.now.z.C1.m,P.now.z.C1.n):null;
   const rr=P0?(per==='mois'?(P0.avant!=null?P0.moy-P0.avant:null):(P0.prem!=null?P0.der-P0.prem:null)):null;
-  const ref=P&&P.now?(per==='mois'?(P.avOk?pc(P.av.z.C1.m,P.av.z.C1.n):null):(P.F&&!P.memePeriode?pc(P.F.z.C1.m,P.F.z.C1.n):null)):null,pp=c1!=null&&ref!=null?c1-ref:null;
+  const ER=P&&P.now?(per==='mois'?(P.avOk?c1E(P.now,P.av):null):(P.F&&!P.memePeriode?c1E(P.now,P.F):null)):null,pp=c1!=null&&ER?ER.a-ER.b:null;
   if(rr!=null&&pp!=null){if(rr<=-0.5&&pp>=3)L.push(`Ton travail au putt se voit dans tes rondes : ton Cercle${NB}1 monte, et tes scores au ${P0.c.name} baissent.`);
     else if(pp>=3)L.push(`Ton putt progresse à l’entraînement, mais tes rondes ne suivent pas encore : les coups se perdent sans doute au lancer.`);
     else if(rr<=-0.5)L.push(`Tes rondes progressent alors que ton putt reste stable : ce sont tes lancers qui font la différence.`);
