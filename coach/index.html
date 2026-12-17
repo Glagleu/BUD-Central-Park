@@ -44,7 +44,7 @@ ul{margin:8px 0 0;padding-left:20px}li{margin:4px 0}
 /* sélecteur de joueur */
 .who{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:0 0 16px}
 .pcs{margin:-6px 0 16px}.pcs .q{margin:0;font-weight:600;font-size:14px;color:var(--mute)}
-.lect h3{margin:14px 0 4px;font-size:16px}.lect p.li{margin:0 0 4px;padding-left:14px;text-indent:-12px}.lect h3:first-of-type{margin-top:4px}.lect p{margin:0 0 8px;line-height:1.5}
+.lect h3{margin:14px 0 4px;font-size:16px}.lect h4.sub{margin:12px 0 4px;font-size:14px;font-weight:700;color:var(--accent,#0f8a83)}.lect h3+h4.sub{margin-top:4px}.lect p.li{margin:0 0 4px;padding-left:14px;text-indent:-12px}.lect h3:first-of-type{margin-top:4px}.lect p{margin:0 0 8px;line-height:1.5}
 .who label{font-weight:600}
 .who select{flex:1 1 160px;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);font:inherit;padding:0 10px}
 /* lignes de chiffres : libellé à gauche, valeur à droite */
@@ -88,6 +88,15 @@ ul{margin:8px 0 0;padding-left:20px}li{margin:4px 0}
 .btn{min-height:44px;border-radius:10px;border:1px solid var(--coach);background:var(--coach);color:#fff;font:600 15px Inter,sans-serif;padding:0 16px;cursor:pointer}
 .cmpr{display:flex;gap:8px;flex-wrap:wrap}.cmpr label{display:flex;flex-direction:column;gap:3px;font-size:13px;color:var(--mute);flex:1 1 120px}.cmpr select{min-height:40px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);font:inherit;padding:0 8px}
 .pcl{border-top:1px solid var(--line);padding:8px 0 6px}.pcl:first-of-type{border-top:0}.pch{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:2px}.pch small{color:var(--mute)}
+.lect .blk{background:var(--soft,#f4f7f6);border-left:3px solid var(--accent,#0f8a83);border-radius:8px;padding:8px 10px 2px;margin:8px 0}.lect .blk h4.sub{margin:0 0 4px}.lect .blk p:last-child{margin-bottom:6px}
+.lect p.tr{margin:0 0 5px;padding:4px 8px;background:var(--panel,#fff);border-radius:6px;line-height:1.4}.lect p.tr b{white-space:nowrap}
+.fold>summary{list-style:none;cursor:pointer}.fold>summary::-webkit-details-marker{display:none}.fold .peek{margin:2px 0 0;color:var(--ink);font-size:14px}.fold[open] .peek{display:none}
+.fold .more{display:block;margin-top:6px;font-size:13px;font-weight:600;color:var(--accent,#0f8a83)}.fold .more .o2{display:none}.fold[open] .more .o1{display:none}.fold[open] .more .o2{display:inline}.fold[open]>summary{margin-bottom:6px}
+.pjtabs{display:flex;gap:6px;margin:0 0 8px}.pjtabs button{flex:1;min-height:38px;border:0;border-radius:8px;background:var(--soft,#eef2f0);font:inherit;font-weight:600;color:var(--ink)}.pjtabs button[aria-pressed=true]{background:var(--accent,#0f8a83);color:#fff}
+.pjleg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--mute);margin:0 0 6px}.pjleg span{display:flex;align-items:center;gap:5px}.pjleg .pjn{width:11px;height:11px;min-width:0;padding:0;border-radius:3px}
+.pjr{border-top:1px solid var(--line)}.pjr>summary{list-style:none;display:grid;grid-template-columns:34px 1fr;gap:8px;align-items:start;padding:7px 0;cursor:pointer}.pjr>summary::-webkit-details-marker{display:none}
+.pjn{display:inline-block;min-width:30px;text-align:center;border-radius:8px;padding:4px 0;font-weight:800;color:#fff}.pjn.a{background:#1f9a5a}.pjn.t{background:#e0912f}.pjn.p{background:#7d8a84}.pjn.x{background:#c0392b}.pjn.o{background:var(--soft,#dfe5e2);color:var(--ink)}
+.pjt b{display:block;font-size:14px}.pjt small{display:block;color:var(--mute);font-size:12.5px;line-height:1.35}.pjd{margin:0 0 8px 42px;font-size:13.5px}.pjd p{margin:0 0 4px}.pjr[open]>summary .pjt small{color:var(--ink)}
 </style>
 <script>/* rubrique en test : réservée au mode administrateur. Pour les autres, la page n'existe pas : retour à l'accueil. */
 try{if(localStorage.getItem('bud:admin-code')!=='true'){document.documentElement.style.display='none';location.replace('../')}}catch(e){location.replace('../')}</script>
@@ -329,6 +338,15 @@ function profils(){const P=BUD.read('coach-profil',null);if(P)return P;const o={
 const depDe=k=>(profils()[k]||{}).dep||'expert';
 function setProfil(k,p){const P=profils();P[k]={...(P[k]||{}),...p};BUD.write('coach-profil',P)}
 const planDe=(c,i)=>{const L=PLANS[normN(c.name)];return L&&L.length===c.holes.length?L[i]:null};
+/* Un seul nom par trou, pour tout le club :
+   trous 1 à 4, même numéro partout : « trou 3 » ;
+   trous communs au numéro différent : « Tigre 15 · Chaton 5 » (le Tigrou n'est cité que dans le (i)) ;
+   les autres : leur parcours, « Tigre 14 », « Chaton 9 ». Le Tigrou reprend les numéros du Tigre. */
+function nomPlan(pl){if(!pl)return null;const t=PLANS.tigre.indexOf(pl),c=PLANS.chaton.indexOf(pl);
+  if(t>=0&&c>=0)return t===c?`trou${NB}${t+1}`:`Tigre${NB}${t+1} · Chaton${NB}${c+1}`;if(t>=0)return`Tigre${NB}${t+1}`;if(c>=0)return`Chaton${NB}${c+1}`;return null}
+const nomTrou=(c,i)=>nomPlan(planDe(c,i))||c.name+NB+(i+1);
+/* dans un même paragraphe, un trou déjà cité reprend ses initiales : T15 · C5 */
+const courtT=t=>{const vu=new Set();return t.replace(/(Tigre|Chaton|Tigrou)\u00a0(\d+)(?: · (Tigre|Chaton)\u00a0(\d+))?/g,(m,a,n,b,n2)=>{if(vu.has(m))return a[0]+n+(b?' · '+b[0]+n2:'');vu.add(m);return m})};
 
 /* ---------- Carnet : analyse des rondes ---------- */
 const mean=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
@@ -422,7 +440,7 @@ function analyseCarnet(D0,k,prof,putt,per,pcF){prof=prof||{};const D=pcF?{...D0,
       const hist=[];for(const x of D.parts){const r=t.refs.find(r=>r.c.id===x.c.id);if(!r||+x.c.holes[r.i].par!==t.par)continue;if(x.k===k&&(inM.has(x)||avSet.has(x)))hist.push({v:x.sc[r.i]-t.par,m:inM.has(x)});if(x.k===k&&!inM.has(x))continue;if(!same(x.k))continue;(x.k===k?v:w).push(x.sc[r.i]);if(x.k!==k){if(!pp.has(x.k))pp.set(x.k,[]);pp.get(x.k).push(x.sc[r.i]-t.par)}if(x.k===k)cnt.set(r.c.id,(cnt.get(r.c.id)||0)+1)}
       if(v.length<3)continue;
       const refs=t.refs.slice().sort((a,b)=>(cnt.get(b.c.id)||0)-(cnt.get(a.c.id)||0)||a.c.holes.length-b.c.holes.length);
-      H.push(stat(t.par,distDe(t.pl,dep),t.pl,v,w,{hist,refs,nom:refs.map(r=>r.c.name+NB+(r.i+1)).join(' · '),court:refs[0].c.name+NB+(refs[0].i+1),pp}))}
+      H.push(stat(t.par,distDe(t.pl,dep),t.pl,v,w,{hist,refs,nom:refs.map(r=>r.c.name+NB+(r.i+1)).join(' · '),court:nomPlan(t.pl)||refs[0].c.name+NB+(refs[0].i+1),pp}))}
     A.phys=H.length?classer({h:H}):null}
   A.trous=pcF?(A.trousL[0]||null):P0&&P0.n>=6?A.trousL.find(T=>T.c.id===P0.c.id)||null:null;/* les conseils s'appuient sur le parcours le plus joué, s'il a au moins 6 rondes */
   /* scores trou par trou : 10 dernières rondes / depuis le début */
@@ -444,7 +462,8 @@ function analyseCarnet(D0,k,prof,putt,per,pcF){prof=prof||{};const D=pcF?{...D0,
       for(const id of new Set(B0.map(x=>x.c.id))){const a=A0.filter(x=>x.c.id===id),b=B0.filter(x=>x.c.id===id);if(!a.length||!b.length)continue;const oa=tyS(a),ob=tyS(b);
         for(const t in ob){const q=ob[t],r=oa[t];if(!q.n||!r.n)continue;const k=q.n/r.n;ap[t].s+=q.s;ap[t].n+=q.n;ap[t].b+=q.b;ap[t].d+=q.d;av[t].s+=r.s*k;av[t].n+=q.n;av[t].b+=r.b*k;av[t].d+=r.d*k}}
       return{av,ap}};
-    A.tyNow=tyS(M);if(a0)A.tyEvo=apparier(a0,b0)}
+    A.tyNow=tyS(M);if(a0)A.tyEvo=apparier(a0,b0);
+    A.tyPC=[...new Set(M.map(x=>x.c.id))].map(id=>{const l=M.filter(x=>x.c.id===id);return{c:l[0].c,n:l.length,ty:tyS(l)}}).filter(x=>x.n>=2).sort((a,b)=>b.n-a.n)}
   /* régularité sur le parcours le plus joué */
   if(P0&&P0.n>=5){const d=byC.get(P0.c.id).map(x=>x.diff);A.reg={c:P0.c,sd:sdev(d),min:Math.min(...d),max:Math.max(...d),pres:d.filter(v=>Math.abs(v-mean(d))<=2).length/d.length}}
   /* vent, sur le parcours le plus joué : 2 m/s et plus contre moins de 2 m/s */
@@ -509,36 +528,40 @@ function lectureCarnet(A){const S=[],L=A.L||{};A.mot={};if(!A.n)return S;
         s=`Tes dernières rondes sont ${d>=2.5?'nettement':'un peu'} moins bonnes que d’habitude, avec ${d>=2.5?'plus de coups':'un peu plus de coups'} par ronde : rien d’alarmant.`}}
     else if(A.per!=='mois'&&A.nAll<6)p.push('Il faut encore quelques rondes pour voir ton évolution : le coach compare tes premières et tes dernières rondes.');
     /* parcours par parcours, quand on regarde tous les parcours */
-    const PC=(L.pc||[]).filter(x=>x.n>=3);
-    if(!A.pcF&&PC.length>=2){const lv=PC.filter(x=>x.lvl!=null).sort((a,b)=>a.lvl-b.lvl),ez=lv[0],hd=lv[lv.length-1],ecart=lv.length>=2&&hd.lvl-ez.lvl>=1.5;
-      if(ecart)p.push(`Ton niveau n’est pas le même partout : à difficulté égale, le ${ez.c.name} te réussit mieux que le ${hd.c.name}.`);
+    const PC=(L.pc||[]).filter(x=>x.n>=3),PCa=(L.pc||[]).filter(x=>x.nr>=1);let struct=false;
+    const ac=L.act,acT=ac&&!A.pcF?(ac.r>=8?'Tu joues beaucoup en ce moment : c’est le meilleur moyen de progresser.':ac.r<=1&&ac.p<=1?'Tu as peu joué ces dernières semaines : l’analyse s’appuie donc sur des rondes plus anciennes.':null):null;
+    if(!A.pcF&&PC.length>=2){struct=true;const lv=PC.filter(x=>x.lvl!=null).sort((a,b)=>a.lvl-b.lvl),ez=lv[0],hd=lv[lv.length-1],ecart=lv.length>=2&&hd.lvl-ez.lvl>=1.5,ENT=[];
+      if(ecart)ENT.push(`Ton niveau n’est pas le même partout : à difficulté égale, le ${ez.c.name} te réussit mieux que le ${hd.c.name}.`);
       if(ecart&&A.per==='mois'&&f&&dd!=null){const mh=hd.shA!=null?hd.shR-hd.shA:0,me=ez.shA!=null?ez.shR-ez.shA:0,ap=f.d-dd;
-        if(ap>=1&&mh>=0.15){p.push(`Si tes dernières rondes paraissent moins bonnes, c’est surtout que tu as beaucoup joué le ${hd.c.name} ces dernières semaines, le parcours qui te réussit le moins.`);s=`Tes dernières rondes paraissent moins bonnes surtout parce que tu as plus joué le ${hd.c.name}, plus difficile pour toi ; à parcours égal, ${dd<=-0.5?'tu progresses':dd<0.5?'ton niveau est stable':'l’écart est faible'}.`}
-        else if(ap<=-1&&me>=0.15)p.push(`Tes dernières rondes paraissent même meilleures qu’elles ne le sont : tu as plus joué le ${ez.c.name}, qui te réussit mieux.`)}
-      const rc=A.per==='mois'?PC.filter(x=>x.rec):[],jm=x=>x.bestD.split('-').reverse().slice(0,2).join('/'),
-        evT=x=>x.d<=-1?`tu progresses, avec ${scN(x.mR)} en moyenne contre ${scN(x.mA)} ${quand}`:x.d>=1?`tes scores sont un peu moins bons, avec ${scN(x.mR)} en moyenne contre ${scN(x.mA)} ${quand}`:`tu restes stable, autour de ${scN(x.mR)}`,
-        ev=PC.filter(x=>x.d!=null||x.nr>=1).map(x=>x.d!=null?`au ${x.c.name}, ${evT(x)}${rc.includes(x)?`${x.d>=1?', mais':' et'} tu y as battu ton record le ${jm(x)} : ${sgn(x.best)}`:''}`
-          :`au ${x.c.name}, tu finis autour de ${scN(x.mP)} sur ${nb(x.nr,'ronde')}${x.nAv<3?` (trop peu de rondes ${quand} pour comparer)`:''}`);
-      if(ev.length>=2)p.push(`Parcours par parcours : ${ev.join(' ; ')}.`);else if(ev.length===1)p.push(cap(ev[0])+'.');
+        if(ap>=1&&mh>=0.15){ENT.push(`Si tes dernières rondes paraissent moins bonnes, c’est surtout que tu as beaucoup joué le ${hd.c.name} ces dernières semaines, le parcours qui te réussit le moins.`);s=`Tes dernières rondes paraissent moins bonnes surtout parce que tu as plus joué le ${hd.c.name}, plus difficile pour toi ; à parcours égal, ${dd<=-0.5?'tu progresses':dd<0.5?'ton niveau est stable':'l’écart est faible'}.`}
+        else if(ap<=-1&&me>=0.15)ENT.push(`Tes dernières rondes paraissent même meilleures qu’elles ne le sont : tu as plus joué le ${ez.c.name}, qui te réussit mieux.`)}
+      const rc=A.per==='mois'?PCa.filter(x=>x.rec):[],jm=d=>d.split('-').reverse().slice(0,2).join('/'),
+        evT=x=>x.d<=-1?`tu progresses : ${scN(x.mR)} en moyenne, contre ${scN(x.mA)} ${quand}`:x.d>=1?`tes scores sont un peu moins bons : ${scN(x.mR)} en moyenne, contre ${scN(x.mA)} ${quand}`:`tu restes stable, autour de ${scN(x.mR)}`;
+      if(acT)p.push(acT);
+      if(p.length)p.unshift('§ En résumé');
+      for(const x of PCa){p.push('§ '+x.c.name);
+        p.push(cap(x.d!=null?evT(x):`tu finis autour de ${scN(x.mP)} sur ${nb(x.nr,'ronde')}${x.nAv<3?`, trop peu de rondes ${quand} pour comparer`:''}`)+'.');
+        if(rc.includes(x))p.push(`Tu y as battu ton record le ${jm(x.bestD)} : ${sgn(x.best)}.`);else if(A.per!=='mois')p.push(`Ton record : ${sgn(x.best)}.`);
+        if(x.fo&&x.fo.d!=null)p.push(`Ta dernière ronde, le ${jm(x.fo.date)}, tu l’as finie ${Math.abs(x.fo.last)<0.05?'au par':'à '+sgn(x.fo.last)} : ${Math.abs(x.fo.d)<1?'c’est dans tes habitudes':x.fo.d<0?'c’est '+coupsT(-x.fo.d)+' de mieux que d’habitude':'c’est '+coupsT(x.fo.d)+' de plus que d’habitude'}.`)}
       /* liens entre les parcours : ce que l'un dit de l'autre */
       {const C=PC.find(x=>normN(x.c.name)==='chaton'),G=PC.filter(x=>x.tc&&x.nr>=2).sort((a,b)=>b.nr-a.nr)[0];
         if(G){const t=G.tc,dx=t.pro-t.com;
-          if(dx>=0.25)p.push(`Au ${G.c.name}, ce sont les trous qui lui sont propres qui te coûtent : tu y perds environ ${coupsT(t.pro)} par trou, contre ${Math.abs(t.com)<0.05?'le par':coupsT(Math.abs(t.com))+(t.com<0?' de mieux que le par':'')} sur les trous qu’il partage avec le Chaton. Ton jeu du Chaton se retrouve donc au ${G.c.name} ; ce sont ses longs couloirs qui font la différence.`);
-          else if(dx<=-0.25)p.push(`Au ${G.c.name}, tu joues mieux ses trous propres que ceux qu’il partage avec le Chaton : ${coupsT(Math.abs(t.com))} perdus par trou sur les trous communs. Les premiers et les derniers trous, ceux du Chaton, sont ceux où tu laisses des coups.`)}
-        if(C&&C.d!=null){const O=PC.filter(x=>x!==C&&x.d!=null);for(const o of O){if(C.d<=-1&&o.d>=-0.3)p.push(`Tes progrès au Chaton ne se voient pas encore au ${o.c.name} : ce que tu as gagné sur les trous courts ne suffit pas sur les grands trous. Le travail du drive est la suite logique.`);
-          else if(o.d<=-1&&C.d>=-0.3)p.push(`Tu progresses au ${o.c.name} mais pas au Chaton : ton jeu long s’améliore, et c’est sur le jeu court, approche et putt, que le Chaton se gagne.`);
-          else if(o.d<=-1&&C.d<=-1)p.push(`Tu progresses sur les deux parcours à la fois : ton niveau monte vraiment, ce n’est pas un parcours qui te réussit mieux qu’un autre.`)}}}
-      const rc2=rc.filter(x=>x.d==null);
-      if(rc.length){if(rc2.length)p.push(rc2.map(x=>`Au ${x.c.name}, tu as battu ton record récemment : ${sgn(x.best)}, le ${jm(x)}.`).join(' '));s=(s||'')+(s?' ':'')+rc.map(x=>`Bravo pour ton record au ${x.c.name}.`).join(' ')}
-      else if(A.per!=='mois')p.push(`Tes records : ${PC.map(x=>`${sgn(x.best)} au ${x.c.name}`).join(', ')}.`)}
-    const ac=L.act;if(ac&&!A.pcF){if(ac.r>=8)p.push('Tu joues beaucoup en ce moment : c’est le meilleur moyen de progresser.');else if(ac.r<=1&&ac.p<=1)p.push('Tu as peu joué ces dernières semaines : l’analyse s’appuie donc sur des rondes plus anciennes.')}
+          if(dx>=0.25)ENT.push(`Au ${G.c.name}, ce sont les trous qui lui sont propres qui te coûtent : tu y perds environ ${coupsT(t.pro)} par trou, contre ${Math.abs(t.com)<0.05?'le par':coupsT(Math.abs(t.com))+(t.com<0?' de mieux que le par':'')} sur les trous qu’il partage avec le Chaton. Ton jeu du Chaton se retrouve donc au ${G.c.name} ; ce sont ses longs couloirs qui font la différence.`);
+          else if(dx<=-0.25)ENT.push(`Au ${G.c.name}, tu joues mieux ses trous propres que ceux qu’il partage avec le Chaton : ${coupsT(Math.abs(t.com))} perdus par trou sur les trous communs. Les premiers et les derniers trous, ceux du Chaton, sont ceux où tu laisses des coups.`)}
+        if(C&&C.d!=null){const O=PC.filter(x=>x!==C&&x.d!=null);for(const o of O){if(C.d<=-1&&o.d>=-0.3)ENT.push(`Tes progrès au Chaton ne se voient pas encore au ${o.c.name} : ce que tu as gagné sur les trous courts ne suffit pas sur les grands trous. Le travail du drive est la suite logique.`);
+          else if(o.d<=-1&&C.d>=-0.3)ENT.push(`Tu progresses au ${o.c.name} mais pas au Chaton : ton jeu long s’améliore, et c’est sur le jeu court, approche et putt, que le Chaton se gagne.`);
+          else if(o.d<=-1&&C.d<=-1)ENT.push(`Tu progresses sur les deux parcours à la fois : ton niveau monte vraiment, ce n’est pas un parcours qui te réussit mieux qu’un autre.`)}}}
+      if(ENT.length)p.push('§ Entre les parcours',...ENT);
+      if(rc.length)s=(s||'')+(s?' ':'')+rc.map(x=>`Bravo pour ton record au ${x.c.name}.`).join(' ')}
+    else if(acT)p.push(acT);
+    if(cat&&struct)p.push('§ Pour la suite');
     if(cat)p.push(...{up:['Pour continuer sur cette lancée :','• garde ton rythme de jeu actuel : c’est lui qui paie ;','• après chaque ronde, note ce qui a bien marché, pour le refaire.'],eq:['Pour passer le cap :','• choisis une seule priorité pour les prochaines semaines : la première piste des conseils, plus bas ;','• joue souvent le même parcours, pour mesurer tes progrès.'],dn:['Pour repartir de l’avant :','• rejoue le parcours qui te réussit le mieux, pour reprendre confiance ;','• sur les trous risqués, vise d’abord le par, sans forcer.']}[cat]);
     if(p.length)S.push({t:'Ta forme',p});A.mot.forme=s}
   /* ton profil de jeu : où se joue ton score, et où tu as progressé — toi par rapport à toi-même */
   {const T=A.tyNow,E=A.tyEvo,p=[],TT={p3c:'les par 3 courts',p3l:'les par 3 longs',p4:'les par 4 et 5'},SK={p3c:'ton jeu court, approche et putt',p3l:'la précision de ton lancer de départ',p4:'tes drives, en longueur comme en placement'};
     const ts=T?['p3c','p3l','p4'].filter(t=>T[t].n>=12):[],me=(o,t)=>o[t].s/o[t].n,vsPar=v=>v<=-0.15?'tu joues sous le par':v<0.15?'tu joues à peu près au par':v<0.35?'tu es tout près du par':`tu perds environ ${coupsT(v)} par trou`;
     var tipsP=null;if(ts.length>=2){const L2=ts.map(t=>({t,v:me(T,t)})).sort((a,b)=>a.v-b.v),bt=L2[0],wt=L2[L2.length-1];
-      if(wt.v-bt.v>=0.2){p.push(`Sur ${TT[bt.t]}, ${vsPar(bt.v)}. Sur ${TT[wt.t]}, ${vsPar(wt.v)} : c’est là que se joue ton score, et ${SK[wt.t]}${wt.t==='p4'?',':''} ${wt.t==='p4'?'sont':'est'} ta meilleure marge de progression.`);
+      if(wt.v-bt.v>=0.2){p.push(!A.pcF&&(A.tyPC||[]).length>=2?`D’un parcours à l’autre, c’est sur ${TT[wt.t]} que se joue ton score : ${SK[wt.t]}${wt.t==='p4'?' sont':' est'} ta meilleure marge de progression.`:`Sur ${TT[bt.t]}, ${vsPar(bt.v)}. Sur ${TT[wt.t]}, ${vsPar(wt.v)} : c’est là que se joue ton score, et ${SK[wt.t]}${wt.t==='p4'?',':''} ${wt.t==='p4'?'sont':'est'} ta meilleure marge de progression.`);
         var tipsP={p4:['Pour y gagner des coups :','• à l’entraînement, travaille ton drive en terrain dégagé : la précision d’abord, la distance ensuite ;','• en ronde, choisis avant de lancer l’endroit où tu veux laisser ton disque ;','• sur les par 5, trois lancers sûrs valent mieux qu’un drive risqué.'],p3l:['Pour y gagner des coups :','• entraîne-toi à viser une cible entre 80 et 100\u00a0m ;','• au départ, prends le disque que tu maîtrises le mieux, pas le plus long ;','• si ton drive manque le panier, assure l’approche pour sauver le par.'],p3c:['Pour y gagner des coups :','• travaille l’approche : l’objectif est de laisser le disque à moins de 5\u00a0m du panier ;','• entraîne-toi au Cercle\u00a01 dans Putt Training, en séries courtes et régulières ;','• garde la même routine avant chaque putt.']}[wt.t]}
       else p.push(`Ton score se répartit de façon équilibrée : tu ne perds pas plus de coups sur un type de trou que sur un autre.`,'• pour progresser, choisis deux ou trois trous où tu peux attaquer, et joue les autres en sécurité.');
       if(E){const ev=ts.filter(t=>E.av[t].n>=12&&E.ap[t].n>=12).map(t=>({t,d:me(E.ap,t)-me(E.av,t)})),up=ev.filter(x=>x.d<=-0.15).sort((a,b)=>a.d-b.d),dn=ev.filter(x=>x.d>=0.15).sort((a,b)=>b.d-a.d),av_=A.per==='mois'?avQ():'qu’à tes débuts';
@@ -549,6 +572,11 @@ function lectureCarnet(A){const S=[],L=A.L||{};A.mot={};if(!A.n)return S;
       if(typeof tipsP!=='undefined'&&tipsP)p.push(...tipsP);
       /* en plus, seulement si l'écart est net : ce que font les joueurs de ton niveau sur ces mêmes trous */
       const ty=(A.types||[]).find(x=>x.t===wt.t);if(ty&&ty.npe>=30&&ty.pe!=null&&wt.v-bt.v>=0.2){const g=ty.me-ty.pe;if(g>=0.25)p.push('Les joueurs de ton niveau y perdent moins de coups que toi : il y a vraiment quelque chose à gagner là.');else if(g<=-0.25)p.push('C’est pourtant déjà mieux que les joueurs de ton niveau : ces trous sont exigeants pour tout le monde.')}
+      /* un sous-titre par parcours : chaque parcours lu pour lui-même */
+      if(!A.pcF&&(A.tyPC||[]).length>=2){const q=[];for(const x of A.tyPC){const t3=['p3c','p3l','p4'].filter(t=>x.ty[t]&&x.ty[t].n>=8).map(t=>({t,v:me(x.ty,t)})).sort((a,b)=>a.v-b.v);if(!t3.length)continue;
+          q.push('§ '+x.c.name);const b=t3[0],w=t3[t3.length-1];
+          q.push(t3.length===1||w.v-b.v<0.2?`Sur ${t3.map(o=>TT[o.t]).join(' et ')}, ${vsPar(mean(t3.map(o=>o.v)))}.`:`Sur ${TT[b.t]}, ${vsPar(b.v)}. Sur ${TT[w.t]}, ${vsPar(w.v)}.`)}
+        if(q.length)p.unshift(...q,'§ Ce qui en ressort')}
       S.push({t:'Ton profil de jeu',p})}}
   /* ton putting : Putt Training croisé avec tes rondes */
   {const p=puttLect(A);if(p.length)S.push({t:'Ton putting',p})}
@@ -615,11 +643,29 @@ function puttLect(A){const z=A.putt,p=[];
       if(z.nr<100)p.push('Ces repères s’appuient en partie sur tes séances plus anciennes : tu t’es peu entraîné ces 30 derniers jours.')}
     else if(z&&z.c1&&z.c1.n<30)p.push('Il n’y a pas encore assez de putts dans Putt Training pour juger ton putting : une ou deux séances suffiront.');
   return p}
-function trousLect(A){const TT=A.pcF?A.trous:(A.phys||A.trous);if(!TT)return[];const p=[],nomH=h=>h.court||(A.pcN||(TT.c&&TT.c.name)||'Trou')+NB+(h.i+1),list=L=>L.map(h=>'le '+nomH(h)).join(' et ');
+function trousLect(A){const TT=A.pcF?A.trous:(A.phys||A.trous);if(!TT)return[];const p=[],nomH=h=>h.court||(TT.c?nomTrou(TT.c,h.i):(A.pcN||'Trou')+NB+(h.i+1)),list=L=>L.map(h=>'le '+nomH(h)).join(' et ');
   const moi=h=>h.bir>=0.3?'tu fais souvent birdie':h.me<=-0.15?'tu joues sous le par':h.me<0.15?'tu fais presque toujours le par':h.me<0.4?'tu fais le plus souvent le par':`tu perds environ ${coupsT(h.me)} par passage`;
-  const F=(TT.att.length?TT.att:TT.forts).slice(0,2),W=TT.faibles.slice(0,2);
-  if(F.length)p.push(`Tes trous les plus sûrs : ${F.map(h=>`au ${nomH(h)}, ${moi(h)}`).join(' ; ')}.`);
-  if(W.length)p.push(`Ceux qui te coûtent le plus : ${W.map(h=>`au ${nomH(h)}, ${moi(h)}`).join(' ; ')}.`);
+  const PLAN=!!(A.trousL&&A.trousL.length),W=TT.faibles.slice(0,2),vus=new Set(W),H=(TT.h||[]).filter(h=>h.n>=3),ok=h=>!vus.has(h),pris=L=>{L.forEach(h=>vus.add(h));return L},la=L=>L.map(h=>'le '+nomH(h)).join(', ').replace(/, ([^,]*)$/,' et $1');
+  /* 1. les trous à birdie : ceux où tu le fais déjà, et ceux où il est à ta portée */
+  const bDeja=pris(TT.att.filter(ok).slice(0,3));
+  const zp=A.putt&&A.putt.byD,pt=r=>{if(!zp||r==null)return null;const x=zp.find(o=>o.d===Math.max(4,Math.min(10,Math.round(r))));return x&&x.n>=10?x.p:null};
+  const bPort=pris(H.filter(h=>ok(h)&&h.bir<0.2&&h.bog<0.3&&(h.reste!=null&&h.reste<=8||h.bcl!=null&&h.bcl>=0.15&&h.bcl-h.bir>=0.1)).sort((a,b)=>(a.reste??99)-(b.reste??99)).slice(0,2));
+  if(!PLAN&&(bDeja.length||bPort.length)){p.push('§ Tes trous à birdie');
+    if(bDeja.length){p.push('Tu y fais déjà birdie régulièrement :');for(const h of bDeja)p.push(`‣ ${cap(nomH(h))} : birdie ${freqT(h.bir)}`);p.push('• garde ton plan de jeu : vise le panier.')}
+    if(bPort.length){p.push(bDeja.length?'Et le birdie est à ta portée ici :':'Le birdie est à ta portée ici :');
+      for(const h of bPort){const r=h.reste!=null&&h.reste<=8,q=r?pt(h.reste):null;
+        p.push(`‣ ${cap(nomH(h))} : ${r?`${(n=>n<=1?'ton drive réussi te laisse':n===2?'ton drive et ton deuxième lancer réussis te laissent':`tes ${n} lancers réussis te laissent`)(h.par-2)} ${h.reste<=3?'tout près du panier':`à environ ${h.reste}${NB}m`}${q!=null?`, où tu rentres ${q}${NB}% à l’entraînement`:''}`:`les joueurs de ton niveau ou meilleurs y font birdie ${freqT(h.bcl)}`} ; toi, ${h.bir?freqT(h.bir):'jamais encore'}`)}
+      p.push(`• ${bPort.length>1?'ce sont des trous':'c’est un trou'} à attaquer.`)}}
+  /* 2. à double tranchant : birdie possible, mais bogey fréquent */
+  const dbt=pris(TT.dbt.filter(ok).slice(0,2));
+  if(!PLAN&&dbt.length){p.push('§ Les trous à double tranchant','Le birdie y est possible, mais le bogey aussi :');for(const h of dbt)p.push(`‣ ${cap(nomH(h))} : birdie ${freqT(h.bir)}, bogey ou pire ${freqT(h.bog)}`);p.push('• attaque seulement si ton lancer te laisse un putt court ; sinon, assure le par.')}
+  /* 3. viser avant tout le par : presque jamais de birdie, ou trop long pour ton drive */
+  const vp=pris([...TT.sur,...TT.hors].filter((h,i,a)=>ok(h)&&a.indexOf(h)===i&&h.n>=3).slice(0,3));
+  if(!PLAN&&vp.length){p.push('§ Vise avant tout le par','Le par y est un bon score :');for(const h of vp)p.push(`‣ ${cap(nomH(h))} : ${h.hors?`trop long pour ton drive, il te reste environ ${h.reste}${NB}m pour le birdie`:`birdie ${freqT(h.bir)}, bogey ou pire ${freqT(h.bog)}`}`);p.push('• place ton disque là où le par est facile, plutôt que de viser le panier.')}
+  /* 4. bogeys et doubles : là où tu perds le plus de coups */
+  const bog=H.filter(h=>ok(h)&&(h.dbl>=0.2||h.bog>=0.45)).sort((a,b)=>b.me-a.me).slice(0,2);W.push(...bog.filter(h=>!W.includes(h)));
+  if(!PLAN&&W.length){p.push('§ Attention aux bogeys et aux doubles','Ce sont les trous où tu perds le plus de coups :');for(const h of W)p.push(`‣ ${cap(nomH(h))} : ${h.me>=0.15?`tu y perds ${coupsT(h.me)} par passage`:moi(h)}${h.dbl>=0.15?`, double bogey ou pire ${freqT(h.dbl)}`:h.bog>=0.3?`, bogey ou pire ${freqT(h.bog)}`:''}`)}
+  const F=(TT.att.length?TT.att:TT.forts).slice(0,2),iInt=p.length;
   /* ce que ça dit de ton jeu */
   const dm=L=>mean(L.map(h=>h.dist).filter(Boolean));
   if(F.length&&W.length&&dm(W)-dm(F)>=50)p.push('Tes trous sûrs sont courts et ceux qui te coûtent sont longs : la distance de tes drives limite encore ton score sur les grands trous. Sur ceux-là, le par est déjà un bon résultat.');
@@ -627,22 +673,24 @@ function trousLect(A){const TT=A.pcF?A.trous:(A.phys||A.trous);if(!TT)return[];c
   if(W.length&&W.every(h=>h.pl&&h.pl.d.some(x=>/hors-limite/.test(x))))p.push('Sur ces trous, le danger est le hors-limite : un lancer plus sûr, même plus court, t’évitera des pénalités.');
   if(A.drive){const hs=W.filter(h=>h.hors);if(hs.length)p.push(`${cap(list(hs))} ${hs.length>1?'sont trop longs':'est trop long'} pour ton drive actuel : ne force pas, le par y est un bon score.`)}
   {const dj=new Set((A.conseils||[]).map(c=>c.h).filter(Boolean)),wp=W.filter(h=>h.pl&&h.pl.c&&!dj.has(h));for(const h of wp)p.push(`• au ${nomH(h)}, ${low(h.pl.c)}`)}
+  /* en plus, une seule fois et seulement si c'est net : ce qu'y font les autres */
+  const w0=W[0];if(w0&&w0.cl!=null){if(w0.cl>=1&&w0.me-w0.cl<=0.3)p.push(`Le ${nomH(w0)} est d’ailleurs difficile pour tout le monde : les joueurs de ton départ y perdent eux aussi beaucoup de coups.`);else if(w0.me-w0.cl>=0.8)p.push(`Au ${nomH(w0)}, les joueurs de ton départ font nettement mieux : il y a des coups à prendre.`)}
+  if(p.length>iInt)p.splice(iInt,0,'§ Ce que ça dit de ton jeu');
   /* tes progrès trou par trou */
   const av_=A.per==='mois'?avQ():'qu’à tes débuts',evo=h=>{const H=h.hist||[];if(A.per==='mois'){const a=H.filter(x=>!x.m).slice(-6),b=H.filter(x=>x.m);return a.length>=3&&b.length>=2?mean(b.map(x=>x.v))-mean(a.map(x=>x.v)):null}
     if(H.length<6)return null;const k=Math.floor(H.length/2);return mean(H.slice(k).map(x=>x.v))-mean(H.slice(0,k).map(x=>x.v))};
   const EV=(TT.h||[]).map(h=>({h,d:evo(h)})).filter(x=>x.d!=null),up=EV.filter(x=>x.d<=-0.5).sort((a,b)=>a.d-b.d).slice(0,2),dn=EV.filter(x=>x.d>=0.5).sort((a,b)=>b.d-a.d).slice(0,1);
+  if(up.length||dn.length)p.push('§ Ton évolution');
   if(up.length)p.push(`Tes plus beaux progrès : ${up.map(x=>`au ${nomH(x.h)}, tu gagnes environ ${coupsT(x.d)} par passage`).join(' ; ')}, par rapport ${A.per==='mois'?avPa():'à tes débuts'}.`);
   if(up.length)p.push(`• garde ta façon de jouer ${up.length>1?'ces trous':'ce trou'} : elle marche.`);
   if(dn.length)p.push(`À surveiller : au ${nomH(dn[0].h)}, tu perds environ ${coupsT(dn[0].d)} de plus ${av_}.`,'• reviens à ce qui te réussissait sur ce trou : même disque, même trajectoire.');
   if(A.pcF){const w=W.find(h=>h.ail&&h.ail.me<=h.me-0.5);if(w)p.push(`Le même trou te réussit mieux quand tu le joues au ${w.ail.noms[0]} : c’est sans doute une question de confiance plus que de technique.`)}
-  /* en plus, une seule fois et seulement si c'est net : ce qu'y font les autres */
-  const w0=W[0];if(w0&&w0.cl!=null){if(w0.cl>=1&&w0.me-w0.cl<=0.3)p.push(`Le ${nomH(w0)} est d’ailleurs difficile pour tout le monde : les joueurs de ton départ y perdent eux aussi beaucoup de coups.`);else if(w0.me-w0.cl>=0.8)p.push(`Au ${nomH(w0)}, les joueurs de ton départ font nettement mieux : il y a des coups à prendre.`)}
   if(!p.length)p.push('Aucun trou ne se détache encore nettement : il faut quelques rondes de plus pour en tirer quelque chose.');
   return p}
 
 function conseilsCarnet(A){const C=[],add=(prio,t,why,ex,h,mot)=>C.push({prio,t,why,ex,h,mot});
   const porte=h=>{if(!h||!h.hors)return[];const n=h.par-2;
-    if(h.reste<=25){const L=[`Après ${n>1?n+' drives réussis':'un drive réussi'} de ${A.drive}${NB}m, il te reste environ ${h.reste}${NB}m : le birdie passe par un long putt, le par est ton bon score.`];
+    if(h.reste<=25){const L=[`Après ${n>1?n+' lancers réussis de '+A.drive+NB+'m, drive puis approche,':'un drive réussi de '+A.drive+NB+'m,'} il te reste environ ${h.reste}${NB}m : le birdie passe par un long putt, le par est ton bon score.`];
       if(h.resteX!=null)L.push(h.resteX<=10?`Avec ${n>1?'tes meilleurs drives':'ton meilleur drive'}, ${A.dx}${NB}m, tu arrives au Cercle${NB}1 : le birdie devient jouable.`:`Même avec ${n>1?'tes meilleurs drives':'ton meilleur drive'}, il reste environ ${h.resteX}${NB}m.`);
       const z=h.reste<=15?A.putt&&A.putt.c2c:A.putt&&A.putt.c2l;if(z&&z.n>=20)L.push(`Dans Putt Training, tes putts ${h.reste<=15?'de 11 à 15':'de 16 à 20'}${NB}m rentrent ${freqT(z.p/100)}.`);return L}
     return[`Avec ton drive de ${A.drive}${NB}m, il te faut ${h.lc} drives réussis pour arriver au panier : le par est ton bon score.`]};
@@ -650,8 +698,8 @@ function conseilsCarnet(A){const C=[],add=(prio,t,why,ex,h,mot)=>C.push({prio,t,
   const rd=A.rep.der,dbl=rd.n?rd.d/rd.n:0;
   /* conseils sur un trou : approche par trou (tous parcours confondus) quand les plans sont connus, sinon le parcours le plus joué */
   const TT=A.pcF?A.trous:(A.phys||A.trous);
-  if(TT){const nomT=h=>h.refs?'le '+h.court:TT.c?'le '+TT.c.name+NB+(h.i+1):'le trou '+(h.i+1),Nom=h=>cap(nomT(h)),
-      aussi=h=>h.refs&&h.refs.length>1?[`C’est aussi ${h.refs.slice(1).map(r=>'le '+r.c.name+NB+(r.i+1)).join(' et ')}.`]:[],
+  if(TT){const nomT=h=>h.refs?'le '+h.court:TT.c?'le '+nomTrou(TT.c,h.i):'le trou '+(h.i+1),Nom=h=>cap(nomT(h)),
+      aussi=h=>[],/* le nom du trou dit déjà s'il est commun à deux parcours */
       desc=h=>`Par ${h.par}, ${h.dist}${NB}m${h.pl?' : '+h.pl.d[0]:''}.`,sur=h=>h.refs?`, sur ${nb(h.n,'passage')}${h.refs.length>1?' tous parcours confondus':''}`:'',
       vus=new Set(),pris=h=>{vus.add(h);return h};
     const f=TT.faibles[0];
@@ -701,8 +749,15 @@ Object.assign(INFO,{
   creg:['Régularité et vent',['Écart type : de combien tes rondes s’écartent en général de ta moyenne. Plus il est petit, plus tu es régulier.','Vent : tes rondes avec 2 m/s de vent ou plus, comparées aux autres.','Calculé sur ton parcours le plus joué.']],
   cconseils:['Conseils',['Choisis d’après tes rondes, avec les règles d’un entraîneur.','Trois conseils au plus, le plus important d’abord.']],
   cparc:['Tes parcours',['Pour chaque parcours joué sur la période : le nombre de rondes, ta moyenne par rapport au par, son évolution, ton record et ta dernière ronde.','Évolution : ▲ tu fais moins de coups, ▼ tu en fais plus. Chaque parcours est comparé à lui-même.','Forme du moment : ta dernière ronde comparée à la moyenne de tes 5 rondes d’avant sur le même parcours, à 1 coup près.']],
+  plan:['Ton plan de jeu',['Chaque parcours trou par trou, dans l’ordre, avec une couleur par façon de le jouer :','Vert, attaque : tu y fais souvent birdie sans bogey, ou tes lancers réussis te laissent à 8 m ou moins du panier (1 sur un par 3, 2 sur un par 4), ou les joueurs de ton niveau y font souvent birdie.','Orange, prudence : birdies et bogeys fréquents. Attaque seulement avec un putt court.','Gris, vise le par : birdie rare et bogey fréquent, ou trou trop long pour ton drive.','Rouge, danger : tu y perds beaucoup de coups, ou les doubles bogeys y sont fréquents.','Gris clair : rien de particulier, ou pas encore assez de passages (il en faut 3).','Touche un trou pour son plan, ses dangers, tes chiffres et ton évolution.','Les distances et les repères de drive viennent de « Tes repères ».']],
+  lforme:['Ta forme',['Ton niveau sur la période choisie, comparé à la référence (la période d’avant, tes débuts ou des mois au choix).','Chaque parcours est comparé à lui-même ; le verdict général réunit ces comparaisons, sans jamais mélanger les scores de deux parcours.','Entre les parcours : ce que l’un dit de l’autre, par exemple les trous communs au Tigre et au Chaton.']],
+  lprofil:['Ton profil de jeu',['Ton score selon le type de trou : par 3 courts (moins de 80 m), par 3 longs, par 4 et 5.','D’abord parcours par parcours, puis ce qui en ressort sur l’ensemble.']],
+  lstyle:['Ta façon de jouer',['Tes birdies et tes gros scores (double bogey ou pire), comparés à la référence, parcours par parcours.']],
+  lreg:['Ta régularité',['L’écart entre tes rondes, une fois la difficulté de chaque trou prise en compte.','Plus il est faible, plus tes rondes se ressemblent.']],
+  lfil:['Au fil de la ronde',['Ce que tu perds ou gagnes entre la première et la seconde moitié de la ronde, à difficulté égale.']],
+  lcond:['Les conditions',['L’effet du vent et du froid sur tes scores, à difficulté égale, d’après la météo notée dans le carnet.','Il faut au moins 4 rondes par temps calme et 4 rondes ventées (ou froides et chaudes) pour en tirer quelque chose.']],
   lect:['Ce que disent tes rondes',['Les scores sont comptés par rapport au par : +3 veut dire trois coups de plus que le par. Plus le score est bas, meilleure est la ronde.','Le coach interprète tes rondes : ta forme, ton profil de jeu, ton putting, ta façon de jouer, ta régularité, et les conditions qui te réussissent.','Ton putting apparaît quand tu demandes « Les deux ». Il vient de Putt Training, et seulement des putts enregistrés sur cet appareil. La section n’apparaît que pour les joueurs dont l’appareil a les putts : toi, et éventuellement un autre joueur qui s’entraîne sur ton téléphone.','Pour la voir, choisis ton joueur de Putt Training dans « Tes repères », en bas de page.','Le coach te compare d’abord à toi-même : ta période choisie face à avant, ou tes débuts face à aujourd’hui.','Ce que font les autres joueurs n’apparaît qu’en appui, quand c’est vraiment net : jamais pour classer.']],
-  ltrous:['Tes trous',['Tes trous les plus sûrs, ceux qui te coûtent le plus, et ceux où tu as progressé ou reculé, avec ce que ça dit de ton jeu.','Avec « Tous les parcours », un même trou réunit tous ses passages, quel que soit le parcours : le Chaton 5 est aussi le Tigre 15.','Avec un parcours choisi, seules les rondes de ce parcours comptent.']]});
+  ltrous:['Tes trous',['Les noms des trous : trou 1 à 4 quand le numéro est le même sur tous les parcours ; Tigre 15 · Chaton 5 quand le trou est commun avec des numéros différents (il est aussi le Tigrou 9) ; sinon le nom du parcours. Cité une seconde fois dans le même paragraphe : ses initiales, T15 · C5.','Tes trous rangés selon la façon de les jouer :','À birdie : ceux où tu fais déjà birdie au moins une fois sur cinq, et ceux où il est à ta portée (tes lancers réussis, 1 sur un par 3, 2 sur un par 4, te laissent à 8 m ou moins du panier, ou les joueurs de ton niveau y font souvent birdie), sans que le bogey y soit fréquent.','À double tranchant : birdies et bogeys fréquents.','Vise avant tout le par : birdie rare et bogey fréquent, ou trou trop long pour ton drive.','Attention aux bogeys et aux doubles : là où tu perds le plus de coups.','Puis ton évolution, trou par trou.','Avec « Tous les parcours », un même trou réunit tous ses passages, quel que soit le parcours : le Chaton 5 est aussi le Tigre 15.','Avec un parcours choisi, seules les rondes de ce parcours comptent.']]});
 /* écart de score : plus bas = mieux */
 function evoS(v,ref,seuil,unit){if(v==null||ref==null)return'';const d=Math.round((v-ref)*10)/10;if(Math.abs(d)<seuil)return`<span class="ev flat">stable</span>`;
   return`<span class="ev ${d<0?'up':'down'}">${d<0?'▼':'▲'} ${sgn(d)}${unit||''}</span>`}
@@ -712,17 +767,60 @@ const MOIS=['janv.','févr.','mars','avril','mai','juin','juil.','août','sept.'
 /* tes parcours en un coup d'œil : jamais de moyenne entre parcours */
 function parcoursHTML(A){const PC=(A.L&&A.L.pc||[]).filter(x=>x.nr>=1||A.pcF);if(!PC.length)return'';
   const q=A.per==='mois'?(A.R?A.R.en:'avant'):'à tes débuts',evo=x=>x.d==null?'':Math.abs(x.d)<0.5?`<span class="ev flat">stable</span>`:`<span class="ev ${x.d<0?'up':'down'}">${x.d<0?'▲':'▼'} ${sgn(x.d)}</span>`,
-    fo=x=>{const f=x.fo;if(!f)return'';const j=f.date.split('-').reverse().slice(0,2).join('/');return`Dernière ronde, le ${j} : <b>${sgn(f.last)}</b>${f.d==null?'':Math.abs(f.d)<1?', comme d’habitude':f.d<0?`, <span style="color:var(--good,#1a7f37)">${coupsT(-f.d)} de mieux que d’habitude</span>`:`, <span style="color:var(--bad,#b23a2b)">${coupsT(f.d)} de plus que d’habitude</span>`}`};
+    fo=x=>{const f=x.fo;if(!f)return'';const j=f.date.split('-').reverse().slice(0,2).join('/');const sc=Math.abs(f.last)<0.05?'au par':sgn(f.last);return`Dernière ronde, le ${j} : <b>${sc}</b>.${f.d==null?'':Math.abs(f.d)<1?'<br>Comme d’habitude.':f.d<0?`<br><span style="color:var(--good,#1a7f37)">${cap(coupsT(-f.d))} de mieux que d’habitude.</span>`:`<br><span style="color:var(--bad,#b23a2b)">${cap(coupsT(f.d))} de plus que d’habitude.</span>`}`};
   const last=PC.map(x=>x.fo).filter(Boolean).sort((a,b)=>b.date.localeCompare(a.date))[0],lp=last&&PC.find(x=>x.fo===last);
-  return`<div class="card">${hd('cparc','Tes parcours')}${lp&&lp.fo.d!=null?`<p class="small" style="margin:0 0 8px"><b>Forme du moment</b> : ta dernière ronde, au ${esc(lp.c.name)}, ${Math.abs(lp.fo.d)<1?'est dans tes habitudes':lp.fo.d<0?'est meilleure que d’habitude':'est moins bonne que d’habitude'} (${sgn(lp.fo.last)}, contre ${sgn(lp.fo.ref)} en moyenne sur les ${lp.fo.n} rondes d’avant sur ce parcours).</p>`:''}
+  return`<div class="card">${hd('cparc','Tes parcours')}${lp&&lp.fo.d!=null?`<p class="small" style="margin:0 0 8px"><b>Forme du moment</b> : ta dernière ronde, au ${esc(lp.c.name)}, ${Math.abs(lp.fo.d)<1?'est dans tes habitudes':lp.fo.d<0?'est meilleure que d’habitude':'est moins bonne que d’habitude'} (${Math.abs(lp.fo.last)<0.05?'au par':sgn(lp.fo.last)}, contre ${Math.abs(lp.fo.ref)<0.05?'le par':sgn(lp.fo.ref)} en moyenne sur les ${lp.fo.n} rondes d’avant sur ce parcours).</p>`:''}
     ${PC.map(x=>`<div class="pcl"><div class="pch"><b>${esc(x.c.name)}</b><small>${nb(x.nr,'ronde')} · ${esc(A.lbl)}</small></div>
       ${kv('Moyenne',`${x.mP!=null?sgn(x.mP):'–'}${evo(x)}`)}${x.d!=null?`<p class="muted small" style="margin:-4px 0 4px">${sgn(x.mA)} ${q}</p>`:''}${kv('Record',`${sgn(x.best)}`)}<p class="small" style="margin:2px 0 0">${fo(x)}</p></div>`).join('')}
     <p class="muted small" style="margin:8px 0 0">Chaque parcours est comparé à lui-même : les scores de deux parcours ne se mélangent jamais.</p></div>`}
+/* un paragraphe du texte : « § » donne un sous-titre (par exemple le nom d'un parcours), « • » une piste */
+const para=t=>t.startsWith('‣ ')?(m=>`<p class="tr"><b>${m?m[1]:''}</b>${m?courtT(m[2]):courtT(t.slice(2))}</p>`)(t.slice(2).match(/^([^:]+?)( : .*)$/)):t.startsWith('§ ')?`<h4 class="sub">${t.slice(2)}</h4>`:t.startsWith('• ')?`<p class="li">${courtT(t)}</p>`:`<p>${courtT(t)}</p>`;
+/* les paragraphes d'une tuile : chaque sous-titre ouvre un bloc, pour que l'œil s'y retrouve */
+function paras(L){let h='',o=false;for(const t of L){if(t.startsWith('§ ')){if(o)h+='</div>';h+=`<div class="blk"><h4 class="sub">${t.slice(2)}</h4>`;o=true}else h+=para(t)}return h+(o?'</div>':'')}
+const LKEY={'Ta forme':'lforme','Ton profil de jeu':'lprofil','Ta façon de jouer':'lstyle','Ta régularité':'lreg','Au fil de la ronde':'lfil','Les conditions':'lcond','Ton putting':'lputt'};
+/* Ton plan de jeu : chaque parcours trou par trou, dans l'ordre, avec une couleur par façon de le jouer.
+   Danger (rouge) : tu y perds beaucoup, ou doubles fréquents. Prudence (orange) : birdies et bogeys fréquents.
+   Attaque (vert) : birdie fréquent sans bogey, ou à ta portée. Vise le par (gris) : birdie rare et bogey fréquent, ou trop long.
+   Touche un trou pour son détail. */
+const PJ={x:'Danger',t:'Prudence',a:'Attaque',p:'Vise le par'},PJn={a:'à attaquer',t:'à double tranchant',p:'à jouer pour le par',x:'dangereux'};
+function catTrou(h){if(!h||h.n<3)return null;const b2=h.bir*h.n>=1.5,o2=h.bog*h.n>=1.5;
+  if(h.me>=0.5||h.dbl>=0.2||h.bog>=0.45&&h.me>=0.25)return'x';if(h.bir>=0.2&&b2&&h.bog>0.15&&o2)return't';
+  if(h.bir>=0.2&&b2&&h.bog<=0.15||h.bir<0.2&&h.bog<0.3&&(h.reste!=null&&h.reste<=8||h.bcl!=null&&h.bcl>=0.15&&h.bcl-h.bir>=0.1))return'a';
+  if(h.bir<0.1&&h.bog>=0.2&&o2||h.hors&&h.me>=0.15)return'p';return null}
+function planHTML(A){const TL=(A.trousL||[]).filter(T=>T.h&&T.h.length);if(!TL.length)return'';
+  const lanc=n=>n<=1?'ton drive réussi':n===2?'ton drive et ton deuxième lancer réussis':`tes ${n} lancers réussis`;
+  const aussi=(c,i)=>{const pl=planDe(c,i);if(!pl)return'';const t=PLANS.tigre.indexOf(pl),ch=PLANS.chaton.indexOf(pl),nm=normN(c.name);
+    if(t>=0&&ch>=0&&t!==ch)return nm==='chaton'?` · aussi Tigre${NB}${t+1}`:` · aussi Chaton${NB}${ch+1}`;return''};
+  const hab=me=>me<=-0.15?'sous le par':me<0.15?'le par':me<0.4?'le par, parfois un bogey':`environ ${sgn(me)}`;
+  const court=(h,k)=>k==='x'?`Tu y perds ${coupsT(h.me)} par passage${h.dbl>=0.15?`, double ou pire ${freqT(h.dbl)}`:h.bog>=0.3?`, bogey ou pire ${freqT(h.bog)}`:''}`
+    :k==='t'?`Birdie ${freqT(h.bir)}, bogey ou pire ${freqT(h.bog)} : attaque seulement avec un putt court`
+    :k==='a'?(h.bir>=0.2?`Birdie ${freqT(h.bir)} : vise le panier`:h.reste!=null&&h.reste<=8?`${cap(lanc(h.par-2))} te ${h.par-2>1?'laissent':'laisse'} ${h.reste<=3?'tout près du panier':`à environ ${h.reste}${NB}m`} : le birdie est à ta portée`:`Les joueurs de ton niveau y font birdie ${freqT(h.bcl)} : à ta portée`)
+    :k==='p'?(h.hors?`Trop long pour viser le birdie : il te reste environ ${h.reste}${NB}m après ${lanc(h.par-2)}`:`Birdie ${freqT(h.bir)}, bogey ou pire ${freqT(h.bog)}`)
+    :h.n<3?'Pas encore assez de passages':`Ton score habituel : ${hab(h.me)}`;
+  const det=h=>{const L=[];if(h.pl){L.push(`<b>${esc(cap(h.pl.f))}</b>`);if(h.pl.d&&h.pl.d.length)L.push(`Dangers : ${esc(h.pl.d.join(', '))}.`);if(h.pl.c)L.push(esc(h.pl.c))}
+    if(h.n>=1)L.push(`${nb(h.n,'passage')} : ${sgn(h.me)} en moyenne · birdie ${freqT(h.bir)} · bogey ou pire ${freqT(h.bog)}${h.dbl?` · double ou pire ${freqT(h.dbl)}`:''}.`);
+    if(h.cl!=null)L.push(`Le club, depuis ton départ : ${sgn(h.cl)} en moyenne.`);
+    if(h.reste!=null)L.push(`Après ${lanc(h.par-2)}, il te reste environ ${h.reste}${NB}m pour le birdie.`);
+    const H=h.hist||[],r=H.filter(x=>x.m).map(x=>x.v),a=H.filter(x=>!x.m).map(x=>x.v);if(r.length>=2&&a.length>=3){const d=mean(r)-mean(a);L.push(Math.abs(d)<0.3?`Stable par rapport ${avPa()}.`:d<0?`En progrès : ${coupsT(-d)} de mieux par passage ${avQ()}.`:`En recul : ${coupsT(d)} de plus par passage ${avQ()}.`)}
+    return L.map(x=>`<p>${x}</p>`).join('')};
+  const tabs=TL.length>1?`<div class="pjtabs" role="tablist">${TL.map((T,j)=>`<button type="button" data-pjt="${j}" aria-pressed="${j===0}">${esc(T.c.name)}</button>`).join('')}</div>`:'';
+  const nbC={a:0,t:0,p:0,x:0};
+  const pan=TL.map((T,j)=>`<div class="pjp" data-pjp="${j}"${j?' hidden':''}>${T.h.map(h=>{const k=catTrou(h);if(k&&j===0)nbC[k]++;return`<details class="pjr"><summary><span class="pjn ${k||'o'}">${h.i+1}</span><span class="pjt"><b>${k?PJ[k]+' · ':''}par ${h.par}${h.dist?`, ${h.dist}${NB}m`:''}${aussi(T.c,h.i)}</b><small>${court(h,k)}</small></span></summary><div class="pjd">${det(h)}</div></details>`}).join('')}</div>`).join('');
+  const peek=Object.entries(nbC).filter(([k,v])=>v).map(([k,v])=>`${v} ${PJn[k]}`).join(' · ');
+  return fold('plan','Ton plan de jeu',`${TL[0].c.name}${peek?' : '+peek:''}`,`<p class="muted small" style="margin:0 0 8px">Trou par trou, dans l’ordre du parcours. Touche un trou pour son détail.</p>${tabs}<div class="pjleg">${Object.entries(PJ).map(([k,v])=>`<span><i class="pjn ${k}"></i>${v}</span>`).join('')}</div>${pan}`,false)}
+/* tuiles repliables (on retient ce que le joueur a ouvert ou fermé) et onglets du plan de jeu : liés une fois pour toutes */
+document.addEventListener('toggle',e=>{const d=e.target;if(d&&d.matches&&d.matches('details[data-fold]')){const o=OUV();o[d.dataset.fold]=d.open;BUD.write('coach-ouvert',o)}},true);
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-pjt]');if(!b)return;const box=b.closest('.fbody');box.querySelectorAll('[data-pjt]').forEach(x=>x.setAttribute('aria-pressed',x===b));box.querySelectorAll('[data-pjp]').forEach(p=>p.hidden=p.dataset.pjp!==b.dataset.pjt)});
+/* tuile repliable : l'en-tête et une ligne de résumé restent visibles, le détail s'ouvre en touchant */
+const OUV=()=>BUD.read('coach-ouvert',{})||{};
+function fold(k,t,peek,body,def){const o=OUV(),open=k in o?o[k]:def;return`<details class="card lect fold" data-fold="${k}"${open?' open':''}><summary>${hd(k,t)}${peek?`<p class="peek">${peek}</p>`:''}<span class="more"><span class="o1">Voir le détail</span><span class="o2">Replier</span></span></summary><div class="fbody">${body}</div></details>`}
 function carnetHTML(A,nom){
   if(!A.n)return`<div class="card"><p class="empty">Aucune ronde complète pour ${esc(nom)}${A.pcF?' au '+esc(A.pcN):''}.</p></div>`;
   let h=`<div class="sec">Analyse des rondes · ${A.pcF?esc(A.pcN):'tous les parcours'} · ${A.lbl}</div>`+parcoursHTML(A);
-  if(A.lect.length)h+=`<div class="card lect">${hd('lect','Ce que disent tes rondes')}${A.lect.map(x=>`<h3>${x.t}</h3>${x.p.map(t=>t.startsWith('• ')?`<p class="li">${t}</p>`:`<p>${t}</p>`).join('')}`).join('')}</div>`;
-  if(A.ltrous.length)h+=`<div class="card lect">${hd('ltrous','Tes trous')}${A.ltrous.map(t=>t.startsWith('• ')?`<p class="li">${t}</p>`:`<p>${t}</p>`).join('')}</div>`;
+  const pk=L=>{const t=(L.find(x=>!x.startsWith('§ ')&&!x.startsWith('‣ ')&&!x.startsWith('• '))||'').replace(/<[^>]+>/g,'');const m=t.match(/^.*?[.:!?](\s|$)/);return courtT(m?m[0].trim():t).replace(/:$/,'…')};
+  if(A.lect.length)h+=`<div class="sec">Ce que disent tes rondes</div>`+A.lect.map(x=>{const k=LKEY[x.t]||'lect';return fold(k,x.t,pk(x.p),paras(x.p),k==='lforme')}).join('');
+  h+=planHTML(A);
+  if(A.ltrous.length)h+=fold('ltrous',A.trousL&&A.trousL.length?'Ce que disent tes trous':'Tes trous',pk(A.ltrous),paras(A.ltrous),false);
   h+=`<div class="sec">Conseils</div><div class="card">${hd('cconseils','Conseils')}${advHTML(A.conseils)}</div>`;
   h+=`<p class="muted small">Les chiffres détaillés, trou par trou, sont dans le carnet, onglet Stats.</p>`;
   return h}
@@ -801,8 +899,8 @@ function mixHTML(P,C,S,Mall){const per=C.per;
   if(L.length)B.push(['flat','→',`Priorité : ${L[0].t.charAt(0).toLowerCase()+L[0].t.slice(1)}.`]);
   let h=`<div class="sec" style="margin-top:0">Putt et rondes · ${C.lbl||''}</div><div class="card">${hd('mbref','En bref')}<ul class="brief">${B.map(([c,i,t])=>`<li><i class="${c}">${i}</i><span>${t}</span></li>`).join('')}</ul></div>`;
   /* ton putting croisé avec tes rondes : la même lecture que dans « Ce que disent tes rondes », en texte */
-  const att=(C.phys&&C.phys.att)||[],lp=(C.lect||[]).find(x=>x.t==='Ton putting'),li=t=>t.startsWith('• ')?`<p class="li">${t}</p>`:`<p>${t}</p>`;
-  let pu=lp?lp.p.map(li).join(''):'';
+  const att=(C.phys&&C.phys.att)||[],lp=(C.lect||[]).find(x=>x.t==='Ton putting'),li=para;
+  let pu=lp?paras(lp.p):'';
   if(att.length)pu+=`<p>Sur ${nb(att.length,'trou')} où tu peux viser le birdie, dont le ${att[0].court}, tout se joue sur un putt court : chaque putt gagné au Cercle${NB}1 se retrouve dans ton score.</p>`;
   if(hors.length)pu+=`<p>${hors.map(h=>`Au ${h.court}, ton birdie demande un putt d’environ ${h.reste}${NB}m.`).join(' ')}</p>`;
   else if(!C.drive)pu+=`<p class="muted small">Indique tes drives dans « Tes repères » pour voir les trous où ton birdie dépend d’un long putt.</p>`;
@@ -908,7 +1006,8 @@ function render(){
   const w=document.getElementById('who');if(w)w.onchange=e=>{WHO=e.target.value;BUD.write('coach-joueur',WHO);render()};
   app.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{if(b.dataset.g==='src'){SRC=b.dataset.v;BUD.write('coach-src',SRC)}render()});
   BUDP.lier(app.querySelector('.card.ask'),render);
-  app.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>info(b.dataset.i,b));
+  app.querySelectorAll('[data-i]').forEach(b=>b.onclick=e=>{e.preventDefault();e.stopPropagation();info(b.dataset.i,b)});
+
   const ib=document.getElementById('iaBtn');if(ib)ib.onclick=()=>iaDlg(texteIA(IA.kind,IA.per,IA.Ap,IA.Ac));
   if(SRC!=='putt')renderCarnet(pp,S,PE)}
 /* réussite au putt du joueur de Putt Training, au C2 court (11 à 15 m) et au C2 long (16 à 20 m), sur ses 30 derniers jours complétés jusqu'à 20 putts par distance */
@@ -965,7 +1064,7 @@ function renderCarnet(pp,S,PE){PE=PE||'mois';const box=document.getElementById('
   document.getElementById('whoC').onchange=e=>{BUD.write('coach-carnet',e.target.value);renderCarnet(pp,S)};
   box.querySelectorAll('[data-g="pc"]').forEach(b=>b.onclick=()=>{BUD.write('coach-pc',b.dataset.v);renderCarnet(pp,S)});
   const ib=document.getElementById('iaBtn');if(ib)ib.onclick=()=>iaDlg(texteIA(IA.kind,IA.per,IA.Ap,IA.Ac));
-  box.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>info(b.dataset.i,b));
+  box.querySelectorAll('[data-i]').forEach(b=>b.onclick=e=>{e.preventDefault();e.stopPropagation();info(b.dataset.i,b)});
   box.querySelectorAll('[data-ctr]').forEach(b=>b.onclick=()=>{CTR=b.dataset.ctr;BUD.write('coach-parcours',CTR);box.querySelectorAll('[data-ctr]').forEach(x=>{const on=x===b;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on)});box.querySelectorAll('[data-ctrb]').forEach(d=>d.hidden=d.dataset.ctrb!==CTR)})}
 
 /* ---------- Relier Putt Training et le carnet (le lien est rangé avec le joueur de Putt Training : il suit les sauvegardes et les transferts) ---------- */
