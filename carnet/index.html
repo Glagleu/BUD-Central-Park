@@ -1075,7 +1075,7 @@ function vEvo(){
   // graphique 2 : moyenne mensuelle sur la période
   const first=P[0].r.date.slice(0,7),last=P[P.length-1].r.date.slice(0,7);const months=[];
   {let [y,mo]=first.split('-').map(Number);const [ly,lm]=last.split('-').map(Number);while(y<ly||(y===ly&&mo<=lm)){const key=y+'-'+String(mo).padStart(2,'0');const l=P.filter(p=>p.r.date.startsWith(key));months.push({key,lab:MONTHS[mo-1],y,n:l.length,s:sum(l.map(p=>p.diff)),v:l.length?mean(l.map(p=>p.diff)):null});mo++;if(mo>12){mo=1;y++}}}
-  h+=`<div class="panel" data-pn="e2"><h3>Moyenne mensuelle</h3>${months.length>=3?`<div class="legend"><span><i style="background:var(--ink)"></i>moyenne du mois</span><span><i style="background:none;border-top:2px dashed var(--accent);height:0"></i>moyenne glissante (3 mois)</span>${months.filter(m=>m.v!=null).length>2?'<span><i style="background:none;border-top:2px dotted #c2410c;height:0"></i>tendance</span>':''}</div>`:''}<div class="fig sm" id="fig2"><svg></svg></div></div>`;
+  h+=`<div class="panel" data-pn="e2"><h3>Moyenne mensuelle</h3>${months.length>=3?`<div class="legend"><span><i style="background:var(--ink)"></i>moyenne du mois</span><span><i style="background:none;border-top:2px dashed var(--accent);height:0"></i>moyenne glissante (3 mois)</span>${months.filter(m=>m.v!=null).length>2?'<span><i style="background:none;border-top:2px dotted #c2410c;height:0"></i>tendance</span>':''}</div>`:''}${months.length>6?`<p class="small muted" style="margin:0 0 4px">Les derniers mois sont affichés : faites glisser le graphique vers la droite pour voir les mois précédents.</p>`:''}<div class="fig sm" id="fig2"><div class="fsc" style="position:absolute;inset:0;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch"><div class="fin" style="position:relative;height:100%;width:100%"><svg style="position:absolute;inset:0;width:100%;height:100%"></svg></div></div><svg class="yax" style="position:absolute;left:0;top:0;width:40px;height:100%;pointer-events:none"></svg></div></div>`;
   FIGS.push(['fig2',sv=>chartMonths(sv,months)]);
   // graphique 3 : évolution des trous (choix des trous, affichage et période propres)
   const PH=P,PHR=agg(P);
@@ -1141,22 +1141,26 @@ function chartRounds(svg,P,tr,K){
   svg.innerHTML=g;fin.dataset.drawn='1';fsc.scrollLeft=fsc.scrollWidth-fsc.clientWidth-fromRight;
 }
 function chartMonths(svg,M){
-  const {W,H,narrow}=ns(svg.clientWidth,svg.clientHeight);const l=narrow?30:40,r=12,t=22,b=H-28;const vs=M.filter(m=>m.v!=null).map(m=>m.v);
+  /* défilement horizontal comme « Ronde après ronde » : 6 mois visibles sur téléphone, 12 sur grand écran */
+  const fig=svg.closest('.fig'),fsc=fig.querySelector('.fsc'),fin=fsc&&fig.querySelector('.fin'),yax=fsc&&fig.querySelector('.yax');let fromRight=0,nw=false;
+  if(fsc){const Wc=fsc.clientWidth,K=Wc<520?6:12;nw=Wc<520;fromRight=fin.dataset.drawn?fsc.scrollWidth-fsc.scrollLeft-fsc.clientWidth:0;fin.style.width=Math.max(Wc,Math.round(Wc*M.length/Math.min(M.length,K)))+'px'}
+  const {W,H}=ns(svg.clientWidth,svg.clientHeight),narrow=fsc?nw:W<520;const l=narrow?30:40,r=12,t=22,b=H-28;const vs=M.filter(m=>m.v!=null).map(m=>m.v);
   // moyenne glissante sur 3 mois (pondérée par le nombre de rondes) et tendance linéaire sur les mois joués
   const ma=M.map((_,i)=>{const w=M.slice(Math.max(0,i-2),i+1),nn=sum(w.map(m=>m.n));return nn?sum(w.map(m=>m.s))/nn:null});
   const pts=M.map((m,i)=>m.v!=null?[i,m.v]:null).filter(Boolean);let tr=null;
   if(pts.length>2){const mx=mean(pts.map(p=>p[0])),my=mean(pts.map(p=>p[1])),den=sum(pts.map(p=>(p[0]-mx)**2));if(den){const sl=sum(pts.map(p=>(p[0]-mx)*(p[1]-my)))/den;tr={sl,ic:my-sl*mx}}}
   const showMa=M.length>=3,i0=pts.length?pts[0][0]:0,i1=pts.length?pts[pts.length-1][0]:0,tv=tr?[tr.ic+tr.sl*i0,tr.ic+tr.sl*i1]:[],mv=showMa?ma.filter(v=>v!=null):[];
   const lo=Math.min(0,...vs,...tv,...mv)-.6,hi=Math.max(0,...vs,...tv,...mv)+.6;const y=yScale(lo,hi,t,b),n=M.length,bw=(W-l-r)/n,x=i=>l+(i+.5)*bw;
-  let g=niceTicks(lo,hi).map(v=>`<line x1="${l}" x2="${W-r}" y1="${y(v)}" y2="${y(v)}" stroke="${v===0?'var(--mute)':'var(--line)'}" stroke-width="${v===0?1.5:1}"/><text x="${l-6}" y="${y(v)+4}" text-anchor="end" font-size="12" fill="var(--mute)">${tickLab(v)}</text>`).join('');
+  let g=niceTicks(lo,hi).map(v=>`<line x1="${l}" x2="${W-r}" y1="${y(v)}" y2="${y(v)}" stroke="${v===0?'var(--mute)':'var(--line)'}" stroke-width="${v===0?1.5:1}"/>`+(fsc?'':`<text x="${l-6}" y="${y(v)+4}" text-anchor="end" font-size="12" fill="var(--mute)">${tickLab(v)}</text>`)).join('');
+  if(fsc){yax.style.width=l+'px';yax.style.height=Math.min(H,fsc.clientHeight)+'px';yax.style.overflow='hidden';yax.innerHTML=`<rect x="0" y="0" width="${l}" height="${H}" fill="var(--panel)"/>`+niceTicks(lo,hi).map(v=>`<text x="${l-6}" y="${y(v)+4}" text-anchor="end" font-size="12" fill="var(--mute)">${tickLab(v)}</text>`).join('')}
   let d='',pen=false;M.forEach((m,i)=>{if(m.v==null){pen=false;return}d+=(pen?'L':'M')+x(i)+','+y(m.v);pen=true});if(showMa){let dm='',pm=false;ma.forEach((v,i)=>{if(v==null){pm=false;return}dm+=(pm?'L':'M')+x(i)+','+y(v);pm=true});g+=`<path d="${dm}" fill="none" stroke="var(--accent)" stroke-width="2" stroke-dasharray="5 4"/>`}
   if(tr)g+=`<line x1="${x(i0)}" y1="${y(tr.ic+tr.sl*i0)}" x2="${x(i1)}" y2="${y(tr.ic+tr.sl*i1)}" stroke="#c2410c" stroke-width="2" stroke-dasharray="2 4" stroke-linecap="round"/>`;
   g+=`<path d="${d}" fill="none" stroke="var(--ink)" stroke-width="2"/>`;
   const every=Math.ceil(n/Math.max(1,Math.floor((W-l-r)/(narrow?40:52))));
-  M.forEach((m,i)=>{if(m.v!=null){g+=`<circle cx="${x(i)}" cy="${y(m.v)}" r="6" fill="${m.v<=0?'var(--birdie)':'var(--double)'}" stroke="var(--panel)" stroke-width="2"/>`;if(n<=18)g+=`<text x="${x(i)}" y="${m.v<0?y(m.v)+20:y(m.v)-11}" text-anchor="middle" font-size="12" font-weight="600" fill="var(--ink)">${sg(m.v)}</text>`}
+  M.forEach((m,i)=>{if(m.v!=null){g+=`<circle cx="${x(i)}" cy="${y(m.v)}" r="6" fill="${m.v<=0?'var(--birdie)':'var(--double)'}" stroke="var(--panel)" stroke-width="2"/>`;if(fsc||n<=18)g+=`<text x="${x(i)}" y="${m.v<0?y(m.v)+20:y(m.v)-11}" text-anchor="middle" font-size="12" font-weight="600" fill="var(--ink)">${sg(m.v)}</text>`}
     if(i%every===0)g+=`<text x="${x(i)}" y="${H-8}" text-anchor="middle" font-size="12" fill="var(--mute)">${m.lab}${n>12||M[0].y!==M[n-1].y?' '+String(m.y).slice(2):''}</text>`;
     g+=`<rect x="${x(i)-bw/2}" y="${t}" width="${bw}" height="${b-t}" fill="transparent" data-tip="${esc(m.lab+' '+m.y+'\n'+(m.n?m.n+' ronde'+(m.n>1?'s':'')+' · moyenne '+sg(m.v):'aucune ronde')+(showMa&&ma[i]!=null?'\nmoyenne glissante (3 mois) '+sg(ma[i]):'')+(tr?'\ntendance '+sg(tr.ic+tr.sl*i):''))}"/>`});
-  svg.innerHTML=g;
+  svg.innerHTML=g;if(fsc){fin.dataset.drawn='1';fsc.scrollLeft=fsc.scrollWidth-fsc.clientWidth-fromRight}
 }
 function chartMulti(svg,X,SS,jit,K){
   const fig=svg.closest('.fig'),fsc=K?fig.querySelector('.fsc'):null,fin=fsc&&fig.querySelector('.fin'),yax=fsc&&fig.querySelector('.yax');let fromRight=0;
