@@ -230,7 +230,12 @@ const tWin=m=>{if(!m||!m.sit)return null;if(m.sit==='forfaitA'||m.sit==='abandon
   if(m.sit==='joue'){if(+m.ha>+m.hb)return m.a;if(+m.hb>+m.ha)return m.b}return m.sd==='a'?m.a:m.sd==='b'?m.b:null};
 const tournoiFini=T=>{const f=T&&T.finals;return!!(f&&Array.isArray(f.matches)&&f.matches.length&&f.matches.every(m=>m.a&&m.b&&tWin(m)))};
 let TFINI=!!BUD.read('tournoi-fini',false);
-function majTournoi(T){if(!T)return;const v=tournoiFini(T);if(v!==TFINI){TFINI=v;BUD.write('tournoi-fini',v);renderTiles()}}
+/* étape en cours (0 à 4 : tours 1 à 5, 5 : phase finale) : son onglet est en orange sur la tuile, et change tout seul */
+const tNb=T=>Math.max(1,+(T&&T.rounds)||5);/* nombre de tours de l'édition en cours (5 par défaut) */
+const tEtape=T=>{if(!T)return 0;if(T.finals&&Array.isArray(T.finals.matches)&&T.finals.matches.length)return tNb(T);
+  const r=Math.max(0,...(T.matches||[]).map(m=>+m.round||0),...(T.byes||[]).map(b=>+b.round||0),...(T.absences||[]).map(b=>+b.round||0));return Math.min(tNb(T)-1,Math.max(0,r-1))};
+let TETAPE=+BUD.read('tournoi-etape',0)||0,TNB=+BUD.read('tournoi-tours',5)||5;
+function majTournoi(T){if(!T)return;const v=tournoiFini(T),e=tEtape(T),nb=tNb(T);if(v!==TFINI||e!==TETAPE||nb!==TNB){TFINI=v;TETAPE=e;TNB=nb;BUD.write('tournoi-fini',v);BUD.write('tournoi-etape',e);BUD.write('tournoi-tours',nb);renderTiles()}}
 const tagOf=m=>m.id==='tournoi'&&TFINI?'Événement passé':m.tag;
 /* ---------- menu ---------- */
 function renderTiles(){
@@ -246,7 +251,7 @@ function renderTiles(){
     if(m.art.type==='putt')art=m.art.items.map(([d,p])=>`<span class="pb"><i style="--h:${p}%"></i>${esc(d)}</span>`).join('');
     if(m.art.type==='coach')art=m.art.items.map((x,i,a)=>`<span class="stop${i===a.length-1?' c':''}">${esc(x)}</span>`).join('');
     if(m.art.type==='news')art=newsArt();
-    if(m.art.type==='tours')art=m.art.items.map((x,i,a)=>`<span class="stop${i===a.length-1?' f':''}">${esc(x)}</span>`).join('');
+    if(m.art.type==='tours')art=[...Array.from({length:TNB},(_,i)=>'Tour '+(i+1)),'Finale'].map((x,i)=>`<span class="stop${i===TETAPE?' f':''}"${i===TETAPE?' aria-current="step"':''}>${esc(x)}</span>`).join('');
     const top=`<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:flex-start"><span class="tag">${esc(tagOf(m))}</span>${m.adminOnly?'<span class="tag" style="background:#fff4e5;color:#9a4a00">En test · admin</span>':''}</div><h2>${esc(m.title)}</h2>`,head=top+`<p>${esc(m.text)}</p>`;
     /* tuile « trio » : étiquettes et titre sur toute la largeur, puis le dessin avec le texte entre le joueur et le panier */
     t.innerHTML=`${m.pic2&&PICS[m.pic2]?`<div class="headtxt">${top}</div><div class="head trio">${PICS[m.pic]}<p>${esc(m.text)}</p>${PICS[m.pic2]}</div>`:m.pic&&PICS[m.pic]&&(m.adminOnly||m.wide)?`<div class="headtxt">${top}</div><div class="head"><p style="align-self:center">${esc(m.text)}</p>${PICS[m.pic]}</div>`:m.pic&&PICS[m.pic]?`<div class="head"><div class="headtxt">${head}</div>${PICS[m.pic]}</div>`:head}<div class="art" aria-hidden="true">${art}</div>
