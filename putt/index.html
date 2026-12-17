@@ -240,6 +240,7 @@ h2{font-size:24px}.big{font-size:56px}
 .bar{grid-template-columns:46px 1fr 84px;font-size:13px}
 }
 @media (prefers-reduced-motion:no-preference){.dot,.nums button,.yn button{transition:transform .08s}.yn button:active,.nums button:active{transform:scale(.97)}}
+.chtip{display:flex;flex-wrap:wrap;gap:2px 12px;font-size:13px;margin:6px 0 0;padding:6px 10px;border-radius:8px;background:var(--puttSoft,#fbe7f0);color:var(--ink)}.chtip>b{flex-basis:100%}.chtip[hidden]{display:none}svg.chart[data-ch]{cursor:pointer}
 </style>
 </head>
 <body>
@@ -781,7 +782,7 @@ const freqOf=(pid)=>{const p=load().players[pid||who()]||{};return p.freq||2};
 const setPl=(k,v)=>{const st=load(),p=st.players[who()];if(!p)return;p[k]=v;p._maj=new Date().toISOString();save(st)};
 const PRESS=['jyly1','pd','retour','alea'];/* jeu « sous pression » : tourne à chaque entraînement */
 const nextObj=(p,cap)=>p==null?null:Math.min(cap,Math.ceil((p+5)/5)*5);
-function planSteps(){const S=sessions(),{by,z}=aggRecent(S),c1x=pc(z.C1X.m,z.C1X.n),c2=pc(z.C2.m,z.C2.n),k=putters();
+function planSteps(){const S=sessions(),{by,z}=aggRecent(S),c1x=BUDP.std(by,4,10,10)??pc(z.C1X.m,z.C1X.n),/* niveau du Cercle 1 à distances égales : ne dépend pas des distances travaillées */c2=pc(z.C2.m,z.C2.n),k=putters();
   const weakIn=(f,min)=>Object.keys(by).map(Number).filter(d=>f(d)&&by[d].n>=min).sort((a,b)=>pc(by[a].m,by[a].n)-pc(by[b].m,by[b].n))[0];
   const TR=trend(by),cx=TR?TR.creux.map(c=>c.d):[],cx1=cx.find(isC1X),cx2=cx.find(d=>d>10&&d<=15);
   const weak1=cx1||weakIn(isC1X,10),weak2=cx2||weakIn(d=>d>10&&d<=15,10),isCx=d=>cx.includes(d);
@@ -837,7 +838,7 @@ function vPlan(){
     <h4 class="lvh">Niveau du moment</h4><div class="lv">
       <div><span>Cercle 1 (4 à 10 m)</span><b>${c1x!=null?c1x+' %':'–'}</b></div>
       ${(()=>{const q=trend(aggRecent(sessions()).by);return q?`<div><span>Zone critique</span><b>${q.bas?'< ':q.haut?'> ':'≈ '}${fr(q.d)} m</b></div>`:''})()}
-      <div class="ob"><div class="kv"><span>Cercle 2 (11 à 20 m)</span><b>${c2!=null?c2+' %':'–'}</b></div><span class="nt">Calculé sur tes 30 derniers jours (au moins 20 putts par distance).</span></div></div>
+      <div class="ob"><div class="kv"><span>Cercle 2 (11 à 20 m)</span><b>${c2!=null?c2+' %':'–'}</b></div><span class="nt">Calculé sur tes 30 derniers jours (au moins 20 putts par distance). Cercle 1 : la moyenne de tes réussites de 4 à 10 m, chaque distance comptant pareil, pour ne pas dépendre des distances travaillées.</span></div></div>
     <h4 class="lvh">Objectif du moment</h4><div class="lv">
       <div class="ob"><b>Cercle 1 : ${esc(o1.t)}</b>${c1x!=null?`<span>Prochain objectif au C1 : <b>${nextObj(c1x,95)} %</b></span>`:''}<span class="nt">Les meilleurs joueurs visent environ 90&nbsp;% dans le Cercle 1.</span></div>
       <div class="ob"><b>Cercle 2 : ${esc(o2.t)}</b>${c2!=null?`<span>Prochain objectif : <b>${nextObj(c2,75)} %</b></span>`:''}<span class="nt">Le travail ciblé porte sur le Cercle 2 un entraînement sur ${per}.</span></div></div></div>
@@ -905,6 +906,7 @@ function vbars(by,ba,ds,lW,lR){lW=lW||'30 derniers jours';lR=lR||'Référence';c
   return`<div class="vb">${ds.map((d,j)=>{const v=by[d],a=ba[d],p=pc(v.m,v.n),pa=a&&a.n?pc(a.m,a.n):null,h=Math.max(p,2),out=p<25,dk=p>=30&&p<90,pos=j===0?' l':j===ds.length-1?' r':'';return`<button type="button" class="vc" data-vc aria-label="${d} m : ${p} %, ${esc(lW)}${pa!=null?`, ${pa} %, ${esc(lR)}`:''}"><span class="vt${CX.has(d)?' cx':''}"><i style="height:${h}%;background:${lvl(p)}">${out?'':`<span class="vp${dk?' dk':''}">${p}%</span>`}</i>${out?`<span class="vp ext" style="bottom:${h}%">${p}%</span>`:''}${pa!=null?`<span class="vm" style="bottom:${Math.max(pa,1)}%"></span>`:''}<span class="vn${pos}" style="bottom:calc(${Math.max(h,pa||0)}% + ${out?40:6}px)">${esc(lW)} : <b>${v.m}/${v.n}</b> · ${p} %${v.old?`<br><span style="opacity:.8">dont ${v.old} putts plus anciens</span>`:''}${pa!=null?`<br>${esc(lR)} : <b>${a.m}/${a.n}</b> · ${pa} %`:''}${CX.has(d)?`<br><b>Creux</b> : ta tendance prévoit ${Math.round(TR.fit(d)*100)} %`:''}</span></span><span class="vd">${d} m${v.old?'<sup>*</sup>':''}</span></button>`}).join('')}</div>`}
 /* Graphique en courbes. Au-delà de « vis » mois, il défile vers la gauche (comme dans le carnet) :
    les derniers mois sont affichés, l'axe des valeurs reste fixe à gauche. */
+let CHN=0;const CHD={};/* données des graphiques, pour afficher les valeurs au toucher */
 function lineChart(series,{yMax=100,unit=' %',labels,vis=6}){
   const W=320,H=190,L=30,Rr=14,T=10,B=24,iw=W-L-Rr,ih=H-T-B,nx=labels.length,sc=nx>vis;
   const px=sc?16:0,st=sc?(iw-2*px)/(vis-1):nx<2?0:iw/(nx-1),Wp=sc?L+2*px+st*(nx-1)+Rr:W;
@@ -918,9 +920,11 @@ function lineChart(series,{yMax=100,unit=' %',labels,vis=6}){
   const step=sc?1:Math.ceil(nx/4);labels.forEach((l,i)=>{if((nx-1-i)%step===0)g+=`<text x="${X(i)}" y="${H-6}" text-anchor="${sc?'middle':nx>1&&i===0?'start':nx>1&&i===nx-1?'end':'middle'}" font-size="10.5" fill="var(--mute)">${esc(l)}</text>`});
   series.forEach((s,si)=>{const pts=s.v.map((v,i)=>v==null?null:[X(i),Y(Math.min(v,yMax))]);let d='',pen=false;
     pts.forEach(p=>{if(!p){pen=false;return}d+=(pen?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1);pen=true});
-    g+=`<g data-s="${si}"><path d="${d}" fill="none" stroke="${s.c}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>`+pts.map((p,i)=>p?`<circle cx="${p[0]}" cy="${p[1]}" r="3.6" fill="${s.c}" stroke="var(--panel)" stroke-width="1.2"><title>${esc(s.n)} · ${esc(labels[i])} : ${fr(s.v[i])}${unit}</title></circle>`:'').join('')+'</g>'});
-  const main=`<svg class="chart" viewBox="0 0 ${Wp} ${H}"${sc?` style="width:${(Wp/W*100).toFixed(2)}%;max-width:none"`:''} role="img" aria-label="${esc(series.map(s=>s.n).join(', '))}">${g}</svg>`;
-  return`<div class="chw">${sc?`<p class="muted small" style="margin:0 0 4px">Les ${vis} derniers mois sont affichés : fais glisser le graphique vers la droite pour remonter dans le temps.</p><div style="position:relative"><div class="chsc" style="overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch">${main}</div><svg viewBox="0 0 ${L} ${H}" aria-hidden="true" style="position:absolute;left:0;top:0;width:${(L/W*100).toFixed(2)}%;height:auto;pointer-events:none"><rect x="0" y="0" width="${L}" height="${H-B+4}" fill="var(--panel)"/>${ya}</svg></div>`:main}<div class="legend">${series.map((s,si)=>series.length>1?`<button type="button" data-s="${si}"><i style="background:${s.c}"></i>${esc(s.n)}</button>`:`<span><i style="background:${s.c}"></i>${esc(s.n)}</span>`).join('')}</div></div>`;
+    g+=`<g data-s="${si}"><path d="${d}" fill="none" stroke="${s.c}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"${s.dash?' stroke-dasharray="5 4"':''}/>`+pts.map((p,i)=>p?`<circle cx="${p[0]}" cy="${p[1]}" r="3.6" fill="${s.c}" stroke="var(--panel)" stroke-width="1.2"><title>${esc(s.n)} · ${esc(labels[i])} : ${fr(s.v[i])}${unit}</title></circle>`:'').join('')+'</g>'});
+  const id='ch'+(++CHN);CHD[id]={X:labels.map((_,i)=>X(i)),W:Wp,labels,unit,S:series.map(x=>({n:x.n,v:x.v}))};
+  g+=`<line class="chcur" x1="0" x2="0" y1="${T}" y2="${T+ih}" stroke="var(--ink)" stroke-width="1.2" stroke-dasharray="3 3" opacity="0"/>`;
+  const main=`<svg class="chart" data-ch="${id}" viewBox="0 0 ${Wp} ${H}"${sc?` style="width:${(Wp/W*100).toFixed(2)}%;max-width:none"`:''} role="img" aria-label="${esc(series.map(s=>s.n).join(', '))}">${g}</svg>`;
+  return`<div class="chw">${sc?`<p class="muted small" style="margin:0 0 4px">Les ${vis} derniers mois sont affichés : fais glisser le graphique vers la droite pour remonter dans le temps.</p><div style="position:relative"><div class="chsc" style="overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch">${main}</div><svg viewBox="0 0 ${L} ${H}" aria-hidden="true" style="position:absolute;left:0;top:0;width:${(L/W*100).toFixed(2)}%;height:auto;pointer-events:none"><rect x="0" y="0" width="${L}" height="${H-B+4}" fill="var(--panel)"/>${ya}</svg></div>`:main}<div class="chtip" hidden></div><div class="legend">${series.map((s,si)=>series.length>1?`<button type="button" data-s="${si}"><i style="${s.dash?`background:none;border-top:2.5px dashed ${s.c};height:0`:'background:'+s.c}"></i>${esc(s.n)}</button>`:`<span><i style="${s.dash?`background:none;border-top:2.5px dashed ${s.c};height:0`:'background:'+s.c}"></i>${esc(s.n)}</span>`).join('')}</div></div>`;
 }
 /* Période des graphiques d'évolution : du mois choisi au mois choisi ('' = depuis le début / jusqu'à aujourd'hui) */
 const evoPer=()=>{const v=BUD.read('putt-evo-per',null);return v&&typeof v==='object'?{f:v.f||'',t:v.t||''}:{f:'',t:''}};
@@ -1019,7 +1023,7 @@ const STI={
  volume:['Volume',['Le nombre de putts joués sur la période analysée et sur la période de comparaison.','Jours : les jours où tu t’es entraîné. Parties : chaque jeu terminé compte pour une partie, même s’il y en a plusieurs le même jour.','Répartition entre Cercle 1 (4 à 10 m) et Cercle 2 (11 à 20 m).','Les putts à 3 m et les putts de retour ne sont pas comptés.']],
  cercle:['Cercles et barres',['Une barre par distance : ta réussite sur la période analysée (s’il y a moins de 20 putts sur cette période, l’appli complète avec tes putts précédents à cette distance).','Étoile à côté de la distance (7 m*) : la barre a été complétée avec des putts plus anciens.','Le trait noir : ta réussite sur la période de comparaison. Barre au-dessus du trait : tu progresses.','<div>Couleurs des barres :<div style="display:grid;gap:2px;margin-top:4px"><span style="display:inline-flex;align-items:center;gap:8px;margin:2px 0"><i style="display:inline-block;width:14px;height:14px;border-radius:3px;background:var(--vbout)"></i>90 % et plus</span><span style="display:inline-flex;align-items:center;gap:8px;margin:2px 0"><i style="display:inline-block;width:14px;height:14px;border-radius:3px;background:var(--vclair)"></i>70 à 89 %</span><span style="display:inline-flex;align-items:center;gap:8px;margin:2px 0"><i style="display:inline-block;width:14px;height:14px;border-radius:3px;background:#9aa3a0"></i>50 à 69 %</span><span style="display:inline-flex;align-items:center;gap:8px;margin:2px 0"><i style="display:inline-block;width:14px;height:14px;border-radius:3px;background:var(--rclair)"></i>30 à 49 %</span><span style="display:inline-flex;align-items:center;gap:8px;margin:2px 0"><i style="display:inline-block;width:14px;height:14px;border-radius:3px;background:var(--out)"></i>moins de 30 %</span></div></div>','Barre entourée de pointillés : un creux, distance où tu es 10 % en dessous de ta courbe de tendance (c’est une distance à travailler).','Touche une barre pour le détail réussis / tentés.','Cercle 1 : de 4 à 10 m. Les putts à 3 m ont leur barre mais ne comptent dans aucune moyenne.','Sous les pourcentages : ce que ta réussite de comparaison aurait donné aux distances que tu as jouées, pour comparer à distances comparables.']],
  retour:['Putts de retour',['Le putt joué après un raté, au Putting golf.','Réussis et ratés : sur tes 30 derniers jours et depuis le début.','Les barres, depuis le début : pour chaque distance de ton premier putt, la part de retours réussis (vert) et ratés (rouge). Touche une barre pour le détail.','Si tu rates souvent tes retours après les longs premiers putts, joue ces premiers putts moins agressifs.','L’analyse complète est dans Jeux → Putting golf.']],
- evoc:['Évolution par cercle',['Chaque point : ta réussite sur un mois, avec tous les putts du mois.','Quatre courbes : le Cercle 1 (4 à 10 m), le Cercle 2 entier (11 à 20 m), puis le Cercle 2 coupé en deux : C2 court (11 à 15 m) et C2 long (16 à 20 m).','Touche un nom dans la légende pour mettre sa courbe en avant.','Les courbes montrent tout ton historique.']],
+ evoc:['Évolution par cercle',['Chaque point : ta réussite sur un mois, avec tous les putts du mois.','Brut : tous les putts du mois, tels quels. Si tu t’es entraîné surtout loin ce mois-là, la courbe baisse, même si ton niveau n’a pas baissé.','Affiné, en pointillés : ta réussite distance par distance, comptée selon ta répartition habituelle des putts. C’est elle qui montre ta vraie progression.','Une distance compte dans l’affiné à partir de 10 putts dans le mois.','Touche le graphique pour lire les valeurs d’un mois.','Choisis la zone avec les boutons : C1 (4 à 10 m), C2 entier (11 à 20 m), C2 court (11 à 15 m), C2 long (16 à 20 m), ou toutes distances (4 à 20 m).','Touche un nom dans la légende pour mettre sa courbe en avant.','Les courbes suivent la période choisie au-dessus (Du… Au…).']],
  evod:['Évolution par distance',['Chaque point : ta réussite à une distance sur un mois, avec tous les putts du mois.','Une courbe par distance. Choisis la zone avec les boutons : C1, C2 court ou C2 long.','Touche une distance dans la légende pour mettre sa courbe en avant.','Les courbes montrent tout ton historique.']]};
 const stIb=k=>`<button type="button" class="ibtn" data-sti="${k}" aria-label="Explications : ${esc(STI[k][0])}">i</button>`;
 const stH=(t,k)=>`<div class="sth"><span>${t}</span>${stIb(k)}</div>`;
@@ -1100,8 +1104,15 @@ function vStats(){
     {
     const lab=months.map(m=>MOIS[+m.slice(5)-1]+' '+m.slice(2,4)),mon=months.map(m=>agg(SS.filter(s=>s.date.startsWith(m))));
     {const rg=(a,lo,hi)=>{let n=0,m=0;for(const d in a.by)if(+d>=lo&&+d<=hi){n+=a.by[d].n;m+=a.by[d].m}return pc(m,n)};
-     const ser=[{n:'C1 · 4–10 m',c:'var(--c1)',v:mon.map(a=>pc(a.z.C1.m,a.z.C1.n))},{n:'C2 · 11–20 m',c:'var(--c2)',v:mon.map(a=>pc(a.z.C2.m,a.z.C2.n))},{n:'C2 court · 11–15 m',c:'#2f9e8f',v:mon.map(a=>rg(a,11,15))},{n:'C2 long · 16–20 m',c:'#8a5ab0',v:mon.map(a=>rg(a,16,20))}];
-     h+=`<div class="panel"><h3>${stH('Par cercle','evoc')}</h3>${lineChart(ser,{labels:lab})}</div>`}
+     /* « affiné » : chaque mois, ta réussite distance par distance, pondérée par ta répartition habituelle des putts (tous tes putts).
+        Un mois passé surtout loin ne fait donc plus baisser la courbe. Il faut 10 putts à une distance pour qu'elle compte,
+        et des distances qui couvrent au moins 60 % de ta répartition habituelle. */
+     const WD=agg(SS).by,fixe=(a,lo,hi)=>{let tw=0,w=0,x=0;for(const k in WD){const d=+k;if(d<lo||d>hi)continue;const q=WD[k].n;tw+=q;const v=a.by[k];if(!v||v.n<10)continue;w+=q;x+=q*v.m/v.n}return w&&w>=tw*0.6?Math.round(100*x/w):null};
+     /* une zone à la fois (boutons), avec sa courbe brute et sa courbe affinée */
+     const ZC={c1:['C1','4–10 m',4,10,'var(--c1)'],c2:['C2','11–20 m',11,20,'var(--c2)'],c2c:['C2 court','11–15 m',11,15,'#2f9e8f'],c2l:['C2 long','16–20 m',16,20,'#8a5ab0'],tot:['Toutes distances','4–20 m',4,20,'var(--putt)']};
+     let EC=BUD.read('putt-evo-c','c1');if(!ZC[EC])EC='c1';const [zn,zr,lo,hi,col]=ZC[EC];
+     const ser=[{n:`${zn} · brut`,c:col,v:mon.map(a=>rg(a,lo,hi))},{n:`${zn} · affiné`,c:col,dash:true,v:mon.map(a=>fixe(a,lo,hi))}];
+     h+=`<div class="panel"><h3>${stH('Par cercle','evoc')}</h3><div class="chips" style="margin:0 0 8px">${Object.entries(ZC).map(([k,v])=>`<button type="button" data-ec="${k}" aria-pressed="${EC===k}">${v[0]}</button>`).join('')}</div><p class="muted small" style="margin:0 0 6px">${zn} : putts de ${zr}.</p>${ser[0].v.some(v=>v!=null)?lineChart(ser,{labels:lab}):'<p class="muted small">Aucun putt dans cette zone sur la période.</p>'}</div>`}
     /* une courbe par distance, regroupées par cercle (choix avec les boutons) */
     let EZ=BUD.read('putt-evo-z','c1');const ZS={c1:['C1',d=>d>3&&d<=10],c2:['C2 court',d=>d>10&&d<=15],c2l:['C2 long',d=>d>15]};if(!ZS[EZ])EZ='c1';
     const PAL=['#e8892c','#e05a5a','#c94f8f','#8a5ab0','#5468c9','#2f9e8f','#6a9c3a'];
@@ -1115,6 +1126,14 @@ function vStats(){
   if(SUB==='match')h+=vMatch(S);
   return h;
 }
+/* toucher un graphique : les valeurs du mois le plus proche, pour chaque courbe */
+document.addEventListener('click',e=>{const sv=e.target.closest('svg.chart[data-ch]');if(!sv)return;const D=CHD[sv.dataset.ch];if(!D)return;
+  const r=sv.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*D.W;let i=0;D.X.forEach((v,k)=>{if(Math.abs(v-x)<Math.abs(D.X[i]-x))i=k});
+  const w=sv.closest('.chw'),tip=w.querySelector('.chtip'),cur=sv.querySelector('.chcur'),on=[...w.querySelectorAll('.legend [data-s].on')].map(b=>+b.dataset.s);
+  if(tip.dataset.i===String(i)&&!tip.hidden){tip.hidden=true;cur.setAttribute('opacity','0');return}
+  cur.setAttribute('x1',D.X[i]);cur.setAttribute('x2',D.X[i]);cur.setAttribute('opacity','.6');tip.dataset.i=i;
+  const L=D.S.map((s,k)=>({s,k})).filter(o=>o.s.v[i]!=null&&(!on.length||on.includes(o.k)));
+  tip.innerHTML=`<b>${esc(D.labels[i])}</b>`+(L.length?L.map(o=>`<span>${esc(o.s.n)} : <b>${fr(o.s.v[i])}${esc(D.unit)}</b></span>`).join(''):'<span class="muted">pas de valeur ce mois-là</span>');tip.hidden=false});
 document.addEventListener('click',e=>{const b=e.target.closest('.legend [data-s]');if(!b)return;const w=b.closest('.chw'),k=b.dataset.s,was=b.classList.contains('on');
   w.querySelectorAll('[data-s]').forEach(x=>x.classList.toggle('on',!was&&x.dataset.s===k));w.classList.toggle('hl',!was)});
 function bindStats(){
@@ -1124,6 +1143,7 @@ function bindStats(){
   const gb=$('#gjBack');if(gb)gb.onclick=()=>{GJ=null;BUD.write('putt-stats-jeu',null);render()};
   document.querySelectorAll('[data-sub]').forEach(b=>b.onclick=()=>{SUB=b.dataset.sub;BUD.write('putt-stats',SUB);render()});
   document.querySelectorAll('[data-ez]').forEach(b=>b.onclick=()=>{BUD.write('putt-evo-z',b.dataset.ez);render()});
+  document.querySelectorAll('[data-ec]').forEach(b=>b.onclick=()=>{BUD.write('putt-evo-c',b.dataset.ec);render()});
   /* période des évolutions */
   const setP=o=>{let P=Object.assign(evoPer(),o);if(P.f&&P.t&&P.f>P.t)P={f:P.t,t:P.f};BUD.write('putt-evo-per',P);render()};
   document.querySelectorAll('[data-epf]').forEach(x=>x.onchange=()=>setP({f:x.value}));
@@ -1216,7 +1236,7 @@ function renderWho(){const P=players(),w=who();
   const sel=$('#who'),st=$('#whos');sel.hidden=!!R;st.hidden=!R;
   if(R)st.textContent=R.pids.length>1?R.pids.map(pname).join(', '):pname(R.pids[0]);
   document.body.classList.toggle('inplay',!!R&&!R.setup)}
-function render(){
+function render(){for(const k in CHD)delete CHD[k];
   const r=route();
   document.querySelectorAll('#nav a').forEach(a=>{if(a.hash==='#'+r)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
   renderWho();
