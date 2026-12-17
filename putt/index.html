@@ -154,7 +154,7 @@ h2 .ibtn{margin-left:8px;vertical-align:3px}
 .leg2{font-size:13.5px;color:var(--mute);margin:0 0 14px;display:grid;gap:4px}.leg2>div{display:flex;align-items:center;gap:8px}.leg2 span{flex:none;display:inline-block;width:16px}.leg2 .lb{height:16px;width:7px!important;margin:0 4.5px;border-radius:2px 2px 0 0}.leg2 .lt{height:3px;background:var(--ink);border-radius:2px}.leg2 .lc{height:12px;border:2px dashed var(--ink);border-radius:3px}
 .vol{display:flex;justify-content:space-between;align-items:center;gap:12px}.vz{display:grid;gap:4px;text-align:right}.vz span{font-size:13px;color:var(--mute);margin-right:8px}.vz b{font:700 22px/1.1 'Barlow Condensed',Inter,sans-serif}
 .fv{font:600 15px/1.3 Inter,sans-serif;margin:8px 0 0}
-.clg{display:grid;grid-template-columns:max-content 4.2em max-content;column-gap:12px;align-items:baseline;font-size:15px}.clg span{color:var(--mute)}.clg b{font:700 22px/1.3 'Barlow Condensed',Inter,sans-serif;text-align:right}.clg small{color:var(--mute);font-size:13px}
+.clg{display:grid;grid-template-columns:minmax(0,1fr) 4.2em auto;column-gap:10px;align-items:baseline;font-size:15px}.clg span{color:var(--mute)}.clg b{font:700 22px/1.3 'Barlow Condensed',Inter,sans-serif;text-align:right}.clg small{color:var(--mute);font-size:13px}
 .sth{display:flex;justify-content:space-between;align-items:center;gap:8px}.sth>span{min-width:0}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:4px}.two>div{display:flex;flex-direction:column}.two span{font-size:13px;color:var(--mute)}.two b{font:700 30px/1.1 'Barlow Condensed',Inter,sans-serif}.two small{font-size:12.5px;color:var(--mute)}
 :is(#view[data-r=stats],#view[data-r=plan],#view[data-r=seances]) :is(.tile,.panel:not(.empty),.gcard,.sess){border-left:5px solid var(--putt)}
@@ -257,6 +257,7 @@ h2{font-size:24px}.big{font-size:56px}
 <main><div class="wrap" id="view"></div></main>
 <script src="../lib/bud.js"></script>
 <script src="../lib/merges.js"></script>
+<script src="../lib/periodes.js"></script>
 <script>
 {
 'use strict';
@@ -554,9 +555,9 @@ const LEXIQUE=[
     ['C2 court','La partie du Cercle 2 de 11 à 15 m, celle où l’on putte le plus souvent.'],
     ['C2 long','La partie du Cercle 2 de 16 à 20 m.']]],
   ['Tes stats',[
-    ['Niveau actuel','Ta réussite sur tes 30 derniers jours. Si une distance a moins de 20 putts sur cette période, l’appli complète avec tes putts précédents à cette distance.'],
+    ['Période analysée','Les séances prises en compte : le dernier mois par défaut, ou la période choisie en haut des stats. Si une distance a moins de 20 putts sur cette période, l’appli complète avec tes putts précédents à cette distance.'],
     ['Forme du jour','Ta dernière journée d’entraînement comparée à tes habitudes aux mêmes distances : on calcule ce que tu aurais dû rentrer, et on regarde l’écart.'],
-    ['Depuis le début','Ta réussite sur tous tes putts. Sur les barres, c’est le trait noir.'],
+    ['Période de comparaison','La période juste avant, tes débuts, ou des mois au choix. Sur les barres, c’est le trait noir.'],
     ['Tendance','Une courbe lissée de ta réussite selon la distance, calculée sur toutes tes distances.'],
     ['Zone critique','La distance où tu rentres 1 putt sur 2. Dans les stats, elle vient de ta tendance sur toutes tes séances. À l’Échelle, elle se mesure sur la partie jouée.'],
     ['Creux','Une distance où tu fais nettement moins bien que ta tendance : au moins 10 % de réussite en dessous (par exemple 50 % au lieu de 60 %). Barre entourée de pointillés.'],
@@ -882,6 +883,13 @@ function aggRecent(S,ref){const lim=jMoins(ref,RECENT_J),by={},z={C1:{n:0,m:0},C
   for(const s of S){const inW=s.date>=lim;for(const p of s.putts.slice().reverse()){if(p.b)continue;const d=p.d;by[d]=by[d]||{n:0,m:0};if(!inW&&by[d].n>=RECENT_MIN)continue;by[d].n+=p.n;by[d].m+=p.m;if(!inW)by[d].old=(by[d].old||0)+p.n}}
   for(const d in by){const v=by[d],Z=zone(+d);if(z[Z]){z[Z].n+=v.n;z[Z].m+=v.m}if(isC1X(+d)){z.C1X.n+=v.n;z.C1X.m+=v.m}if(Z!=='P'){z.all.n+=v.n;z.all.m+=v.m}}
   return{by,z}}
+/* niveau sur une période choisie (lib/periodes.js) : ses putts, complétés par les plus anciens jusqu'à 20 par distance */
+function aggWin(S,W){const by={},z={C1:{n:0,m:0},C1X:{n:0,m:0},C2:{n:0,m:0},all:{n:0,m:0}};
+  for(const s of S){if(s.date>W.to)continue;const inW=s.date>=W.from;for(const p of s.putts.slice().reverse()){if(p.b)continue;const d=p.d;by[d]=by[d]||{n:0,m:0};if(!inW&&by[d].n>=RECENT_MIN)continue;by[d].n+=p.n;by[d].m+=p.m;if(!inW)by[d].old=(by[d].old||0)+p.n}}
+  for(const d in by){const v=by[d],Z=zone(+d);if(z[Z]){z[Z].n+=v.n;z[Z].m+=v.m}if(isC1X(+d)){z.C1X.n+=v.n;z.C1X.m+=v.m}if(Z!=='P'){z.all.n+=v.n;z.all.m+=v.m}}
+  return{by,z}}
+const c1Plage=(S,a,b)=>S.reduce((t,s)=>s.date>=a&&s.date<=b?t+s.putts.reduce((u,p)=>u+(!p.b&&p.d>=4&&p.d<=10?p.n:0),0):t,0);
+const vol=L=>{const v={n:0,c1:0,c2:0,s:L.length};for(const x of L)for(const p of x.putts){if(p.b||p.d<4)continue;v.n+=p.n;if(p.d<=10)v.c1+=p.n;else if(p.d<=20)v.c2+=p.n}return v};
 /* Forme du jour : ta dernière journée comparée à tes habitudes aux mêmes distances (avant ce jour) */
 function formeJour(S){const D=S.find(s=>s.putts.some(p=>!p.b&&p.d>=4));if(!D)return null;const day=D.date;
   const avant=S.filter(s=>s.date<day),{by}=aggRecent(avant,day);let n=0,m=0,att=0,nc=0;
@@ -891,21 +899,33 @@ function formeJour(S){const D=S.find(s=>s.putts.some(p=>!p.b&&p.d>=4));if(!D)ret
 const zc=d=>d<=10?'var(--c1)':'var(--c2)';
 /* histogramme vertical : réussite par distance d'un cercle (couleur selon le niveau) */
 const lvl=p=>p>=90?'var(--vbout)':p>=70?'var(--vclair)':p>=50?'#9aa3a0':p>=30?'var(--rclair)':'var(--out,#c9524d)';
-function vbars(by,ba,ds){const TR=trend(by),CX=new Set(TR?TR.creux.map(c=>c.d):[]);if(!ds.length)return'<p class="muted small">Aucun putt dans ce cercle pour l’instant.</p>';
-  return`<div class="vb">${ds.map((d,j)=>{const v=by[d],a=ba[d],p=pc(v.m,v.n),pa=pc(a.m,a.n),h=Math.max(p,2),out=p<25,dk=p>=30&&p<90,pos=j===0?' l':j===ds.length-1?' r':'';return`<button type="button" class="vc" data-vc aria-label="${d} m : ${p} % sur tes 30 derniers jours, ${pa} % depuis le début"><span class="vt${CX.has(d)?' cx':''}"><i style="height:${h}%;background:${lvl(p)}">${out?'':`<span class="vp${dk?' dk':''}">${p}%</span>`}</i>${out?`<span class="vp ext" style="bottom:${h}%">${p}%</span>`:''}<span class="vm" style="bottom:${Math.max(pa,1)}%"></span><span class="vn${pos}" style="bottom:calc(${Math.max(h,pa)}% + ${out?40:6}px)">30 derniers jours : <b>${v.m}/${v.n}</b> · ${p} %${v.old?`<br><span style="opacity:.8">dont ${v.old} putts plus anciens</span>`:''}<br>Depuis le début : <b>${a.m}/${a.n}</b> · ${pa} %${CX.has(d)?`<br><b>Creux</b> : ta tendance prévoit ${Math.round(TR.fit(d)*100)} %`:''}</span></span><span class="vd">${d} m${v.old?'<sup>*</sup>':''}</span></button>`}).join('')}</div>`}
-function lineChart(series,{yMax=100,unit=' %',labels}){
-  const W=320,H=190,L=30,Rr=14,T=10,B=24,iw=W-L-Rr,ih=H-T-B,nx=labels.length;
-  const X=i=>L+(nx<2?iw/2:i*iw/(nx-1)),Y=v=>T+ih-(v/yMax)*ih;
-  let g='';
+function vbars(by,ba,ds,lW,lR){lW=lW||'30 derniers jours';lR=lR||'Référence';const TR=trend(by),CX=new Set(TR?TR.creux.map(c=>c.d):[]);if(!ds.length)return'<p class="muted small">Aucun putt dans ce cercle pour l’instant.</p>';
+  return`<div class="vb">${ds.map((d,j)=>{const v=by[d],a=ba[d],p=pc(v.m,v.n),pa=a&&a.n?pc(a.m,a.n):null,h=Math.max(p,2),out=p<25,dk=p>=30&&p<90,pos=j===0?' l':j===ds.length-1?' r':'';return`<button type="button" class="vc" data-vc aria-label="${d} m : ${p} %, ${esc(lW)}${pa!=null?`, ${pa} %, ${esc(lR)}`:''}"><span class="vt${CX.has(d)?' cx':''}"><i style="height:${h}%;background:${lvl(p)}">${out?'':`<span class="vp${dk?' dk':''}">${p}%</span>`}</i>${out?`<span class="vp ext" style="bottom:${h}%">${p}%</span>`:''}${pa!=null?`<span class="vm" style="bottom:${Math.max(pa,1)}%"></span>`:''}<span class="vn${pos}" style="bottom:calc(${Math.max(h,pa||0)}% + ${out?40:6}px)">${esc(lW)} : <b>${v.m}/${v.n}</b> · ${p} %${v.old?`<br><span style="opacity:.8">dont ${v.old} putts plus anciens</span>`:''}${pa!=null?`<br>${esc(lR)} : <b>${a.m}/${a.n}</b> · ${pa} %`:''}${CX.has(d)?`<br><b>Creux</b> : ta tendance prévoit ${Math.round(TR.fit(d)*100)} %`:''}</span></span><span class="vd">${d} m${v.old?'<sup>*</sup>':''}</span></button>`}).join('')}</div>`}
+/* Graphique en courbes. Au-delà de « vis » mois, il défile vers la gauche (comme dans le carnet) :
+   les derniers mois sont affichés, l'axe des valeurs reste fixe à gauche. */
+function lineChart(series,{yMax=100,unit=' %',labels,vis=6}){
+  const W=320,H=190,L=30,Rr=14,T=10,B=24,iw=W-L-Rr,ih=H-T-B,nx=labels.length,sc=nx>vis;
+  const px=sc?16:0,st=sc?(iw-2*px)/(vis-1):nx<2?0:iw/(nx-1),Wp=sc?L+2*px+st*(nx-1)+Rr:W;
+  const X=i=>L+px+(nx<2?iw/2:i*st),Y=v=>T+ih-(v/yMax)*ih;
+  let g='',ya='';
   /* pourcentages : une ligne tous les 10 % (pointillée), une ligne pleine et une valeur tous les 20 % */
-  if(/%/.test(unit)&&yMax===100){for(let v=0;v<=100;v+=10){const y=Y(v),fort=v%20===0;g+=`<line x1="${L}" x2="${W-Rr}" y1="${y}" y2="${y}" stroke="var(--line)"${fort?'':' stroke-dasharray="2 3" opacity=".8"'}/>`+(fort?`<text x="${L-6}" y="${y+4}" text-anchor="end" font-size="10.5" fill="var(--mute)">${v}</text>`:'')}}
-  else for(let k=0;k<=4;k++){const v=yMax*k/4,y=Y(v);g+=`<line x1="${L}" x2="${W-Rr}" y1="${y}" y2="${y}" stroke="var(--line)"/><text x="${L-6}" y="${y+4}" text-anchor="end" font-size="10.5" fill="var(--mute)">${Math.round(v)}</text>`}
-  const step=Math.ceil(nx/4);labels.forEach((l,i)=>{if((nx-1-i)%step===0)g+=`<text x="${X(i)}" y="${H-6}" text-anchor="${nx>1&&i===0?'start':nx>1&&i===nx-1?'end':'middle'}" font-size="10.5" fill="var(--mute)">${esc(l)}</text>`});
+  const tk=(y,v)=>`<text x="${L-6}" y="${y+4}" text-anchor="end" font-size="10.5" fill="var(--mute)">${v}</text>`;
+  if(/%/.test(unit)&&yMax===100){for(let v=0;v<=100;v+=10){const y=Y(v),fort=v%20===0;g+=`<line x1="${L}" x2="${Wp-Rr}" y1="${y}" y2="${y}" stroke="var(--line)"${fort?'':' stroke-dasharray="2 3" opacity=".8"'}/>`;if(fort)ya+=tk(y,v)}}
+  else for(let k=0;k<=4;k++){const v=yMax*k/4,y=Y(v);g+=`<line x1="${L}" x2="${Wp-Rr}" y1="${y}" y2="${y}" stroke="var(--line)"/>`;ya+=tk(y,Math.round(v))}
+  if(!sc)g+=ya;
+  const step=sc?1:Math.ceil(nx/4);labels.forEach((l,i)=>{if((nx-1-i)%step===0)g+=`<text x="${X(i)}" y="${H-6}" text-anchor="${sc?'middle':nx>1&&i===0?'start':nx>1&&i===nx-1?'end':'middle'}" font-size="10.5" fill="var(--mute)">${esc(l)}</text>`});
   series.forEach((s,si)=>{const pts=s.v.map((v,i)=>v==null?null:[X(i),Y(Math.min(v,yMax))]);let d='',pen=false;
     pts.forEach(p=>{if(!p){pen=false;return}d+=(pen?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1);pen=true});
     g+=`<g data-s="${si}"><path d="${d}" fill="none" stroke="${s.c}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>`+pts.map((p,i)=>p?`<circle cx="${p[0]}" cy="${p[1]}" r="3.6" fill="${s.c}" stroke="var(--panel)" stroke-width="1.2"><title>${esc(s.n)} · ${esc(labels[i])} : ${fr(s.v[i])}${unit}</title></circle>`:'').join('')+'</g>'});
-  return`<div class="chw"><svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(series.map(s=>s.n).join(', '))}">${g}</svg><div class="legend">${series.map((s,si)=>series.length>1?`<button type="button" data-s="${si}"><i style="background:${s.c}"></i>${esc(s.n)}</button>`:`<span><i style="background:${s.c}"></i>${esc(s.n)}</span>`).join('')}</div></div>`;
+  const main=`<svg class="chart" viewBox="0 0 ${Wp} ${H}"${sc?` style="width:${(Wp/W*100).toFixed(2)}%;max-width:none"`:''} role="img" aria-label="${esc(series.map(s=>s.n).join(', '))}">${g}</svg>`;
+  return`<div class="chw">${sc?`<p class="muted small" style="margin:0 0 4px">Les ${vis} derniers mois sont affichés : fais glisser le graphique vers la droite pour remonter dans le temps.</p><div style="position:relative"><div class="chsc" style="overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch">${main}</div><svg viewBox="0 0 ${L} ${H}" aria-hidden="true" style="position:absolute;left:0;top:0;width:${(L/W*100).toFixed(2)}%;height:auto;pointer-events:none"><rect x="0" y="0" width="${L}" height="${H-B+4}" fill="var(--panel)"/>${ya}</svg></div>`:main}<div class="legend">${series.map((s,si)=>series.length>1?`<button type="button" data-s="${si}"><i style="background:${s.c}"></i>${esc(s.n)}</button>`:`<span><i style="background:${s.c}"></i>${esc(s.n)}</span>`).join('')}</div></div>`;
 }
+/* Période des graphiques d'évolution : du mois choisi au mois choisi ('' = depuis le début / jusqu'à aujourd'hui) */
+const evoPer=()=>{const v=BUD.read('putt-evo-per',null);return v&&typeof v==='object'?{f:v.f||'',t:v.t||''}:{f:'',t:''}};
+const inEvo=m=>{const P=evoPer();return(!P.f||m>=P.f)&&(!P.t||m<=P.t)};
+function perCtl(all){const P=evoPer(),ml=m=>MOIS[+m.slice(5)-1]+' '+m.slice(0,4),o=(v,l,c)=>`<option value="${v}"${v===c?' selected':''}>${esc(l)}</option>`;
+  const ms=[...new Set(all)].sort();if(ms.length<2)return'';
+  return`<div class="row" style="gap:8px;align-items:flex-end;flex-wrap:wrap;margin:0 0 10px"><label class="small" style="display:flex;flex-direction:column;gap:3px">Du<select data-epf style="min-height:38px">${o('','premier mois',P.f)}${ms.map(m=>o(m,ml(m),P.f)).join('')}</select></label><label class="small" style="display:flex;flex-direction:column;gap:3px">Au<select data-ept style="min-height:38px">${o('','dernier mois',P.t)}${ms.map(m=>o(m,ml(m),P.t)).join('')}</select></label>${P.f||P.t?'<button type="button" class="ghost" data-epx style="min-height:38px;padding:0 12px">Tout</button>':''}</div>`}
 const GLIST=['alea-c1','alea-c2c','alea-c2','alea-mixc','alea-mix','retour','retour18','jyly1','jyly2','pd5','pd10','echelle'];
 
 /* ---------- Stats → Jeux : une tuile par jeu, détail au toucher ---------- */
@@ -934,16 +954,16 @@ function jeuDetail(S,keys){let h='';
   
   const SS=S.slice().reverse();let ch='';{let h='';
     /* évolution : moyenne de chaque mois */
-    const byM=(L,f)=>{const ms=[...new Set(L.map(s=>s.date.slice(0,7)))].sort();return{labels:ms.map(m=>MOIS[+m.slice(5)-1]+' '+m.slice(2,4)),v:ms.map(m=>{const x=L.filter(s=>s.date.startsWith(m)).map(f).filter(v=>v!=null);return x.length?Math.round(10*x.reduce((a,b)=>a+b,0)/x.length)/10:null})}};
+    const byM=(L,f)=>{const ms=[...new Set(L.map(s=>s.date.slice(0,7)))].filter(inEvo).sort();return{labels:ms.map(m=>MOIS[+m.slice(5)-1]+' '+m.slice(2,4)),v:ms.map(m=>{const x=L.filter(s=>s.date.startsWith(m)).map(f).filter(v=>v!=null);return x.length?Math.round(10*x.reduce((a,b)=>a+b,0)/x.length)/10:null})}};
     const pan=(k,sub,ser,o)=>`<div class="panel"><h3>${GNAME[k]} : moyenne par mois</h3>${sub?`<p class="muted small" style="margin:-4px 0 6px">${sub}</p>`:''}${lineChart(ser,o)}</div>`;
-    for(const k of keys){const L=SS.filter(s=>gkey(s)===k);if(!L.length||k==='classique')continue;
+    for(const k of keys){const L=SS.filter(s=>gkey(s)===k&&inEvo(s.date.slice(0,7)));if(!L.length||k==='classique')continue;
       if(k.startsWith('alea')){const m=byM(L,s=>s.extra&&s.extra.max?100*s.score/s.extra.max:null);h+=pan(k,'Score en % du maximum possible.',[{n:'Moyenne du mois',c:'var(--putt)',v:m.v}],{labels:m.labels});continue}
       if(k.startsWith('retour')){const m=byM(L,s=>s.score-(s.extra&&s.extra.par||18)+10);h+=pan(k,'Score par rapport au par (10 = par ; plus bas = mieux).',[{n:'Moyenne du mois (10 = par)',c:'var(--putt)',v:m.v}],{yMax:Math.max(20,Math.max(...m.v.filter(x=>x!=null))+2),unit:'',labels:m.labels});continue}
       if(k==='echelle'){const r=byM(L,s=>s.score||0),z=byM(L,s=>zoneCrit(s.putts));h+=pan(k,'Distance max et zone critique de la partie.',[{n:'Distance max',c:'var(--putt)',v:r.v},{n:'Zone critique',c:'var(--c1)',v:z.v}],{yMax:Math.max(10,Math.max(...r.v.filter(x=>x!=null))+2),unit:' m',labels:r.labels});continue}
       const m=byM(L,s=>s.score||0),mx=Math.max(...m.v.filter(x=>x!=null)),top=k.startsWith('pd')?pdMax(k==='pd10'?10:5):Math.max(200,Math.ceil(mx/100)*100);
       h+=pan(k,'',[{n:'Moyenne du mois',c:'var(--putt)',v:m.v}],{yMax:top,unit:GUNIT[k],labels:m.labels})}
   ch=h}
-  if(ch)h+=`<h3 style="margin:22px 0 8px">Évolution</h3>`+ch;
+  {const allM=SS.filter(s=>keys.includes(gkey(s))&&gkey(s)!=='classique').map(s=>s.date.slice(0,7));if(allM.length)h+=`<h3 style="margin:22px 0 8px">Évolution</h3>`+perCtl(allM)+(ch||'<div class="panel empty">Aucune partie sur cette période.</div>')}
   return h}
 function vJeux(S){
   const fams=Object.keys(FAM).filter(f=>S.some(s=>famJeu(s.type)===f));
@@ -991,10 +1011,11 @@ function rtAnalyse(RT,gen){const f={n:0,m:0},b={n:0,m:0},bd={};let one=0,holes=0
 /* (i) des tuiles de Stats */
 const STI={
  forme:['Forme du moment',['Compare ta dernière journée d’entraînement à tes habitudes.','Pour chaque putt joué ce jour-là, l’appli regarde ta réussite habituelle à cette distance, sur tes 30 jours précédents.','Elle en déduit le % que tu aurais dû faire : le % attendu.','L’écart entre ton % réel et le % attendu donne ta forme : ▲ en vert si tu as fait mieux, ▼ en rouge si tu as fait moins bien, « stable » si l’écart est petit.','Comme on compare distance par distance, une séance courte à 4 m ne passe pas forcément pour une bonne séance.','Les putts à 3 m et les putts de retour ne comptent pas.']],
- reussite:['Réussite, toutes distances',['Ta réussite sur tous tes putts, quelle que soit la distance.','30 derniers jours : ton niveau actuel.','Depuis le début : sur tous tes putts.']],
+ periode:['Période',['Période analysée : le dernier mois, les 2, 3 ou 6 derniers mois, cette année, depuis le début, ou des mois au choix.','Comparée à : la période juste avant, de même durée ; tes débuts, de même durée ; ou des mois au choix.','S’il y a moins de 200 putts au Cercle 1 dans la référence, elle remonte plus loin dans le temps ou s’allonge, sans empiéter sur la période analysée.','Depuis le début : ton niveau d’aujourd’hui, sur tes 30 derniers jours, comparé à tes débuts.','Le même choix sert dans le Coach.']],
+ reussite:['Réussite, toutes distances',['Ta réussite sur tous tes putts, quelle que soit la distance.','À gauche : la période analysée. À droite : la période de comparaison.']],
  zone:['Zone critique',['La distance où tu rentres 1 putt sur 2.','L’appli trace une courbe lissée de ta réussite selon la distance, sur toutes tes distances, et regarde où elle croise 50 %.','▲ en vert : ta zone a reculé, tu rentres 1 putt sur 2 plus loin qu’avant.','À l’Échelle, la zone critique se mesure aussi sur la seule partie jouée.']],
- volume:['Volume',['Le nombre de putts joués, sur tes 30 derniers jours et depuis le début.','Répartition entre Cercle 1 (4 à 10 m) et Cercle 2 (11 à 20 m).','Les putts à 3 m et les putts de retour ne sont pas comptés.']],
- cercle:['Cercles et barres',['Une barre par distance : ta réussite des 30 derniers jours (s’il y a moins de 20 putts sur cette période, l’appli complète avec tes putts précédents à cette distance).','Étoile à côté de la distance (7 m*) : la barre a été complétée avec des putts de plus de 30 jours.','Le trait noir : ta moyenne depuis le début. Barre au-dessus du trait : tu progresses.','<div>Couleurs des barres :<div style="display:grid;gap:2px;margin-top:4px"><span style="display:inline-flex;align-items:center;gap:8px;margin:2px 0"><i style="display:inline-block;width:14px;height:14px;border-radius:3px;background:var(--vbout)"></i>90 % et plus</span><span style="display:inline-flex;align-items:center;gap:8px;margin:2px 0"><i style="display:inline-block;width:14px;height:14px;border-radius:3px;background:var(--vclair)"></i>70 à 89 %</span><span style="display:inline-flex;align-items:center;gap:8px;margin:2px 0"><i style="display:inline-block;width:14px;height:14px;border-radius:3px;background:#9aa3a0"></i>50 à 69 %</span><span style="display:inline-flex;align-items:center;gap:8px;margin:2px 0"><i style="display:inline-block;width:14px;height:14px;border-radius:3px;background:var(--rclair)"></i>30 à 49 %</span><span style="display:inline-flex;align-items:center;gap:8px;margin:2px 0"><i style="display:inline-block;width:14px;height:14px;border-radius:3px;background:var(--out)"></i>moins de 30 %</span></div></div>','Barre entourée de pointillés : un creux, distance où tu es 10 % en dessous de ta courbe de tendance (c’est une distance à travailler).','Touche une barre pour le détail réussis / tentés.','Cercle 1 : de 4 à 10 m. Les putts à 3 m ont leur barre mais ne comptent dans aucune moyenne.']],
+ volume:['Volume',['Le nombre de putts joués sur la période analysée et sur la période de comparaison.','Répartition entre Cercle 1 (4 à 10 m) et Cercle 2 (11 à 20 m).','Les putts à 3 m et les putts de retour ne sont pas comptés.']],
+ cercle:['Cercles et barres',['Une barre par distance : ta réussite sur la période analysée (s’il y a moins de 20 putts sur cette période, l’appli complète avec tes putts précédents à cette distance).','Étoile à côté de la distance (7 m*) : la barre a été complétée avec des putts plus anciens.','Le trait noir : ta réussite sur la période de comparaison. Barre au-dessus du trait : tu progresses.','<div>Couleurs des barres :<div style="display:grid;gap:2px;margin-top:4px"><span style="display:inline-flex;align-items:center;gap:8px;margin:2px 0"><i style="display:inline-block;width:14px;height:14px;border-radius:3px;background:var(--vbout)"></i>90 % et plus</span><span style="display:inline-flex;align-items:center;gap:8px;margin:2px 0"><i style="display:inline-block;width:14px;height:14px;border-radius:3px;background:var(--vclair)"></i>70 à 89 %</span><span style="display:inline-flex;align-items:center;gap:8px;margin:2px 0"><i style="display:inline-block;width:14px;height:14px;border-radius:3px;background:#9aa3a0"></i>50 à 69 %</span><span style="display:inline-flex;align-items:center;gap:8px;margin:2px 0"><i style="display:inline-block;width:14px;height:14px;border-radius:3px;background:var(--rclair)"></i>30 à 49 %</span><span style="display:inline-flex;align-items:center;gap:8px;margin:2px 0"><i style="display:inline-block;width:14px;height:14px;border-radius:3px;background:var(--out)"></i>moins de 30 %</span></div></div>','Barre entourée de pointillés : un creux, distance où tu es 10 % en dessous de ta courbe de tendance (c’est une distance à travailler).','Touche une barre pour le détail réussis / tentés.','Cercle 1 : de 4 à 10 m. Les putts à 3 m ont leur barre mais ne comptent dans aucune moyenne.']],
  retour:['Putts de retour',['Le putt joué après un raté, au Putting golf.','Réussis et ratés : sur tes 30 derniers jours et depuis le début.','Les barres, depuis le début : pour chaque distance de ton premier putt, la part de retours réussis (vert) et ratés (rouge). Touche une barre pour le détail.','Si tu rates souvent tes retours après les longs premiers putts, joue ces premiers putts moins agressifs.','L’analyse complète est dans Jeux → Putting golf.']],
  evoc:['Évolution par cercle',['Chaque point : ta réussite sur un mois, avec tous les putts du mois.','Quatre courbes : le Cercle 1 (4 à 10 m), le Cercle 2 entier (11 à 20 m), puis le Cercle 2 coupé en deux : C2 court (11 à 15 m) et C2 long (16 à 20 m).','Touche un nom dans la légende pour mettre sa courbe en avant.','Les courbes montrent tout ton historique.']],
  evod:['Évolution par distance',['Chaque point : ta réussite à une distance sur un mois, avec tous les putts du mois.','Une courbe par distance. Choisis la zone avec les boutons : C1, C2 court ou C2 long.','Touche une distance dans la légende pour mettre sa courbe en avant.','Les courbes montrent tout ton historique.']]};
@@ -1044,28 +1065,35 @@ function vStats(){
   let h=`<div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><h2>Stats · ${esc(pname(who()))}</h2><button type="button" class="ghost" data-lex style="min-height:36px;padding:0 12px">Lexique</button></div>${sub}`;
   if(!S.length)return h+`<div class="panel empty">Aucune séance de ${esc(pname(who()))} pour l’instant.</div>`;
   if(SUB==='dist'){
-    const {by:ba,z:za}=agg(S),{by,z}=aggRecent(S);
+    /* période analysée et référence : mêmes règles que le coach (lib/periodes.js) */
+    const CP=BUDP.lire(),first=S.reduce((a,s)=>!a||s.date<a?s.date:a,''),Wp=BUDP.fenetre(CP,first),Rp=BUDP.reference(CP,Wp,first,(a,b)=>c1Plage(S,a,b)>=200);
+    const inW=s=>s.date>=Wp.from&&s.date<=Wp.to,SW=S.filter(inW),SR=Rp?S.filter(s=>s.date>=Rp.from&&s.date<=Rp.to):[];
+    const {by:ba,z:za}=agg(SR),{by,z}=aggWin(S,Wp),cW=Wp.col,cR=Rp?Rp.col:'Référence',aA=agg(S);
+    h+=`<div class="panel" id="perbox" style="margin-bottom:10px"><h3 style="margin:0 0 8px">${stH('Période','periode')}</h3>${BUDP.ctl(CP)}${Wp.debut?'':Rp?`<p class="muted small" style="margin:0">${esc(cW)}, comparés ${esc(Rp.pa)}${Rp.etendue?' : la référence a été allongée pour avoir assez de putts':''}${Rp.court?' : la référence a peu de putts, à prendre avec prudence':''}.</p>`:`<p class="muted small" style="margin:0">Pas de séance avant cette période : rien à comparer pour l’instant.</p>`}</div>`;
     {const F=formeJour(S);if(F){const df=F.ok?F.real-F.att:null;
       const st=df==null?'':Math.abs(df)<3?'<span style="color:var(--mute)">Stable</span>':`<span style="color:${df>0?'var(--vbout)':'var(--out)'}">${df>0?'▲ +':'▼ −'}${Math.abs(df)} % par rapport à tes habitudes</span>`;
       h+=`<div class="tile" style="margin-bottom:10px"><div class="l">${stH('Forme du moment','forme')}</div><div class="s" style="margin:0 0 2px">Dernière journée : ${esc(dfr(F.day))}</div>${df!=null?`<div class="two"><div><span>Réussi</span><b>${F.real} %</b></div><div><span>Attendu</span><b>${F.att} %</b></div></div><div class="fv">${st}</div>`:`<div class="two"><div><span>Réussi</span><b>${pcs(F.m,F.n)}</b><small>${F.m}/${F.n}</small></div></div><div class="s">Pas encore assez d’habitudes à ces distances pour comparer.</div>`}</div>`}}
-    {const lim=jMoins(null,RECENT_J);let n=0,m=0;for(const x of S){if(x.date<lim)break;for(const p of x.putts){if(p.b||p.d<4)continue;n+=p.n;m+=p.m}}
-     h+=`<div class="tile" style="margin-bottom:10px"><div class="l">${stH('Réussite, toutes distances','reussite')}</div><div class="two"><div><span>30 derniers jours</span><b>${n?pcs(m,n):'–'}</b><small>${n?m+'/'+n:'aucun putt'}</small></div><div><span>Depuis le début</span><b>${pcs(za.all.m,za.all.n)}</b><small>${za.all.m}/${za.all.n}</small></div></div></div>`}
+    {let n=0,m=0;for(const x of SW)for(const p of x.putts){if(p.b||p.d<4)continue;n+=p.n;m+=p.m}
+     h+=`<div class="tile" style="margin-bottom:10px"><div class="l">${stH('Réussite, toutes distances','reussite')}</div><div class="two"><div><span>${esc(cW)}</span><b>${n?pcs(m,n):'–'}</b><small>${n?m+'/'+n:'aucun putt'}</small></div><div><span>${esc(cR)}</span><b>${za.all.n?pcs(za.all.m,za.all.n):'–'}</b><small>${za.all.n?za.all.m+'/'+za.all.n:'aucun putt'}</small></div></div></div>`}
     h+=`<div class="tiles">
       ${(()=>{const q=dist50(by),qa=dist50(ba);if(!q)return'';const zf=x=>`${x.bas?'< ':x.haut?'> ':'≈ '}${fr(x.d)} m`;
         const dd=qa&&!q.bas&&!q.haut&&!qa.bas&&!qa.haut?Math.round((q.d-qa.d)*10)/10:null;
         return`<div class="tile"><div class="l">${stH('Zone critique','zone')}</div>
-        <div class="two"><div><span>30 derniers jours</span><b>${zf(q)}</b>${dd!=null&&Math.abs(dd)>=0.3?`<small style="color:${dd>0?'var(--vbout)':'var(--out)'};font-weight:600">${dd>0?'▲ +':'▼ −'}${fr(Math.abs(dd))} m</small>`:dd!=null?'<small>stable</small>':''}</div><div><span>Depuis le début</span><b>${qa?zf(qa):'–'}</b></div></div>
+        <div class="two"><div><span>${esc(cW)}</span><b>${zf(q)}</b>${dd!=null&&Math.abs(dd)>=0.3?`<small style="color:${dd>0?'var(--vbout)':'var(--out)'};font-weight:600">${dd>0?'▲ +':'▼ −'}${fr(Math.abs(dd))} m</small>`:dd!=null?'<small>stable</small>':''}</div><div><span>${esc(cR)}</span><b>${qa?zf(qa):'–'}</b></div></div>
         </div>`})()}
-      ${(()=>{const lim=jMoins(null,RECENT_J),v={n:0,c1:0,c2:0,s:0};for(const x of S){if(x.date<lim)break;v.s++;for(const p of x.putts){if(p.b||p.d<4)continue;v.n+=p.n;if(p.d<=10)v.c1+=p.n;else if(p.d<=20)v.c2+=p.n}}
-        return`<div class="tile"><div class="l">${stH('Volume','volume')}</div><div class="two"><div><span>30 derniers jours</span><b>${v.n}</b><small>${v.s} séance${v.s>1?'s':''}</small><small>C1 : ${v.c1} · C2 : ${v.c2}</small></div><div><span>Depuis le début</span><b>${za.all.n}</b><small>${S.length} séance${S.length>1?'s':''}</small><small>C1 : ${za.C1.n} · C2 : ${za.C2.n}</small></div></div></div></div>`;})()}`;
+      ${(()=>{const v=vol(SW),r=vol(SR);
+        return`<div class="tile"><div class="l">${stH('Volume','volume')}</div><div class="two"><div><span>${esc(cW)}</span><b>${v.n}</b><small>${v.s} séance${v.s>1?'s':''}</small><small>C1 : ${v.c1} · C2 : ${v.c2}</small></div><div><span>${esc(cR)}</span><b>${Rp?r.n:'–'}</b><small>${Rp?r.s+' séance'+(r.s>1?'s':''):''}</small>${Rp?`<small>C1 : ${r.c1} · C2 : ${r.c2}</small>`:''}</div></div></div></div>`;})()}`;
     const ds=Object.keys(by).map(Number).sort((a,b)=>a-b),d1=ds.filter(d=>d<=10),d2=ds.filter(d=>d>10);
     const TRc=trend(by),cxIn=(lo,hi)=>TRc?TRc.creux.filter(c=>c.d>=lo&&c.d<=hi):[],cxL=L=>{const T=L.slice().sort((x,y)=>x.d-y.d).map(c=>`${c.d} m`);return T.length?`<p class="small" style="margin:0 0 10px;color:var(--out)"><b>Creux à ${T.length>1?T.slice(0,-1).join(', ')+' et '+T[T.length-1]:T[0]}</b></p>`:''};
-    const cerc=(t,k,extra)=>`<div class="panel"><h3 style="margin:0 0 6px">${stH(t,'cercle')}</h3><div class="clg"><span>30 j</span><b>${pcs(z[k].m,z[k].n)}</b><small>${z[k].m}/${z[k].n}</small><span>Depuis le début</span><b>${pcs(za[k].m,za[k].n)}</b><small>${za[k].m}/${za[k].n}</small></div>${extra?`<p class="muted small" style="margin:4px 0 0">${extra.replace(/^<br>/,'')}</p>`:''}<div style="height:10px"></div>`;
-    const sub4=Object.keys(ba).some(d=>+d<4);
-    h+=cerc('Cercle 1 (4 à 10 m)','C1',sub4?`<br>La barre à 3 m est affichée à part : elle ne compte pas dans les moyennes.`:'')+`<div class="leg2"><div><span class="lb" style="background:var(--vbout)"></span><span style="width:auto;white-space:nowrap">Moyenne des 30 derniers jours</span></div><div><span class="lt"></span>Moyenne depuis le début</div><div><span class="lc"></span>Un creux</div>${ds.some(d=>by[d].old)?'<div><span style="text-align:center;font-weight:700;color:var(--ink)">*</span>Complété avec des putts plus anciens</div>':''}</div>`+cxL(cxIn(3,10))+vbars(by,ba,d1)+`</div>`
-      +cerc('Cercle 2 (11 à 20 m)','C2')+cxL(cxIn(11,20))+vbars(by,ba,d2)+`</div>`;
+    const cerc=(t,k,extra)=>`<div class="panel"><h3 style="margin:0 0 6px">${stH(t,'cercle')}</h3><div class="clg"><span>${esc(cW)}</span><b>${pcs(z[k].m,z[k].n)}</b><small>${z[k].m}/${z[k].n}</small><span>${esc(cR)}</span><b>${za[k].n?pcs(za[k].m,za[k].n):'–'}</b><small>${za[k].n?za[k].m+'/'+za[k].n:''}</small></div>${extra?`<p class="muted small" style="margin:4px 0 0">${extra.replace(/^<br>/,'')}</p>`:''}<div style="height:10px"></div>`;
+    const sub4=Object.keys(aA.by).some(d=>+d<4);
+    h+=cerc('Cercle 1 (4 à 10 m)','C1',sub4?`<br>La barre à 3 m est affichée à part : elle ne compte pas dans les moyennes.`:'')+`<div class="leg2"><div><span class="lb" style="background:var(--vbout)"></span><span style="width:auto;white-space:nowrap">${esc(cW)}</span></div>${Rp?`<div><span class="lt"></span>${esc(cR)}</div>`:''}<div><span class="lc"></span>Un creux</div>${ds.some(d=>by[d].old)?'<div><span style="text-align:center;font-weight:700;color:var(--ink)">*</span>Complété avec des putts plus anciens</div>':''}</div>`+cxL(cxIn(3,10))+vbars(by,ba,d1,cW,cR)+`</div>`
+      +cerc('Cercle 2 (11 à 20 m)','C2')+cxL(cxIn(11,20))+vbars(by,ba,d2,cW,cR)+`</div>`;
     h+=`<h3 style="margin:22px 0 8px">Évolution, mois par mois</h3>`;
-    const SS=S.slice().reverse(),months=[...new Set(SS.map(s=>s.date.slice(0,7)))].sort();
+    const SS=S.slice().reverse(),allM=[...new Set(SS.map(s=>s.date.slice(0,7)))].sort(),months=allM.filter(inEvo);
+    h+=perCtl(allM);
+    if(!months.length)h+=`<div class="panel empty">Aucune séance sur cette période.</div>`;
+    if(months.length){
     {
     const lab=months.map(m=>MOIS[+m.slice(5)-1]+' '+m.slice(2,4)),mon=months.map(m=>agg(SS.filter(s=>s.date.startsWith(m))));
     {const rg=(a,lo,hi)=>{let n=0,m=0;for(const d in a.by)if(+d>=lo&&+d<=hi){n+=a.by[d].n;m+=a.by[d].m}return pc(m,n)};
@@ -1074,10 +1102,10 @@ function vStats(){
     /* une courbe par distance, regroupées par cercle (choix avec les boutons) */
     let EZ=BUD.read('putt-evo-z','c1');const ZS={c1:['C1',d=>d>3&&d<=10],c2:['C2 court',d=>d>10&&d<=15],c2l:['C2 long',d=>d>15]};if(!ZS[EZ])EZ='c1';
     const PAL=['#e8892c','#e05a5a','#c94f8f','#8a5ab0','#5468c9','#2f9e8f','#6a9c3a'];
-    const dz=[...new Set(SS.flatMap(s=>s.putts.map(p=>p.d)))].filter(ZS[EZ][1]).sort((a,b)=>a-b);
+    const dz=[...new Set(SS.filter(s=>inEvo(s.date.slice(0,7))).flatMap(s=>s.putts.map(p=>p.d)))].filter(ZS[EZ][1]).sort((a,b)=>a-b);
     h+=`<div class="panel"><h3>${stH('Par distance','evod')}</h3><div class="chips" style="margin:0 0 8px">${Object.entries(ZS).map(([k,v])=>`<button type="button" data-ez="${k}" aria-pressed="${EZ===k}">${v[0]}</button>`).join('')}</div>
       ${dz.length?lineChart(dz.map((d,i)=>({n:d+' m',c:PAL[i%PAL.length],v:mon.map(a=>a.by[d]?pc(a.by[d].m,a.by[d].n):null)})),{labels:lab}):'<p class="muted small">Aucun putt dans cette zone sur la période.</p>'}</div>`;
-    }
+    }}
     {const RT=S.filter(s=>s.type==='retour');if(RT.length)h+=rtSimple(RT)}
   }
   if(SUB==='jeux')h+=vJeux(S);
@@ -1093,6 +1121,14 @@ function bindStats(){
   const gb=$('#gjBack');if(gb)gb.onclick=()=>{GJ=null;BUD.write('putt-stats-jeu',null);render()};
   document.querySelectorAll('[data-sub]').forEach(b=>b.onclick=()=>{SUB=b.dataset.sub;BUD.write('putt-stats',SUB);render()});
   document.querySelectorAll('[data-ez]').forEach(b=>b.onclick=()=>{BUD.write('putt-evo-z',b.dataset.ez);render()});
+  /* période des évolutions */
+  const setP=o=>{let P=Object.assign(evoPer(),o);if(P.f&&P.t&&P.f>P.t)P={f:P.t,t:P.f};BUD.write('putt-evo-per',P);render()};
+  document.querySelectorAll('[data-epf]').forEach(x=>x.onchange=()=>setP({f:x.value}));
+  document.querySelectorAll('[data-ept]').forEach(x=>x.onchange=()=>setP({t:x.value}));
+  document.querySelectorAll('[data-epx]').forEach(x=>x.onclick=()=>setP({f:'',t:''}));
+  /* graphiques défilants : on montre les derniers mois */
+  document.querySelectorAll('.chsc').forEach(x=>{x.scrollLeft=x.scrollWidth});
+  const pb=document.getElementById('perbox');if(pb)BUDP.lier(pb,render);
 }
 
 /* ================= séances + joueurs ================= */
