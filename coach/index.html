@@ -147,14 +147,13 @@ function niveau(S,ref){const lim=jMoins(ref,J),by={};
   for(const s of S){if(s.date>ref)continue;const inW=s.date>lim;for(const p of s.putts.slice().reverse()){if(p.b||p.k==='retour')continue;const d=p.d;by[d]=by[d]||{n:0,m:0};if(!inW&&by[d].n>=20)continue;by[d].n+=p.n;by[d].m+=p.m}}
   const z={C1:{n:0,m:0},C2:{n:0,m:0}};for(const d in by){const Z=zone(+d);if(z[Z]){z[Z].n+=by[d].n;z[Z].m+=by[d].m}}
   return{by,z,tr:trend(by)}}
-/* Cercle 1 à distances égales : moyenne des réussites par mètre (4 à 10 m) présentes des deux côtés avec 15 putts ou plus.
+/* Cercle 1 à distances égales : tes putts de la période comparés à ce que la référence aurait donné aux mêmes distances.
    Évite qu'un changement de distances travaillées (plus de putts longs, par exemple) masque une progression. */
 function c1E(X,R){if(!X||!R)return null;const ga=pc(X.z.C1.m,X.z.C1.n),gb=pc(R.z.C1.m,R.z.C1.n),ds=[];
-  for(let d=4;d<=10;d++){const x=X.by[d],r=R.by[d];if(x&&r&&x.n>=15&&r.n>=15)ds.push(d)}
   const lg=B=>{let l=0,n=0;for(let d=4;d<=10;d++){const x=B.by[d];if(!x)continue;n+=x.n;if(d>=7)l+=x.n}return n?l/n:0},dl=Math.round((lg(X)-lg(R))*100);
-  if(ds.length<3)return{a:ga,b:gb,eq:false,ga,gb,dl};
-  const av=B=>Math.round(ds.reduce((t,d)=>t+B.by[d].m/B.by[d].n,0)*100/ds.length);
-  return{a:av(X),b:av(R),eq:true,ga,gb,dl,ds}}
+  /* même méthode que Putt Training (lib/periodes.js) : tes putts aux distances jouées, contre ce que la référence aurait donné à ces distances */
+  const T=BUDP.attendu(X.by,R.by,4,10,15);if(!T)return{a:ga,b:gb,eq:false,ga,gb,dl};
+  return{a:T.reel,b:T.att,eq:true,ga,gb,dl,ds:T.ds}}
 /* ligne « En bref » du Cercle 1 : niveau actuel, évolution jugée à distances égales */
 function c1Brief(E,c1,quand,pre,now){now=now||'aujourd’hui';pre=pre||'Cercle\u00a01';if(!E)return['flat','•',`${pre} : ${c1}\u00a0%.`];const d=E.a-E.b,eg=E.eq?' à distances égales':'';
   if(Math.abs(d)<3)return['flat','=',`${pre} : ${c1}\u00a0%, stable${eg} ${quand==='mois'?(CR?'par rapport '+CR.pa:'en 30 jours'):'depuis tes débuts'}.`];
@@ -258,7 +257,7 @@ function bilanHTML(A,nom){
   let h=`<div class="card">${hd('bref','En bref')}<ul class="brief">${B.map(([c,i,t])=>`<li><i class="${c}">${i}</i><span>${t}</span></li>`).join('')}</ul></div>`;
 
   h+=`<div class="sec">Entraînement</div>`;
-  h+=`<div class="card">${hd('volume','Volume')}<div class="two"><div><small>${A.R?A.R.col:'Avant'}</small><b>${A.R?v.p.n:'–'}</b><small>${A.R?nb(v.p.s,'séance'):'pas de données'}</small></div><div><small>${A.W.col}</small><b>${v.r.n}</b><small>${nb(v.r.s,'séance')}</small></div></div>
+  h+=`<div class="card">${hd('volume','Volume')}<div class="two"><div><small>${A.R?A.R.col:'Avant'}</small><b>${A.R?v.p.n:'–'}</b><small>${A.R?nb(v.p.j,'jour')+' · '+nb(v.p.s,'partie'):'pas de données'}</small></div><div><small>${A.W.col}</small><b>${v.r.n}</b><small>${nb(v.r.j,'jour')} · ${nb(v.r.s,'partie')}</small></div></div>
     ${kv('Jours d’entraînement',`${v.r.j}${A.R&&!parM?evo(v.r.j,v.p.j,'',1):''}`)}${kv('Putts au C1',`${v.r.c1}`)}${kv('Putts au C2',`${v.r.c2}`)}</div>`;
 
   h+=`<div class="sec">Niveau</div>`;
@@ -699,7 +698,7 @@ function analyseDebut(all){const T=today(),L1=jMoins(T,J),S=all.filter(s=>s.date
   const A={nS:S.length};if(!S.length)return A;
   A.first=S[0].date;const RF=BUDP.reference({...CP,per:'debut'},BUDP.fenetre({...CP,per:'debut'},A.first),A.first,(a,b)=>c1Plage(S,a,b)>=200),F=RF?S.filter(s=>dans(s.date,RF)):[],R=S.filter(s=>s.date>L1);A.RF=RF;
   A.tot=tot(S);A.jours=jours(S);
-  const zF=parDist(F);A.F={z:zF.z,tr:trend(zF.by),by:zF.by,n:tot(F)};A.now=niveau(S,T);A.recentOk=R.length>0;
+  const zF=parDist(F);A.F={z:zF.z,tr:trend(zF.by),by:zF.by,n:tot(F)};A.now=niveauW(S,BUDP.fenetre({...CP,per:'debut'},A.first));A.recentOk=R.length>0;
   A.memePeriode=!RF||!F.length;/* tout a commencé il y a moins de 30 jours */
   /* mois par mois */
   const mo=new Map();for(const s of S){const m=s.date.slice(0,7);if(!mo.has(m))mo.set(m,[]);mo.get(m).push(s)}
@@ -714,7 +713,7 @@ function analyseDebut(all){const T=today(),L1=jMoins(T,J),S=all.filter(s=>s.date
   return A}
 Object.assign(INFO,{
   dbref:['En bref',['Ce qui a changé depuis ta première séance.','Le détail est dans les tuiles suivantes.']],
-  chemin:['Le chemin parcouru',['Ton niveau d’aujourd’hui, comparé à tes débuts.','Aujourd’hui : tes 30 derniers jours, complétés par tes putts plus anciens s’il y en a moins de 20 à une distance, comme dans les stats de Putt Training.','Tes débuts : les 30 jours qui suivent ta première séance, prolongés s’ils ont moins de 200 putts au Cercle 1.','Cercle 1 à distances égales : la réussite moyenne de chaque mètre joué dans les deux périodes. Si tu t’entraînes aujourd’hui plus souvent loin, ton pourcentage global baisse sans que ton niveau baisse : cette ligne corrige cet effet.']],
+  chemin:['Le chemin parcouru',['Ton niveau d’aujourd’hui, comparé à tes débuts.','Aujourd’hui : tes 30 derniers jours, complétés par tes putts plus anciens s’il y en a moins de 20 à une distance, comme dans les stats de Putt Training.','Tes débuts : les 30 jours qui suivent ta première séance, prolongés s’ils ont moins de 200 putts au Cercle 1.','Cercle 1 à distances égales : tes putts d’aujourd’hui, aux distances où tu les as joués, comparés à ce que ta réussite de tes débuts aurait donné à ces mêmes distances. Si tu t’entraînes aujourd’hui plus souvent loin, ton pourcentage global baisse sans que ton niveau baisse : cette ligne corrige cet effet.']],
   pmois:['Mois par mois',['Chaque mois : le nombre de putts joués, et ta réussite au Cercle 1 et au Cercle 2.','Les putts de 3 m ne comptent dans aucun cercle.']],
   pdist:['Tes distances',['Pour chaque distance, ta réussite d’aujourd’hui comparée à tes débuts.','Une distance n’apparaît que si elle a au moins 15 putts dans chaque période.','Elle progresse ou recule à partir de 8 % d’écart.']],
   ppress:['Sous pression',['JYLY : la moyenne de tes premières parties, comparée à celle de tes dernières.','Jusqu’à 3 parties de chaque côté.']]});
@@ -722,7 +721,7 @@ function bilanDebutHTML(A,nom){
   if(!A.nS)return`<div class="card"><p class="empty">Aucune séance de Putt Training pour ${esc(nom)} sur cet appareil.</p></div>`;
   const c1=pc(A.now.z.C1.m,A.now.z.C1.n),c2=pc(A.now.z.C2.m,A.now.z.C2.n),c1f=pc(A.F.z.C1.m,A.F.z.C1.n),c2f=pc(A.F.z.C2.m,A.F.z.C2.n);
   const zt=t=>!t?null:t.bas?'moins de '+m_(t.d):t.haut?'plus de '+m_(t.d):'≈'+NB+m_(t.d),zv=t=>t&&!t.bas&&!t.haut?t.d:null,zn=zv(A.now.tr),zf=zv(A.F.tr);
-  const dt=A.first.split('-').reverse().join('/'),B=[['flat','•',`Depuis le ${dt} : ${nb(A.nS,'séance')}, ${nb(A.tot,'putt')}.`]];
+  const dt=A.first.split('-').reverse().join('/'),B=[['flat','•',`Depuis le ${dt} : ${nb(A.jours,'jour')} d’entraînement, ${nb(A.nS,'partie')}, ${nb(A.tot,'putt')}.`]];
   const EF=!A.memePeriode?c1E(A.now,A.F):null;
   if(EF&&c1!=null)B.push(c1Brief(EF,c1,'debut'));
   if(!A.memePeriode&&zn!=null&&zf!=null&&Math.abs(zn-zf)>=0.3)B.push([zn>zf?'up':'down',zn>zf?'▲':'▼',`Zone critique : de ${m_(zf)} à ${m_(zn)}.`]);
@@ -730,7 +729,7 @@ function bilanDebutHTML(A,nom){
   let h=`<div class="sec" style="margin-top:0">Putt Training · depuis le début</div><div class="card">${hd('dbref','En bref')}<ul class="brief">${B.map(([c,i,t])=>`<li><i class="${c}">${i}</i><span>${t}</span></li>`).join('')}</ul></div>`;
   if(A.memePeriode)h+=`<div class="card"><p class="empty">Tu t’entraînes depuis moins de 30 jours : l’évolution depuis le début viendra avec le temps. Choisis « Le dernier mois » pour ton bilan actuel.</p></div>`;
   else h+=`<div class="card">${hd('chemin','Le chemin parcouru')}<div class="two"><div><small>Tes débuts</small><b>${c1f!=null?c1f+NB+'%':'–'}</b><small>au Cercle${NB}1</small></div><div><small>Aujourd’hui</small><b>${c1!=null?c1+NB+'%':'–'}</b><small>au Cercle${NB}1</small></div></div>
-    ${EF&&EF.eq?kv('Cercle 1 à distances égales',`${EF.a}${NB}%${evo(EF.a,EF.b,'%',3)}`)+`<p class="muted small" style="margin:-2px 0 6px">Tes débuts : ${EF.b}${NB}%, sur les mêmes distances : ${EF.ds.map(d=>d).join(', ')}${NB}m.${c1Mix(EF)?' '+c1Mix(EF):''}</p>`:''}
+    ${EF&&EF.eq?kv('Cercle 1 à distances égales',`${EF.a}${NB}%${evo(EF.a,EF.b,'%',3)}`)+`<p class="muted small" style="margin:-2px 0 6px">Aux mêmes distances, tes débuts auraient donné ${EF.b}${NB}%.${c1Mix(EF)?' '+c1Mix(EF):''}</p>`:''}
     ${kv('Cercle 2 <small>11 à 20 m</small>',`${c2!=null?c2+NB+'%':'–'}${evo(c2,c2f,'%',3)}`)}${kv('Zone critique',`${zt(A.now.tr)||'–'}${zn!=null&&zf!=null?evo(zn,zf,'m',0.3):''}`)}
     <p class="muted small" style="margin:8px 0 0">Tes débuts : C2 ${c2f!=null?c2f+NB+'%':'–'} · zone critique ${zt(A.F.tr)||'–'}</p></div>`;
   if(A.mois.length>1)h+=`<div class="card">${hd('pmois','Mois par mois')}<table class="tbl"><thead><tr><th>Mois</th><th>Putts</th><th>C1</th><th>C2</th></tr></thead><tbody>${A.mois.map(x=>`<tr><td>${moisN(x.m)}</td><td>${x.n}</td><td>${x.c1!=null?x.c1+NB+'%':'–'}</td><td>${x.c2!=null?x.c2+NB+'%':'–'}</td></tr>`).join('')}</tbody></table></div>`;
@@ -787,7 +786,7 @@ function motPutt(A,per){if(!A||!A.nS)return[];const P=[],c1=pc(A.now.z.C1.m,A.no
   if(per==='mois'){const v=A.vol,qd=cap(A.W.per==='1m'?'ce mois-ci':A.W.lblS);P.push(v.r.n*A.kj<150?`${qd}, tu t’es peu entraîné : ${nb(v.r.n,'putt')} sur ${nb(v.r.j,'jour')}.`:v.p.n&&v.r.n>v.p.n*1.15&&A.R&&!A.R.etendue?`Tu t’es bien entraîné ${A.W.per==='1m'?'ce mois-ci':A.W.lblS} : ${nb(v.r.n,'putt')}, plus ${avQ()}.`:`${qd}, tu as joué ${nb(v.r.n,'putt')} sur ${nb(v.r.j,'jour')}.`);
     const E=A.avOk?c1E(A.now,A.av):null,eg=E&&E.eq?', à distances égales':'';if(c1!=null)P.push(!E||Math.abs(E.a-E.b)<3?`Au Cercle${NB}1, tu tiens ton niveau : ${c1}${NB}%.`:E.a>E.b?`Ton Cercle${NB}1 monte : ${E.a}${NB}% contre ${E.b}${NB}% ${av30()}${eg}.`:`Ton Cercle${NB}1 baisse un peu : ${E.a}${NB}% contre ${E.b}${NB}% ${av30()}${eg}.`);
     if(A.monte&&A.monte[0])P.push(`Belle progression à ${m_(A.monte[0].d)} : ${A.monte[0].p}${NB}%.`)}
-  else{P.push(`Depuis le ${A.first.split('-').reverse().join('/')}, tu as joué ${nb(A.tot,'putt')} en ${nb(A.nS,'séance')}.`);
+  else{P.push(`Depuis le ${A.first.split('-').reverse().join('/')}, tu as joué ${nb(A.tot,'putt')} sur ${nb(A.jours,'jour')} d’entraînement.`);
     const E=!A.memePeriode?c1E(A.now,A.F):null,eg=E&&E.eq?', à distances égales':'';if(E&&c1!=null){P.push(E.a-E.b>=3?`Le travail paie : ton Cercle${NB}1 est passé de ${E.b} à ${E.a}${NB}%${eg}.`:E.b-E.a>=3?`Ton Cercle${NB}1 a baissé depuis tes débuts : de ${E.b} à ${E.a}${NB}%${eg}.`:`Ton Cercle${NB}1 n’a pas encore bougé depuis tes débuts : ${c1}${NB}%.`);const x=c1Mix(E);if(x)P.push(x)}}
   if(c2!=null)P.push(c2>=40?`Au Cercle${NB}2, ${c2}${NB}% : c’est solide.`:`Au Cercle${NB}2, ${c2}${NB}% : il y a de la marge.`);
   if(A.conseils&&A.conseils.length)P.push(`Ta priorité : ${low(A.conseils[0].t)}.`);
@@ -815,12 +814,12 @@ function texteIA(kind,per,Ap,Ac){const L=[],per_=per==='mois'?((IA&&(IA.Ap||IA.A
   L.push('');L.push(`PÉRIODE ANALYSÉE : ${per_}.`);
   if(Ap&&Ap.nS&&kind!=='carnet'){const c1=pc(Ap.now.z.C1.m,Ap.now.z.C1.n),c2=pc(Ap.now.z.C2.m,Ap.now.z.C2.n),t=Ap.now.tr;
     L.push('');L.push('ENTRAÎNEMENT AU PUTT');
-    if(per==='mois'){const v=Ap.vol;L.push(`- Volume : ${v.r.n} putts en ${v.r.s} séances sur ${v.r.j} jours (${Ap.R?Ap.R.en:'avant'} : ${v.p.n} putts).`);
+    if(per==='mois'){const v=Ap.vol;L.push(`- Volume : ${v.r.n} putts en ${v.r.s} parties sur ${v.r.j} jours (${Ap.R?Ap.R.en:'avant'} : ${v.p.n} putts).`);
       L.push(`- Réussite actuelle : Cercle 1 ${c1??'–'} %, Cercle 2 ${c2??'–'} % ; ${av30()} : C1 ${Ap.avOk?pc(Ap.av.z.C1.m,Ap.av.z.C1.n):'–'} %, C2 ${Ap.avOk?pc(Ap.av.z.C2.m,Ap.av.z.C2.n):'–'} %.`);
       if(Ap.monte.length)L.push(`- Distances en progrès : ${Ap.monte.map(x=>`${x.d} m (${x.q} → ${x.p} %)`).join(', ')}.`);
       if(Ap.baisse.length)L.push(`- Distances en recul : ${Ap.baisse.map(x=>`${x.d} m (${x.q} → ${x.p} %)`).join(', ')}.`);
       const j=Ap.jyly.jyly1;if(j)L.push(`- JYLY Cercle 1 : moyenne des 3 dernières ${j.moy}/1000${j.moyAv!=null?`, 3 d’avant ${j.moyAv}`:''}.`)}
-    else{L.push(`- Depuis le ${Ap.first} : ${Ap.nS} séances, ${Ap.tot} putts.`);L.push(`- Mois par mois (putts, C1, C2) : ${Ap.mois.map(x=>`${moisN(x.m)} ${x.n} putts, ${x.c1??'–'} %, ${x.c2??'–'} %`).join(' ; ')}.`);
+    else{L.push(`- Depuis le ${Ap.first} : ${Ap.jours} jours d’entraînement, ${Ap.nS} parties, ${Ap.tot} putts.`);L.push(`- Mois par mois (putts, C1, C2) : ${Ap.mois.map(x=>`${moisN(x.m)} ${x.n} putts, ${x.c1??'–'} %, ${x.c2??'–'} %`).join(' ; ')}.`);
       if(!Ap.memePeriode)L.push(`- Débuts : C1 ${pc(Ap.F.z.C1.m,Ap.F.z.C1.n)??'–'} %, C2 ${pc(Ap.F.z.C2.m,Ap.F.z.C2.n)??'–'} %. Aujourd’hui : C1 ${c1??'–'} %, C2 ${c2??'–'} %.`)}
     if(t)L.push(`- Zone critique : ${t.bas?'moins de ':t.haut?'plus de ':'environ '}${fr(t.d)} m.${t.creux&&t.creux.length?` Creux (réussite nettement sous la tendance) : ${t.creux.map(x=>`${x.d} m à ${x.p} %`).join(', ')}.`:''}`)}
   if(Ac&&Ac.n&&kind!=='putt'){L.push('');L.push(`RONDES (carnet, ${Ac.lblS})`);
