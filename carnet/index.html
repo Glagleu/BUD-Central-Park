@@ -225,6 +225,16 @@ function parts(){ // every participation, with validity
   return out.sort((a,b)=>(a.r.date+(a.r.time||'')).localeCompare(b.r.date+(b.r.time||'')));
 }
 const roundsSorted=()=>[...S.rounds].sort((a,b)=>(b.date+(b.time||'')).localeCompare(a.date+(a.time||'')));
+/* Trous communs du Sailhet : un même trou (même départ, même panier) peut appartenir à plusieurs parcours.
+   Tigre 1 à 4 = Chaton 1 à 4 ; Tigre 15 à 18 = Chaton 5, 6, 7 et 12 ; Tigrou = Tigre 1 à 7 puis 14 à 18. */
+const nomC=c=>{const n=String(c&&c.name||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();return n.startsWith('tigrou')?'tigrou':n.startsWith('tigre')?'tigre':n.startsWith('chaton')?'chaton':''};
+const TROUS={chaton:Array.from({length:12},(_,i)=>'C'+(i+1)),tigre:['C1','C2','C3','C4','T5','T6','T7','T8','T9','T10','T11','T12','T13','T14','C5','C6','C7','C12'],tigrou:['C1','C2','C3','C4','T5','T6','T7','T14','C5','C6','C7','C12']};
+function trouId(c,i){const L=TROUS[nomC(c)];return L&&L.length===c.holes.length?L[i]:null}
+/* tous les passages d'un même trou, sur tous les parcours, à par égal */
+function memeTrou(list,c,i){const id=trouId(c,i);if(!id)return null;const par=+c.holes[i].par,autres=[];
+  for(const cc of S.courses){if(cc.id===c.id)continue;const k=(TROUS[nomC(cc)]||[]).indexOf(id);if(k>=0&&cc.holes.length===(TROUS[nomC(cc)]||[]).length&&+cc.holes[k].par===par)autres.push({c:cc,i:k})}
+  if(!autres.length)return null;const v=[];for(const p of list){if(p.c.id===c.id)v.push(p.scores[i]-par);else{const o=autres.find(a=>a.c.id===p.c.id);if(o)v.push(p.scores[o.i]-par)}}
+  return{autres,n:v.length,dev:v.length?mean(v):null}}
 function holeStats(list,c){ // list of valid parts on course c
   return c.holes.map((h,i)=>{const v=list.map(p=>p.scores[i]);const P=+h.par;
     return{i,par:P,dist:h.dist,n:v.length,avg:mean(v),dev:mean(v)-P,sd:sd(v),rec:v.length?Math.min(...v):null,
@@ -719,7 +729,11 @@ function cmatch(v,id){const L=cIds(v);return !L||L.includes(id)}
 function csingle(v){return v&&!v.startsWith('m:')?course(v):null}
 function cname(v){const L=cIds(v);return L?L.map(id=>course(id)?.name||'?').join(' + '):'tous les parcours'}
 function cnorm(v,noExcl,avail){const L=cIds(v);if(!L)return'';const k=L.filter(id=>{const c=course(id);return c&&!(noExcl&&c.excluded)&&(!avail||avail.has(id))});return !k.length?'':k.length===1?k[0]:'m:'+k.join(',')}
-function cOpts(v,list,allLab){const multi=v&&v.startsWith('m:');return opt('',allLab,v)+list.map(c=>opt(c.id,c.name,v)).join('')+(multi?opt(v,cname(v),v):'')+(list.length>2?opt('__multi','Plusieurs parcours…',''):'')}
+/* allLab === null : un seul parcours à la fois, sans « Tous les parcours » ni « Plusieurs parcours » (on ne mélange pas les parcours) */
+function cOpts(v,list,allLab){if(allLab===null)return list.map(c=>opt(c.id,c.name,v)).join('');const multi=v&&v.startsWith('m:');return opt('',allLab,v)+list.map(c=>opt(c.id,c.name,v)).join('')+(multi?opt(v,cname(v),v):'')+(list.length>2?opt('__multi','Plusieurs parcours…',''):'')}
+/* Stats et Duel : toujours un seul parcours. S'il n'y en a pas de choisi, le plus joué sur la période. */
+const NOMIX=()=>['stats','comparaison'].includes(route());
+function unParcours(F,L){if(csingle(F.course)&&L.some(p=>p.c.id===F.course))return;const n={};for(const p of L)n[p.c.id]=(n[p.c.id]||0)+1;F.course=Object.keys(n).sort((a,b)=>n[b]-n[a])[0]||''}
 function pickCourses(list){const F=S.f,cur=new Set(cIds(F.course)||[]),ov=document.createElement('div');
   ov.style.cssText='position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;padding:16px';
   ov.innerHTML=`<div class="panel" role="dialog" aria-label="Choisir plusieurs parcours" style="max-width:360px;width:100%;margin:0"><h3 style="margin-top:0">Choisir plusieurs parcours</h3>${list.map(c=>`<label style="display:flex;gap:10px;align-items:center;min-height:44px"><input type="checkbox" value="${esc(c.id)}"${cur.has(c.id)?' checked':''} style="width:20px;height:20px;flex:none"> ${courseChip(c)}</label>`).join('')}<p class="small muted" data-pkmsg style="min-height:1.2em"></p><div class="row"><button class="primary" data-pkok>Valider</button><button data-pkno>Annuler</button></div></div>`;
@@ -796,7 +810,7 @@ const tile=(k,v,s='')=>`<div class="tile"><div class="k">${k}</div><div class="v
 function distBar(d){const segs=[['eagle','Eagle ou mieux'],['birdie','Birdie'],['par','Par'],['bogey','Bogey'],['double','Double bogey'],['triple','+3 et plus']];
   if(!d.n)return'';return`<div class="dist" role="img" aria-label="Répartition des scores">${segs.filter(([k])=>d[k]).map(([k,l])=>`<div class="s-${k}" style="flex:${d[k]}" data-tip="${l} : ${d[k]}/${d.n} (${pct(d[k],d.n)})"></div>`).join('')}</div>
   <div class="dl">${segs.map(([k,l])=>`<span><span class="dot s-${k}" style="border-radius:3px"></span> ${l} <b>${d[k]}</b>/${d.n} <span class="muted">(${pct(d[k],d.n)})</span></span>`).join('')}</div>`}
-const fSel=(k,lab)=>{const F=S.f,A=S.avail;const o=k==='player'?optL('','Tous les joueurs',F.player)+playersByUse().filter(p=>!p.excluded&&(!A||A.p.has(p.id))).map(p=>opt(p.id,p.name,F.player)).join(''):cOpts(F.course,S.courses.filter(c=>!A||A.c.has(c.id)),'Tous les parcours');
+const fSel=(k,lab)=>{const F=S.f,A=S.avail;const o=k==='player'?optL('','Tous les joueurs',F.player)+playersByUse().filter(p=>!p.excluded&&(!A||A.p.has(p.id))).map(p=>opt(p.id,p.name,F.player)).join(''):cOpts(F.course,S.courses.filter(c=>!A||A.c.has(c.id)),NOMIX()?null:'Tous les parcours');
   return`<select data-f="${k}" aria-label="${lab}" style="min-height:38px;padding:6px 8px;font-size:15px">${o}</select>`};
 const tieGroups=list=>{const g=[];for(const x of list){const k=sg(x.dev),l=g[g.length-1];if(l&&l.k===k)l.h.push(x);else g.push({k,h:[x]})}g.forEach(o=>o.h.sort((a,b)=>a.i-b.i));return g};
 const bwSplit=r=>{const G=tieGroups(r),nb=Math.min(3,Math.ceil(G.length/2)),nw=Math.min(3,G.length-nb);return[G.slice(0,nb),G.slice(G.length-nw).reverse()]};
@@ -834,7 +848,7 @@ const periodLine=(all,win)=>{const wr=[...new Set(all.map(p=>p.r))].sort((a,b)=>
 function statsFilters(allV){const F=S.f,sp=F.sp,A=S.avail;
   return`<div class="row" style="margin-bottom:14px">
   <label class="f">Joueur<select id="fp">${opt('','Tous les joueurs',F.player)}${playersByUse().filter(p=>!p.excluded&&(!A||A.p.has(p.id))).map(p=>opt(p.id,p.name,F.player)).join('')}</select></label>
-  <label class="f">Parcours<select id="fc">${cOpts(F.course,S.courses.filter(c=>!A||A.c.has(c.id)),'Tous les parcours')}</select></label>
+  <label class="f">Parcours<select id="fc">${cOpts(F.course,S.courses.filter(c=>!A||A.c.has(c.id)),NOMIX()?null:'Tous les parcours')}</select></label>
   ${periodCtl(allV)}</div>`}
 function bindStatsFilters(){const F=S.f;$('#fp').onchange=e=>{F.player=e.target.value;render()};$('#fc').onchange=e=>{F.course=e.target.value;render()};bindPeriod()}
 function wxOf(r){const w=r.weather||'';const t=r.temp??(w.match(/(-?\d+)\s?°/)||[])[1],v=r.wind??((w.match(/(\d+(?:[.,]\d+)?)\s?m\/s/)||[])[1]||'').replace(',','.');
@@ -845,7 +859,7 @@ function vStats(){
   const allV=parts().filter(p=>p.valid);
   let win=statsWindow(allV),all=allV.filter(p=>inWin(p,win));
   if(F.player&&!all.some(p=>p.pid===F.player)){F.player='';win=statsWindow(allV);all=allV.filter(p=>inWin(p,win))}
-  F.course=cnorm(F.course,true,new Set(all.map(p=>p.c.id)));
+  F.course=cnorm(F.course,true,new Set(all.map(p=>p.c.id)));unParcours(F,all.filter(p=>!p.c.excluded));
   S.avail={p:new Set(all.map(p=>p.pid)),c:new Set(all.map(p=>p.c.id))};
   /* stats « tous les joueurs » : comme pour le classement, seuls les joueurs ayant au moins N rondes comptent (sauf si on demande tout le monde) */
   const MRs=S.cfg.minRounds||3;let L=all,excl=[];
@@ -855,7 +869,7 @@ function vStats(){
     if(!F.tous&&elig.size)L=all.filter(p=>elig.has(p.pid));else if(!elig.size)excl=[]}
   const LC=F.course?L.filter(p=>cmatch(F.course,p.c.id)):L;
   const c=csingle(F.course);const rounds=new Set(LC.map(p=>p.r.id));
-  let h=`<h2>Statistiques</h2>${statsFilters(allV)}`;
+  let h=`<h2>Statistiques</h2>${statsFilters(allV)}<p class="small muted" style="margin:-8px 0 12px">Les statistiques se lisent parcours par parcours : un score au Tigre ne se compare qu’à des scores au Tigre. Le tableau « Par parcours » les met côte à côte.</p>`;
   h+=periodLine(all,win);
   if(!all.length){$('#view').innerHTML=h+`<div class="panel">Aucune ronde valide sur cette période.</div>`;bindStatsFilters();return}
   const tousNote=!excl.length?'':F.tous?`<p class="small muted" style="margin:-6px 0 10px">Tous les joueurs sont pris en compte, y compris ceux qui ont moins de ${MRs} ronde${MRs>1?'s':''}. <a href="#stats" data-tous="0">Revenir au calcul habituel</a></p>`
@@ -881,7 +895,7 @@ function vStats(){
     const heat=dv=>{const t=Math.max(-1,Math.min(1,dv/1.2));return t<0?`color-mix(in srgb,var(--birdie) ${Math.round(-t*55)}%,transparent)`:`color-mix(in srgb,var(--double) ${Math.round(t*50)}%,transparent)`};
     h+=`<div class="panel" data-pn="tt"><div class="rhead" style="margin-bottom:8px">${tHead('Trou par trou','course','player')}<div class="bw"><span class="bwg good"><span class="bwl">Meilleurs</span>${bwSplit(ranked)[0].map(hcChip).join('')}</span><span class="bwg bad"><span class="bwl">Pires</span>${bwSplit(ranked)[1].map(hcChip).join('')}</span></div></div>
     <div class="scroll"><table class="cmp"><thead><tr><th class="c">Trou</th><th class="c">Par</th><th class="c">Dist.</th><th class="c">Moyenne</th><th class="c">Écart</th><th class="c">Record</th>${F.player?'<th class="c">Régularité</th>':''}<th class="c">Aces</th><th class="c">Birdie ou mieux</th><th class="c">Par</th><th class="c">Bogey</th><th class="c">Double</th><th class="c">+3 et plus</th></tr></thead><tbody>
-    ${hs.map(x=>`<tr><td class="c"><b>T${x.i+1}</b></td><td class="c">${x.par}</td><td class="c muted">${x.dist?x.dist+' m':''}</td><td class="c">${x.n?f2(x.avg):'–'}</td><td class="c" style="background:${heat(x.dev)};font-weight:600">${x.n?sg(x.dev):'–'}</td><td class="c">${x.rec??'–'}</td>${F.player?`<td class="c">${isNaN(x.sd)?'–':f2(x.sd)}</td>`:''}<td class="c">${x.ace||''}</td><td class="c">${pct(x.under,x.n)}</td><td class="c">${pct(x.par0,x.n)}</td><td class="c">${pct(x.bog,x.n)}</td><td class="c">${pct(x.dbl,x.n)}</td><td class="c">${pct(x.tri,x.n)}</td></tr>`).join('')}
+    ${hs.map(x=>`<tr><td class="c"><b>T${x.i+1}</b></td><td class="c">${x.par}</td><td class="c muted">${x.dist?x.dist+' m':''}</td><td class="c">${x.n?f2(x.avg):'–'}</td><td class="c" style="background:${heat(x.dev)};font-weight:600">${x.n?sg(x.dev):'–'}</td><td class="c">${x.rec??'–'}</td>${F.player?`<td class="c">${isNaN(x.sd)?'–':f2(x.sd)}</td>`:''}<td class="c">${x.ace||''}</td><td class="c">${pct(x.under,x.n)}</td><td class="c">${pct(x.par0,x.n)}</td><td class="c">${pct(x.bog,x.n)}</td><td class="c">${pct(x.dbl,x.n)}</td><td class="c">${pct(x.tri,x.n)}</td></tr>${(()=>{const m=memeTrou(L,c,x.i);return m&&m.n>x.n?`<tr class="same"><td colspan="${F.player?13:12}" class="small muted" style="text-align:left;padding-top:0"><span style="position:sticky;left:8px;display:inline-block">↳ Même trou que ${m.autres.map(a=>'le '+esc(a.c.name)+' '+(a.i+1)).join(' et ')} : écart moyen <b>${sg(m.dev)}</b> sur ${m.n} passages, tous parcours</span></td></tr>`:''})()}`).join('')}
     </tbody></table></div></div>`}
   else h+=`<div class="panel" data-pn="tt"><div class="rhead" style="margin-bottom:8px">${tHead('Trou par trou','course','player')}</div><p class="muted" style="margin:0 0 10px">Sélectionnez un parcours dans le menu pour afficher les statistiques trou par trou.</p></div>`;
   // classement des joueurs : trié uniquement par score moyen (écart au par)
@@ -923,12 +937,12 @@ function vCompare(){
   if(!ok.some(p=>p.id===F.player))F.player='';if(!ok.some(p=>p.id===F.cmpB)||F.cmpB===F.player)F.cmpB='';
   const A=F.player,B=F.cmpB;
   let win=statsWindow(allV,[A,B].filter(Boolean)),all=allV.filter(p=>inWin(p,win));
-  F.course=cnorm(F.course,true,new Set(all.map(p=>p.c.id)));
+  F.course=cnorm(F.course,true,new Set(all.map(p=>p.c.id)));unParcours(F,all.filter(p=>!p.c.excluded&&(!A&&!B||[A,B].includes(p.pid))));
   const pool=ok.filter(p=>all.some(x=>x.pid===p.id));
   const c=csingle(F.course);
   const pSel=(id,v)=>`<select id="${id}">${opt('','Choisir un joueur',v)}${ok.map(p=>opt(p.id,p.name+(pool.some(q=>q.id===p.id)?'':' (aucune ronde sur la période)'),v)).join('')}</select>`;
   let h=`<h2>Comparaison entre 2 joueurs</h2><div class="row" style="margin-bottom:14px"><label class="f">Joueur 1${pSel('ca',A)}</label><label class="f">Joueur 2${pSel('cb',B)}</label>
-    <label class="f">Parcours<select id="fc">${cOpts(F.course,S.courses.filter(cc=>all.some(p=>p.c.id===cc.id)),'Tous les parcours')}</select></label>${periodCtl(allV)}</div>`;
+    <label class="f">Parcours<select id="fc">${cOpts(F.course,S.courses.filter(cc=>all.some(p=>p.c.id===cc.id)),null)}</select></label>${periodCtl(allV)}</div>`;
   h+=periodLine(all,win);
   const bind=()=>{$('#ca').onchange=e=>{const v=e.target.value;if(v===F.cmpB)F.cmpB=F.player;F.player=v;render()};$('#cb').onchange=e=>{const v=e.target.value;if(v===F.player)F.player=F.cmpB;F.cmpB=v;render()};$('#fc').onchange=e=>{F.course=e.target.value;render()};bindPeriod()};
   if(!A||!B){const need=ok.length<2?'Il faut au moins deux joueurs comptés dans les statistiques.':'Choisissez les deux joueurs dans les menus « Joueur 1 » et « Joueur 2 » en haut de la page',crs=ok.length<2?'':c?'.':', puis un parcours dans le menu « Parcours ».',one=ok.length<2?'':'.';
@@ -1044,14 +1058,18 @@ function vEvo(){
   h+=periodLine(P,win);
   if(!P.length){$('#view').innerHTML=h+`<div class="panel">Aucune ronde valide pour cette sélection sur cette période.</div>`;bind();return}
   const c=csingle(F.course);const nm=P0?esc(pname(P0)):'Moyenne des joueurs de chaque ronde',PR=agg(P);
+  /* plusieurs parcours : on ne les mélange jamais, chaque parcours a sa ligne et ses chiffres */
+  const CS=c?[c]:[...new Map(P.map(p=>[p.c.id,p.c])).values()].sort((a,b)=>P.filter(p=>p.c.id===b.id).length-P.filter(p=>p.c.id===a.id).length),MULTI=CS.length>1;
+  const slopeOf=L=>{if(L.length<3)return NaN;const xs=L.map((_,i)=>i),ys=L.map(p=>p.diff),mx=mean(xs),my=mean(ys);return sum(xs.map((x,i)=>(x-mx)*(ys[i]-my)))/sum(xs.map(x=>(x-mx)**2))};
+  const parC=(f)=>`<span style="font-size:.55em;line-height:1.35;display:block">${CS.map(cc=>`${esc(cc.name)} <b>${f(cc)}</b>`).join('<br>')}</span>`;
   // tuiles
   const prevAll=histAll.filter(p=>win.from&&p.r.date<win.from),prevSame=prevAll.slice(-P.length);
   const m=mean(P.map(p=>p.diff)),mp=prevSame.length?mean(prevSame.map(p=>p.diff)):NaN;
   const xs=PR.map((_,i)=>i),ys=PR.map(p=>p.diff),mx=mean(xs),my=mean(ys);const slope=PR.length>2?sum(xs.map((x,i)=>(x-mx)*(ys[i]-my)))/sum(xs.map(x=>(x-mx)**2)):NaN;const icpt=my-slope*mx;
   const best=P.reduce((a,b)=>b.diff<a.diff?b:a);
-  h+=`<div class="grid">${tile('Rondes sur la période',PR.length,P0?'':P.length+' parties')}${tile('Écart moyen au par',sg(m),'moyenne de la période')}
+  h+=`<div class="grid">${tile('Rondes sur la période',PR.length,P0?'':P.length+' parties')}${MULTI?tile('Écart moyen au par',parC(cc=>sg(mean(P.filter(p=>p.c.id===cc.id).map(p=>p.diff)))),'moyenne de la période, parcours par parcours'):tile('Écart moyen au par',sg(m),'moyenne de la période')}
     ${tile('Meilleure ronde',c?`${sg(best.diff)} <span style="font-size:.6em">(${best.total})</span>`:sg(best.diff),`${P0?'':esc(pname(best.pid))+' · '}${dfr(best.r.date)}${c?'':' · '+esc(best.c.name)}`)}
-    ${tile('Tendance',isNaN(slope)?'–':sg(slope*10),isNaN(slope)?'il faut au moins 3 rondes':`coups / 10 rondes${slope<-.005?' : en progrès':slope>.005?' : en recul':''}`)}${P0?(()=>{const kk=q=>q.r.date+(q.r.time||''),HIST=parts().filter(q=>q.valid&&q.pid===P0),ALL=HIST.filter(q=>inWin(q,win)).sort((x,y)=>kk(x)<kk(y)?-1:1);
+    ${MULTI?tile('Tendance',parC(cc=>{const t=slopeOf(PR.filter(p=>p.c.id===cc.id));return isNaN(t)?'–':sg(t*10)}),'coups / 10 rondes, parcours par parcours (– : moins de 3 rondes)'):tile('Tendance',isNaN(slope)?'–':sg(slope*10),isNaN(slope)?'il faut au moins 3 rondes':`coups / 10 rondes${slope<-.005?' : en progrès':slope>.005?' : en recul':''}`)}${P0?(()=>{const kk=q=>q.r.date+(q.r.time||''),HIST=parts().filter(q=>q.valid&&q.pid===P0),ALL=HIST.filter(q=>inWin(q,win)).sort((x,y)=>kk(x)<kk(y)?-1:1);
       const formOf=lp=>{const H=ALL.filter(q=>q.c.id===lp.c.id&&kk(q)<kk(lp)).slice(-5);return H.length?{H,f:lp.total-mean(H.map(q=>q.total)),rd:mean(H.map(q=>q.diff)),rt:mean(H.map(q=>q.total)),cut:H.length<5&&HIST.filter(q=>q.c.id===lp.c.id&&kk(q)<kk(lp)).length>H.length}:null};
       const col=f=>f<-.05?'var(--good)':f>.05?'var(--bad)':'inherit',verdict=f=>`<span style="color:${col(f)};font-weight:600">${f<-.05?'mieux que d’habitude':f>.05?'moins bien que d’habitude':'comme d’habitude'}</span>`,MFULL=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
       const lp=P[P.length-1],fo=formOf(lp);let out;
@@ -1069,14 +1087,18 @@ function vEvo(){
   // graphique 1
   const EN=F.evoN||'10',K=EN==='all'?PR.length:Math.max(1,+EN);
   h+=`<div class="panel" data-pn="e1" style="margin-top:14px"><div class="rhead"><div class="row" style="gap:8px;align-items:center"><h3 style="margin:0">Ronde après ronde</h3><label class="f" style="flex-direction:row;align-items:center;gap:6px;flex:0 0 auto">Afficher<select data-en aria-label="Nombre de rondes affichées" style="min-height:38px;padding:6px 8px;font-size:15px">${[['10','10 rondes'],['20','20 rondes'],['30','30 rondes'],['50','50 rondes'],['all','Toutes']].map(([v,l])=>opt(v,l,EN)).join('')}</select></label></div></div>
-    <div class="legend"><span><i style="background:var(--ink)"></i>${nm}</span>${PR.length>4?'<span><i style="background:none;border-top:2px dashed var(--accent);height:0"></i>moyenne glissante (5 rondes)</span>':''}${PR.length>2?'<span><i style="background:none;border-top:2px dotted #c2410c;height:0"></i>tendance</span>':''}${(c?[c]:[...new Set(P.map(p=>p.c))]).map(cc=>`<span><span class="dot" style="background:${esc(cc.color)};margin-right:6px"></span>${esc(cc.name)}</span>`).join('')}</div>
+    <div class="legend">${MULTI?`<span class="muted">${nm} · une ligne par parcours :</span>${CS.map(cc=>`<span><i style="background:${esc(cc.color)}"></i>${esc(cc.name)}</span>`).join('')}`:`<span><i style="background:var(--ink)"></i>${nm}</span>`}${!MULTI&&PR.length>4?'<span><i style="background:none;border-top:2px dashed var(--accent);height:0"></i>moyenne glissante (5 rondes)</span>':''}${!MULTI&&PR.length>2?'<span><i style="background:none;border-top:2px dotted #c2410c;height:0"></i>tendance</span>':''}${(MULTI?[]:c?[c]:[...new Set(P.map(p=>p.c))]).map(cc=>`<span><span class="dot" style="background:${esc(cc.color)};margin-right:6px"></span>${esc(cc.name)}</span>`).join('')}</div>
     ${PR.length>K?`<p class="small muted" style="margin:0 0 4px">Les ${K} dernières rondes sont affichées : faites glisser le graphique vers la droite pour voir les rondes précédentes.</p>`:''}<div class="fig" id="fig1"><div class="fsc" style="position:absolute;inset:0;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch"><div class="fin" style="position:relative;height:100%;width:100%"><svg style="position:absolute;inset:0;width:100%;height:100%"></svg></div></div><svg class="yax" style="position:absolute;left:0;top:0;width:40px;height:100%;pointer-events:none"></svg></div></div>`;
-  FIGS.push(['fig1',sv=>chartRounds(sv,PR,isNaN(slope)?null:{slope,icpt},K)]);
+  FIGS.push(['fig1',sv=>chartRounds(sv,PR,isNaN(slope)?null:{slope,icpt},K,MULTI)]);
   // graphique 2 : moyenne mensuelle sur la période
   const first=P[0].r.date.slice(0,7),last=P[P.length-1].r.date.slice(0,7);const months=[];
   {let [y,mo]=first.split('-').map(Number);const [ly,lm]=last.split('-').map(Number);while(y<ly||(y===ly&&mo<=lm)){const key=y+'-'+String(mo).padStart(2,'0');const l=P.filter(p=>p.r.date.startsWith(key));months.push({key,lab:MONTHS[mo-1],y,n:l.length,s:sum(l.map(p=>p.diff)),v:l.length?mean(l.map(p=>p.diff)):null});mo++;if(mo>12){mo=1;y++}}}
-  h+=`<div class="panel" data-pn="e2"><h3>Moyenne mensuelle</h3>${months.length>=3?`<div class="legend"><span><i style="background:var(--ink)"></i>moyenne du mois</span><span><i style="background:none;border-top:2px dashed var(--accent);height:0"></i>moyenne glissante (3 mois)</span>${months.filter(m=>m.v!=null).length>2?'<span><i style="background:none;border-top:2px dotted #c2410c;height:0"></i>tendance</span>':''}</div>`:''}${months.length>6?`<p class="small muted" style="margin:0 0 4px">Les derniers mois sont affichés : faites glisser le graphique vers la droite pour voir les mois précédents.</p>`:''}<div class="fig sm" id="fig2"><div class="fsc" style="position:absolute;inset:0;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch"><div class="fin" style="position:relative;height:100%;width:100%"><svg style="position:absolute;inset:0;width:100%;height:100%"></svg></div></div><svg class="yax" style="position:absolute;left:0;top:0;width:40px;height:100%;pointer-events:none"></svg></div></div>`;
-  FIGS.push(['fig2',sv=>chartMonths(sv,months)]);
+  h+=`<div class="panel" data-pn="e2"><h3>Moyenne mensuelle</h3>${MULTI?`<div class="legend"><span class="muted">Une courbe par parcours :</span>${CS.map(cc=>`<span><i style="background:${esc(cc.color)}"></i>${esc(cc.name)}</span>`).join('')}</div>`:months.length>=3?`<div class="legend"><span><i style="background:var(--ink)"></i>moyenne du mois</span><span><i style="background:none;border-top:2px dashed var(--accent);height:0"></i>moyenne glissante (3 mois)</span>${months.filter(m=>m.v!=null).length>2?'<span><i style="background:none;border-top:2px dotted #c2410c;height:0"></i>tendance</span>':''}</div>`:''}${months.length>6?`<p class="small muted" style="margin:0 0 4px">Les derniers mois sont affichés : faites glisser le graphique vers la droite pour voir les mois précédents.</p>`:''}<div class="fig sm" id="fig2"><div class="fsc" style="position:absolute;inset:0;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch"><div class="fin" style="position:relative;height:100%;width:100%"><svg style="position:absolute;inset:0;width:100%;height:100%"></svg></div></div><svg class="yax" style="position:absolute;left:0;top:0;width:40px;height:100%;pointer-events:none"></svg></div></div>`;
+  if(MULTI){const X=months.map(m=>({lab:m.lab+(months.length>12||months[0].y!==months[months.length-1].y?' '+String(m.y).slice(2):''),tip:m.lab+' '+m.y})),
+      SS=CS.map(cc=>{const v=months.map(m=>{const l=P.filter(p=>p.c.id===cc.id&&p.r.date.startsWith(m.key));return l.length?mean(l.map(p=>p.diff)):null});
+        return{name:cc.name,color:cc.color,vals:v,tips:months.map((m,i)=>{const l=P.filter(p=>p.c.id===cc.id&&p.r.date.startsWith(m.key)).length;return v[i]==null?'aucune ronde':sg(v[i])+' · '+l+' ronde'+(l>1?'s':'')})}});
+    FIGS.push(['fig2',sv=>{const f=sv.closest('.fig').querySelector('.fsc');chartMulti(sv,X,SS,false,f&&f.clientWidth<520?6:12)}])}
+  else FIGS.push(['fig2',sv=>chartMonths(sv,months)]);
   // graphique 3 : évolution des trous (choix des trous, affichage et période propres)
   const PH=P,PHR=agg(P);
   const cSel=`<select data-ecf aria-label="Parcours" style="min-height:38px;padding:6px 8px;font-size:15px">${opt('','Choisir un parcours…',F.course)}${S.courses.filter(cc=>mine.some(p=>p.c.id===cc.id)).map(cc=>opt(cc.id,cc.name,F.course)).join('')}</select>`;
@@ -1120,7 +1142,7 @@ const ns=(W,H)=>({W,H,narrow:W<520});
 function yScale(lo,hi,t,b){const span=hi-lo||1;return v=>t+(hi-v)/span*(b-t)}
 function niceTicks(lo,hi){const span=hi-lo,st=span>24?5:span>12?2:span>3?1:.5;const out=[];for(let v=Math.ceil(lo/st)*st;v<=hi+1e-9;v+=st)out.push(Math.round(v*10)/10);return out}
 const tickLab=v=>v>0?'+'+f1(v):v<0?'−'+f1(-v):'0';
-function chartRounds(svg,P,tr,K){
+function chartRounds(svg,P,tr,K,multi){if(multi)tr=null;
   const fig=svg.closest('.fig'),fsc=fig.querySelector('.fsc'),fin=fig.querySelector('.fin'),yax=fig.querySelector('.yax');
   const n0=P.length,vis=Math.min(n0,K||n0),Wc=fsc.clientWidth,fromRight=fin.dataset.drawn?fsc.scrollWidth-fsc.scrollLeft-fsc.clientWidth:0;
   fin.style.width=Math.max(Wc,Math.round(Wc*n0/vis))+'px'; // largeur = nombre de rondes / rondes visibles × écran
@@ -1130,14 +1152,16 @@ function chartRounds(svg,P,tr,K){
   let g=niceTicks(lo,hi).map(v=>`<line x1="${l}" x2="${W-r}" y1="${y(v)}" y2="${y(v)}" stroke="${v===0?'var(--mute)':'var(--line)'}" stroke-width="${v===0?1.5:1}"/>`).join('');
   yax.style.width=l+'px';yax.style.height=Math.min(H,fsc.clientHeight)+'px';yax.style.overflow='hidden';yax.style.bottom='auto'; // axe vertical fixe pendant le défilement
   yax.innerHTML=`<rect x="0" y="0" width="${l}" height="${H}" fill="var(--panel)"/>`+niceTicks(lo,hi).map(v=>`<text x="${l-6}" y="${y(v)+4}" text-anchor="end" font-size="12" fill="var(--mute)">${tickLab(v)}</text>`).join('');
-  if(n>4)g+=`<path d="${ma.map((v,i)=>(i?'L':'M')+x(i)+','+y(v)).join('')}" fill="none" stroke="var(--accent)" stroke-width="2" stroke-dasharray="5 4"/>`;
+  if(n>4&&!multi)g+=`<path d="${ma.map((v,i)=>(i?'L':'M')+x(i)+','+y(v)).join('')}" fill="none" stroke="var(--accent)" stroke-width="2" stroke-dasharray="5 4"/>`;
   if(tr&&n>2)g+=`<line x1="${x(0)}" y1="${y(tr.icpt)}" x2="${x(n-1)}" y2="${y(tr.icpt+tr.slope*(n-1))}" stroke="#c2410c" stroke-width="2" stroke-dasharray="2 4" stroke-linecap="round"/>`;
-  g+=`<path d="${P.map((p,i)=>(i?'L':'M')+x(i)+','+y(p.diff)).join('')}" fill="none" stroke="var(--ink)" stroke-width="2"/>`;
+  if(multi){/* une ligne par parcours : les rondes d'un parcours ne sont reliées qu'entre elles */
+    for(const cid of new Set(P.map(p=>p.c.id))){const I=P.map((p,i)=>p.c.id===cid?i:-1).filter(i=>i>=0);if(I.length>1)g+=`<path d="${I.map((i,k)=>(k?'L':'M')+x(i)+','+y(P[i].diff)).join('')}" fill="none" stroke="${esc(P[I[0]].c.color)}" stroke-width="2"/>`}}
+  else g+=`<path d="${P.map((p,i)=>(i?'L':'M')+x(i)+','+y(p.diff)).join('')}" fill="none" stroke="var(--ink)" stroke-width="2"/>`;
   const showLab=vis<=(narrow?12:26),every=Math.ceil(n/Math.max(1,Math.floor((W-l-r)/(narrow?44:56))));
   P.forEach((p,i)=>{g+=`<circle cx="${x(i)}" cy="${y(p.diff)}" r="${vis>40?4:6}" fill="${esc(p.c.color)}" stroke="var(--panel)" stroke-width="2"/>`;
     if(showLab)g+=`<text x="${x(i)}" y="${p.diff<0?y(p.diff)+20:y(p.diff)-11}" text-anchor="middle" font-size="12" font-weight="600" fill="var(--ink)">${tickLab(p.diff)}</text>`;
     if(i%every===0)g+=`<text x="${x(i)}" y="${H-8}" text-anchor="middle" font-size="12" fill="var(--mute)">${dshort(p.r.date)}</text>`;
-    g+=`<rect x="${x(i)-bw/2}" y="${t}" width="${bw}" height="${b-t}" fill="transparent" data-tip="${esc(dfr(p.r.date)+' · '+p.c.name+'\n'+(p.list?'moyenne '+sg(p.diff)+' · '+p.list.map(q=>pname(q.pid)+' '+sg(q.diff)).join(', '):sg(p.diff)+' ('+p.total+')')+(n>4?'\nmoyenne glissante '+sg(ma[i]):'')+(tr&&n>2?'\ntendance '+sg(tr.icpt+tr.slope*i):''))}"/>`});
+    g+=`<rect x="${x(i)-bw/2}" y="${t}" width="${bw}" height="${b-t}" fill="transparent" data-tip="${esc(dfr(p.r.date)+' · '+p.c.name+'\n'+(p.list?'moyenne '+sg(p.diff)+' · '+p.list.map(q=>pname(q.pid)+' '+sg(q.diff)).join(', '):sg(p.diff)+' ('+p.total+')')+(n>4&&!multi?'\nmoyenne glissante '+sg(ma[i]):'')+(tr&&n>2?'\ntendance '+sg(tr.icpt+tr.slope*i):''))}"/>`});
   svg.innerHTML=g;fin.dataset.drawn='1';fsc.scrollLeft=fsc.scrollWidth-fsc.clientWidth-fromRight;
 }
 function chartMonths(svg,M){
