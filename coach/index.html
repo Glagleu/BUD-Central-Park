@@ -383,7 +383,7 @@ function analyseCarnet(D0,k,prof,putt,per,pcF){prof=prof||{};
   let rares=[];
   if(!pcF){const cnt=new Map();for(const x of D0.parts)if(x.k===k)cnt.set(x.c.id,(cnt.get(x.c.id)||0)+1);
     const ok=[...cnt].filter(([,n])=>n>=MINR).map(([id])=>id);
-    if(ok.length){rares=[...cnt].filter(([,n])=>n<MINR).map(([id,n])=>({c:D0.C.get(id),n}));if(rares.length){const R_=new Set(rares.map(x=>x.c.id));D0={...D0,parts:D0.parts.filter(x=>!R_.has(x.c.id))}}}
+    if(ok.length){rares=[...cnt].filter(([,n])=>n<MINR).map(([id,n])=>({c:D0.C.get(id),n,dates:D0.parts.filter(x=>x.k===k&&x.c.id===id).map(x=>x.date)}));if(rares.length){const R_=new Set(rares.map(x=>x.c.id));D0={...D0,parts:D0.parts.filter(x=>!R_.has(x.c.id))}}}
     const ids=ok.length?ok:[...cnt.keys()];if(ids.length===1){const A=analyseCarnet(D0,k,prof,putt,per,ids[0]);A.rares=rares;A.seulParc=true;return A}}
   else{const n=D0.parts.filter(x=>x.k===k&&x.c.id===pcF).length;if(n&&n<MINR)return{n:0,nAll:n,rareSeul:true,per,pcF,pcN:D0.C.get(pcF)?D0.C.get(pcF).name:'',rares:[]}}const D=pcF?{...D0,parts:D0.parts.filter(x=>x.c.id===pcF)}:D0;const drive=prof.db||null,dm=prof.dm||null,dx=prof.dx||null,dep=prof.dep||depDe(k),same=j=>j===k||depDe(j)===dep;
   const T=today(),L1=jMoins(T,J),L2=jMoins(T,2*J),Mall=D.parts.filter(x=>x.k===k);
@@ -494,7 +494,7 @@ function analyseCarnet(D0,k,prof,putt,per,pcF){prof=prof||{};
         /* trous communs avec un autre parcours, contre trous propres à ce parcours (période analysée) */
         const nm=normN(c.name),PL=PLANS[nm],com=[],pro=[];if(PL&&PL.length===c.holes.length&&nm!=='chaton')for(const x of rec)x.sc.forEach((s,i)=>{(PLANS.chaton.includes(PL[i])?com:pro).push(s-(+c.holes[i].par))});
         const tc=com.length>=8&&pro.length>=8?{com:mean(com),pro:mean(pro),nCom:com.length,nPro:pro.length}:null;
-        return{c,mR,mA,mP:rec.length?dd(rec):null,nAv:av.length,fo,tc,n:all.length,nr:rec.length,lvl:rr.length>=3?mean(rr)*c.holes.length:null,d,best,bestD:bx.date,rec:bx.date>jMoins(T,45)&&all.some(x=>x.date<bx.date)&&all.length>=4,
+        return{c,mR,mA,mP:rec.length?dd(rec):null,nAv:av.length,fo,tc,n:all.length,nr:rec.length,lvl:rr.length>=3?mean(rr)*c.holes.length:null,d,best,bestD:bx.date,rec:(per==='mois'&&W?bx.date>=W.from&&bx.date<=W.to:bx.date>jMoins(T,45))&&all.some(x=>x.date<bx.date)&&all.length>=4,
           shR:nR?rec.length/nR:0,shA:nA?av.length/nA:null}}).filter(p=>p.n>=2).sort((a,b)=>b.n-a.n);
       /* tous les parcours : chaque parcours est analysé comme si on l'avait choisi seul (même période, même référence, même verdict) */
       if(!pcF){const c0=CR;for(const x of L.pc){const S=analyseCarnet(D0,k,prof,null,per,x.c.id),sp=S.L&&S.L.pc&&S.L.pc[0];
@@ -1037,21 +1037,24 @@ const MINR=5,MINZ=50,MINZ2=30;
 const pz=z=>z&&z.n>=MINZ?pc(z.m,z.n):null;
 const auN=L=>L.map(x=>'au '+x.c.name).join(' et ');
 /* « À savoir » : ce qui limite l'analyse, dit une seule fois, avant le mot du coach */
-function avertHTML(L){L=[...new Set(L.filter(Boolean))];const fin=L.filter(t=>t.startsWith('Pour une analyse plus sûre'));L=L.filter(t=>!fin.includes(t)).concat(fin.slice(0,1));return L.length?`<div class="card ask2 avert">${hd('avert','À savoir')}${L.map(t=>`<p>${t}</p>`).join('')}</div>`:''}
+function avertHTML(L){L=[...new Set(L.filter(Boolean))];const fin=L.filter(t=>t.startsWith('Pour augmenter la fiabilité'));L=L.filter(t=>!fin.includes(t)).concat(fin.slice(0,1));return L.length?`<div class="card ask2 avert">${hd('avert','À savoir')}${L.map(t=>`<p>${t}</p>`).join('')}</div>`:''}
 function avertCarnet(A){if(!A)return[];const L=[],per_=A.W?A.W.lblS:'la période';
   if(A.rareSeul)return[`Pas assez de rondes au ${esc(A.pcN)} pour l’analyser : ${A.nAll===1?'une seule ronde jouée':nb(A.nAll,'ronde')+' jouées'}, il en faut au moins ${MINR}.`];
-  for(const x of A.rares||[])L.push(`${x.c.name} : ${x.n===1?'une seule ronde jouée':nb(x.n,'ronde')+' jouées'}, pas assez pour l’analyser. Il est laissé de côté jusqu’à ${MINR} rondes.`);
+  for(const x of A.rares||[]){const w=A.per==='mois'&&A.W?(x.dates||[]).filter(d=>d>=A.W.from&&d<=A.W.to).length:null;
+    L.push(`${x.c.name} : seulement ${x.n===1?'une ronde jouée':nb(x.n,'ronde')+' jouées'} en tout${w==null?'':w===0?`, aucune sur ${per_}`:w===x.n?`, ${x.n===1?'jouée':x.n===2?'toutes les deux':'toutes'} sur ${per_}`:`, dont ${w===1?'une':w} sur ${per_}`}. C’est trop peu pour l’analyser : il est laissé de côté jusqu’à ${MINR} rondes.`)}
   if(A.per==='mois'&&A.nAll){let peu=[],zero=[];
     if(A.L&&A.L.sub){peu=A.L.pc.filter(x=>x.nr>=1&&x.nr<3);zero=A.L.pc.filter(x=>!x.nr)}
     else if(A.n>=1&&A.n<3)peu=[{c:{name:A.pcN||((A.parc&&A.parc[0]&&A.parc[0].c.name)||'')},nr:A.n}];
-    for(const x of peu)L.push(`À confirmer ${x.c.name?'au '+x.c.name:''} : ${unePeu(x.nr)} seulement sur ${per_}.`);
-    if(zero.length)L.push(`Aucune ronde ${auN(zero)} sur ${per_} : pas d’analyse sur ${zero.length>1?'ces parcours':'ce parcours'} pour cette période.`);
-    const pl=plusLong();if((peu.length||zero.length)&&pl)L.push(`Pour une analyse plus sûre, choisis ${pl}.`)}
+    for(const x of peu)L.push(`${x.c.name?x.c.name+' : ':''}seulement ${x.nr===1?'une ronde jouée':'deux rondes jouées'} sur ${per_}, l’analyse est moins fiable.`);
+    for(const x of zero)L.push(`${x.c.name} : aucune ronde jouée sur ${per_}, pas d’analyse sur cette période.`);
+    const pl=plusLong();if((peu.length||zero.length)&&pl)L.push(`Pour augmenter la fiabilité, allonge la période : choisis ${pl}.`)}
   return L}
 function avertPutt(A,per){if(!A||!A.nS||!A.now)return[];const L=[],per_=A.W?A.W.lblS:'tes 30 derniers jours',z=A.now.z;
-  if(per==='mois'&&A.vol&&A.vol.r.j<3&&A.vol.r.n)L.push(`À confirmer : ${A.vol.r.j===1?'un seul jour':'deux jours'} d’entraînement sur ${per_}.`);
-  for(const [k_,nm] of [['C1','Cercle 1'],['C2','Cercle 2']]){const n=z[k_]?z[k_].n:0;if(n<MINZ)L.push(n?`${nm} : ${n} putts seulement sur ${per_}, pas assez pour l’analyser. Il est laissé de côté.`:`${nm} : aucun putt sur ${per_}, pas d’analyse.`)}
-  const pl=per==='mois'?plusLong():'';if(L.length&&pl)L.push(`Pour une analyse plus sûre, choisis ${pl}.`);
+  if(per==='mois'&&A.vol&&A.vol.r.n){const v=A.vol.r,fz=[];if(v.c1<100)fz.push(`${v.c1} au Cercle${NB}1`);if(v.c2<MINZ)fz.push(`${v.c2} au Cercle${NB}2`);
+    if(v.n<300||v.j<3||fz.length){L.push(`Putt : seulement ${v.n} putts sur ${per_}, en ${v.j===1?'un seul jour':nb(v.j,'jour')} d’entraînement${fz.length?', dont '+fz.join(' et '):''} : l’analyse est moins fiable.`);
+      L.push('Pour les distances peu jouées sur la période, le coach complète avec tes putts les plus récents d’avant.')}}
+  for(const [k_,nm] of [['C1','Cercle 1'],['C2','Cercle 2']]){const n=z[k_]?z[k_].n:0;if(n<MINZ)L.push(n?`${nm} : seulement ${n} putts, même en comptant tes putts d’avant : pas assez pour l’analyser, il est laissé de côté.`:`${nm} : aucun putt, pas d’analyse.`)}
+  const pl=per==='mois'?plusLong():'';if(L.length&&pl)L.push(`Pour augmenter la fiabilité, allonge la période : choisis ${pl}.`);
   return L}
 const PLUS={'1m':['2m','les 2 derniers mois'],'2m':['3m','les 3 derniers mois'],'3m':['6m','les 6 derniers mois'],'6m':['annee','cette année']};
 const plusLong=der=>{let x=PLUS[(CP||{}).per];
