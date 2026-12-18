@@ -48,6 +48,11 @@ ul{margin:8px 0 0;padding-left:20px}li{margin:4px 0}
 .who label{font-weight:600}
 .who select{flex:1 1 160px;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);font:inherit;padding:0 10px}
 /* lignes de chiffres : libellé à gauche, valeur à droite */
+.pcl{padding:10px 0 12px;border-bottom:1px solid var(--line)}.pcl:last-of-type{border-bottom:0}
+.pch{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:8px}.pch b{font-size:19px}.pch small{color:var(--mute);font-size:13px}
+.pcg{display:grid;grid-template-columns:repeat(auto-fit,minmax(78px,1fr));gap:6px}.pcc{background:var(--coachSoft,#eef6f5);border-radius:10px;padding:7px 8px;display:flex;flex-direction:column;align-items:center;text-align:center}
+.pcc small{font-size:12px;color:var(--mute);line-height:1.2}.pcc b{font:700 24px/1.15 'Barlow Condensed',Inter,sans-serif}.pcc em{font-style:normal;font-size:13px;font-weight:600}.pcc em.up,.pcf .up{color:var(--up)}.pcc em.down,.pcf .down{color:var(--down)}.pcc em.flat,.pcf .flat{color:var(--mute)}
+.pcf{margin-top:8px;font-size:14px}.pcf>div{display:flex;justify-content:space-between;gap:10px;align-items:baseline;padding:2px 0}.pcf span{color:var(--mute)}.pcf b{font-size:17px;flex:none}.pcf p{margin:4px 0 0;font-weight:600}
 .kv{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:7px 0;border-bottom:1px solid var(--line)}
 .kv:last-child{border-bottom:0}
 .kv span{color:var(--mute)}
@@ -804,13 +809,15 @@ const cmpS=h=>'';
 const MOIS=['janv.','févr.','mars','avril','mai','juin','juil.','août','sept.','oct.','nov.','déc.'],moisN=m=>MOIS[+m.slice(5,7)-1]+' '+m.slice(2,4);
 /* tes parcours en un coup d'œil : jamais de moyenne entre parcours */
 function parcoursHTML(A){const mo=x=>x.mR!=null?x.mR:x.mP,PC=(A.L&&A.L.pc||[]).filter(x=>x.nr>=1||A.pcF);if(!PC.length)return'';
-  const q=A.per==='mois'?(A.R?A.R.en:'avant'):'à tes débuts',evo=x=>x.d==null?'':Math.abs(x.d)<0.5?`<span class="ev flat">stable</span>`:`<span class="ev ${x.d<0?'up':'down'}">${x.d<0?'▲':'▼'} ${sgn(x.d)}</span>`,
-    fo=x=>{const f=x.fo;if(!f)return'';const j=f.date.split('-').reverse().slice(0,2).join('/');const sc=Math.abs(f.last)<0.05?'au par':sgn(f.last);const rf=Math.abs(f.ref)<0.05?'au par':sgn(f.ref);return`Dernière ronde, le ${j} : <b>${sc}</b>.${f.d==null?'':`<br>Moyenne de tes ${f.n} rondes d’avant ici : ${rf}.<br>`+(Math.abs(f.d)<1?'Dans ta moyenne.':f.d<0?`<span style="color:var(--good,#1a7f37)">${cap(coupsT(-f.d))} de mieux que cette moyenne.</span>`:`<span style="color:var(--bad,#b23a2b)">${cap(coupsT(f.d))} de plus que cette moyenne.</span>`)}`};
+  const q=A.per==='mois'?(A.R?A.R.en:'avant'):'à tes débuts',S=v=>v==null?'–':Math.abs(v)<0.05?'par':sgn(v),
+    evo=x=>x.d==null?'':Math.abs(x.d)<0.5?`<em class="flat">stable</em>`:`<em class="${x.d<0?'up':'down'}">${x.d<0?'▲':'▼'} ${sgn(x.d)}</em>`,
+    cell=(l,v,sub)=>`<div class="pcc"><small>${l}</small><b>${v}</b>${sub||''}</div>`,
+    fo=x=>{const f=x.fo;if(!f)return'';const j=f.date.split('-').reverse().slice(0,2).join('/');
+      return`<div class="pcf"><div><span>Dernière ronde, le ${j}</span><b>${S(f.last)}</b></div>${f.d==null?'':`<div><span>Tes ${f.n} rondes d’avant ici, en moyenne</span><b>${S(f.ref)}</b></div><p class="${Math.abs(f.d)<1?'flat':f.d<0?'up':'down'}">${Math.abs(f.d)<1?'Dans ta moyenne.':f.d<0?`${cap(coupsT(-f.d))} de mieux que cette moyenne.`:`${cap(coupsT(f.d))} de plus que cette moyenne.`}</p>`}</div>`};
   const last=PC.map(x=>x.fo).filter(Boolean).sort((a,b)=>b.date.localeCompare(a.date))[0],lp=last&&PC.find(x=>x.fo===last);
   const pk=PC.map(x=>`${esc(x.c.name)} ${mo(x)!=null?sgn(mo(x)):'–'}`).join(' · ')+(lp&&lp.fo.d!=null?`. Dernière ronde ${Math.abs(lp.fo.d)<1?'dans ta moyenne':lp.fo.d<0?'meilleure que ta moyenne':'moins bonne que ta moyenne'}.`:'');
-  return fold('cparc','Tes parcours',pk,`${lp&&lp.fo.d!=null?`<p class="small" style="margin:0 0 8px"><b>Forme du moment</b> : ta dernière ronde, au ${esc(lp.c.name)}, ${Math.abs(lp.fo.last)<0.05?'au par':sgn(lp.fo.last)}. Ta moyenne sur tes ${lp.fo.n} rondes d’avant à ce parcours : ${Math.abs(lp.fo.ref)<0.05?'le par':sgn(lp.fo.ref)}. ${Math.abs(lp.fo.d)<1?'Elle est dans ta moyenne.':lp.fo.d<0?'Elle est meilleure.':'Elle est moins bonne.'}</p>`:''}
-    ${PC.map(x=>`<div class="pcl"><div class="pch"><b>${esc(x.c.name)}</b><small>${nb(x.nr,'ronde')} · ${esc(x.lbl||A.lbl)}</small></div>
-      ${kv(A.per==='mois'?'Moyenne':'Tes dernières rondes',`${mo(x)!=null?sgn(mo(x)):'–'}${evo(x)}`)}${x.d!=null?`<p class="muted small" style="margin:-4px 0 4px">${sgn(x.mA)} ${x.q||q}</p>`:''}${kv('Record',`${sgn(x.best)}`)}<p class="small" style="margin:2px 0 0">${fo(x)}</p></div>`).join('')}
+  return fold('cparc','Tes parcours',pk,`${PC.map(x=>`<div class="pcl"><div class="pch"><b>${esc(x.c.name)}</b><small>${nb(x.nr,'ronde')} · ${esc(x.lbl||A.lbl)}</small></div>
+      <div class="pcg">${cell(A.per==='mois'?'Moyenne':'Dernières rondes',mo(x)!=null?sgn(mo(x)):'–',evo(x))}${x.d!=null?cell(cap(x.q||q),sgn(x.mA)):''}${cell('Record',sgn(x.best))}</div>${fo(x)}</div>`).join('')}
     <p class="muted small" style="margin:8px 0 0">Chaque parcours est comparé à lui-même : les scores de deux parcours ne se mélangent jamais.</p>`,false)}
 /* un paragraphe du texte : « § » donne un sous-titre (par exemple le nom d'un parcours), « • » une piste */
 const para=t=>t.startsWith('‣ ')?(m=>`<p class="tr"><b>${m?m[1]:''}</b>${m?courtT(m[2]):courtT(t.slice(2))}</p>`)(t.slice(2).match(/^([^:]+?)( : .*)$/)):t.startsWith('§ ')?`<h4 class="sub">${t.slice(2)}</h4>`:t.startsWith('• ')?`<p class="li">${courtT(t)}</p>`:`<p>${courtT(t)}</p>`;
@@ -858,6 +865,12 @@ function planHTML(A){const TL=(A.planL||[]).filter(T=>T.h&&T.h.length);if(!TL.le
 let PLIT=0;document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('details[data-fold]>summary'))PLIT=Date.now()},true);
 document.addEventListener('toggle',e=>{const d=e.target;if(Date.now()-PLIT<1500&&d&&d.matches&&d.matches('details[data-fold]')){const o=OUV();o[d.dataset.fold]=d.open;BUD.write('coach-ouvert',o)}},true);
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-pjt]');if(!b)return;const box=b.closest('.fbody');box.querySelectorAll('[data-pjt]').forEach(x=>x.setAttribute('aria-pressed',x===b));box.querySelectorAll('[data-pjp]').forEach(p=>p.hidden=p.dataset.pjp!==b.dataset.pjt)});
+/* une tuile ouverte se replie aussi en touchant son contenu (pas besoin de remonter jusqu'à « Replier ») */
+document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;const b=t.closest('.fbody');if(!b)return;
+  if(t.closest('a,button,input,select,textarea,label,summary,details.pjr,[data-pjt],[data-perset],.pjtabs'))return;
+  const sel=window.getSelection&&String(window.getSelection());if(sel&&sel.trim())return;
+  const d=b.parentElement;if(!d||!d.matches('details.fold[open]'))return;PLIT=Date.now();d.open=false;
+  const r=d.getBoundingClientRect();if(r.top<0)d.scrollIntoView({block:'start',behavior:'smooth'})});
 /* tuile repliable : l'en-tête et une ligne de résumé restent visibles, le détail s'ouvre en touchant */
 const OUV=()=>BUD.read('coach-ouvert',{})||{};
 /* tuiles chiffrées du putt : repliées, avec une ligne de résumé tirée de leur contenu */
