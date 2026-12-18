@@ -190,7 +190,7 @@ const MODULES=[
    art:{type:'putt',items:[['4 m',94],['6 m',81],['8 m',63],['10 m',47],['12 m',30],['15 m',18]]},cta:'S’entraîner'},
   {id:'coach',tag:'Analyse',title:'Coach analyse',
    text:'Ton niveau et ta progression analysés, avec des conseils pour la suite.',
-   url:'coach/',ready:true,adminOnly:true,accent:'var(--coach)',tagink:'var(--coach-ink)',pic:'coach',
+   url:'coach/',ready:true,bigpic:true,accent:'var(--coach)',tagink:'var(--coach-ink)',pic:'coach',
    art:{type:'coach',items:['Bilan','Points forts','Conseils']},cta:'Voir mon bilan'},
   {id:'news',tag:'Vie du club',title:'News du club',
    text:'Les infos et les rendez-vous du club.',
@@ -254,7 +254,7 @@ function renderTiles(){
     if(m.art.type==='tours')art=[...Array.from({length:TNB},(_,i)=>'Tour '+(i+1)),'Finale'].map((x,i)=>`<span class="stop${i===TETAPE?' f':''}"${i===TETAPE?' aria-current="step"':''}>${esc(x)}</span>`).join('');
     const top=`<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:flex-start"><span class="tag">${esc(tagOf(m))}</span>${m.adminOnly?'<span class="tag" style="background:#fff4e5;color:#9a4a00">En test · admin</span>':''}</div><h2>${esc(m.title)}</h2>`,head=top+`<p>${esc(m.text)}</p>`;
     /* tuile « trio » : étiquettes et titre sur toute la largeur, puis le dessin avec le texte entre le joueur et le panier */
-    t.innerHTML=`${m.pic2&&PICS[m.pic2]?`<div class="headtxt">${top}</div><div class="head trio">${PICS[m.pic]}<p>${esc(m.text)}</p>${PICS[m.pic2]}</div>`:m.pic&&PICS[m.pic]&&(m.adminOnly||m.wide)?`<div class="headtxt">${top}</div><div class="head"><p style="align-self:center">${esc(m.text)}</p>${PICS[m.pic]}</div>`:m.pic&&PICS[m.pic]?`<div class="head"><div class="headtxt">${head}</div>${PICS[m.pic]}</div>`:head}<div class="art" aria-hidden="true">${art}</div>
+    t.innerHTML=`${m.pic2&&PICS[m.pic2]?`<div class="headtxt">${top}</div><div class="head trio">${PICS[m.pic]}<p>${esc(m.text)}</p>${PICS[m.pic2]}</div>`:m.pic&&PICS[m.pic]&&(m.adminOnly||m.bigpic||m.wide)?`<div class="headtxt">${top}</div><div class="head"><p style="align-self:center">${esc(m.text)}</p>${PICS[m.pic]}</div>`:m.pic&&PICS[m.pic]?`<div class="head"><div class="headtxt">${head}</div>${PICS[m.pic]}</div>`:head}<div class="art" aria-hidden="true">${art}</div>
       ${m.ready?'<div class="go solo"><span>Ouvrir →</span></div>':`<div class="go"><span>${esc(m.cta)}</span><span>En préparation</span></div>`}`;
     g.appendChild(t);
   }
