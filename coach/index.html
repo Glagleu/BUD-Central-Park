@@ -85,7 +85,7 @@ ul{margin:8px 0 0;padding-left:20px}li{margin:4px 0}
 .sheet .sh{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line)}.sheet .sh h2{margin:0;font-size:21px}.sheet .sh .btn{flex:none;min-height:40px;padding:0 16px}
 .sheet .sb{overflow-y:auto;-webkit-overflow-scrolling:touch;padding:14px 16px calc(24px + env(safe-area-inset-bottom,0px));flex:1}
 .sheet.grp-r .blk{border-left-color:var(--rondes)}.sheet.grp-r h4.sub{color:var(--rondes)}.sheet.grp-p .blk{border-left-color:var(--puttc)}.sheet.grp-p h4.sub{color:var(--ink)}
-@media (min-width:760px){.sheet{align-items:center}.sheet .sp{border-radius:18px;height:auto;max-height:88vh}}.drift{color:var(--bad,#b23a2b)}.grp{margin:22px 0 16px}.grp{--gc:var(--coach)}.grp-r{--gc:var(--rondes)}.grp-p{--gc:var(--puttc)}.grp>summary{background:var(--panel);border:2px solid var(--gc);border-left-width:10px;border-radius:14px;padding:12px 14px}.grp .card{border-left-color:var(--gc)}.grp-r .blk{border-left-color:var(--rondes)}.grp-r h4.sub,.grp-r .fold .more{color:var(--rondes)}.grp-p .blk{border-left-color:var(--puttc)}.grp-p h4.sub,.grp-p .fold .more{color:var(--ink)}.grp-r .pcc{background:light-dark(#e7effc,#16233a)}.grp>summary h2{margin:0;font-size:20px}.grp>summary .more{color:var(--ink)!important;text-decoration:underline}.grp[open]>summary{margin-bottom:12px}.grp .gbody>.sec:first-child{margin-top:4px}.avert p{margin:0 0 6px}.avert p:last-child{margin:0}.dr3 label{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid var(--line)}.dr3 label:last-child{border-bottom:0}.dr3 small{display:block;color:var(--mute);font-size:13px}.dr3 input{width:72px;min-height:40px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);font:600 17px Inter,sans-serif;text-align:center}.chip small{font-weight:500;font-size:12px;opacity:.85}.err{color:var(--down)}[data-form] .q,.ask .q{font-weight:600;margin:10px 0 4px}.ask .chips{margin:0 0 4px}.kv small.sub{display:block;font-size:13px;margin-top:2px}.kv small.pl{display:block;font-size:13px;color:var(--down);margin-top:2px}
+@media (min-width:760px){.sheet{align-items:center}.sheet .sp{border-radius:18px;height:auto;max-height:88vh}}.drift{color:var(--bad,#b23a2b)}.grp{margin:22px 0 16px}.grp{--gc:var(--coach)}.grp-r{--gc:var(--rondes)}.grp-p{--gc:var(--puttc)}.grp{background:var(--panel);border:2px solid var(--gc);border-left-width:10px;border-radius:14px;overflow:hidden}.grp>summary{padding:12px 14px}.grp[open]>summary{border-bottom:1px solid var(--line);background:light-dark(#f7f9f6,#1a2620)}.grp .gbody{padding:12px 10px 2px}.grp .gbody .card{margin-bottom:10px;border-width:1px;border-left-width:5px}.grp .card{border-left-color:var(--gc)}.grp-r .blk{border-left-color:var(--rondes)}.grp-r h4.sub,.grp-r .fold .more{color:var(--rondes)}.grp-p .blk{border-left-color:var(--puttc)}.grp-p h4.sub,.grp-p .fold .more{color:var(--ink)}.grp-r .pcc{background:light-dark(#e7effc,#16233a)}.grp>summary h2{margin:0;font-size:20px}.grp>summary .more{color:var(--ink)!important;text-decoration:underline}.grp .gbody>.sec:first-child{margin-top:4px}.avert p{margin:0 0 6px}.avert p:last-child{margin:0}.dr3 label{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid var(--line)}.dr3 label:last-child{border-bottom:0}.dr3 small{display:block;color:var(--mute);font-size:13px}.dr3 input{width:72px;min-height:40px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);font:600 17px Inter,sans-serif;text-align:center}.chip small{font-weight:500;font-size:12px;opacity:.85}.err{color:var(--down)}[data-form] .q,.ask .q{font-weight:600;margin:10px 0 4px}.ask .chips{margin:0 0 4px}.kv small.sub{display:block;font-size:13px;margin-top:2px}.kv small.pl{display:block;font-size:13px;color:var(--down);margin-top:2px}
 /* relier */
 .lk{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
 .lk b{flex:0 1 100px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -926,7 +926,8 @@ function objectifs(Ac,Ap){const L=[],pk=[];
   if(!L.length)return'';
   return fold('obj','Tes objectifs',pk.join(' · ')+'.',L.join('')+`<p class="muted small">Ces objectifs viennent de tes propres résultats : des scores que tu as déjà réussis plusieurs fois. Les conseils, plus bas, disent comment y arriver.</p>`,false)}
 /* groupe repliable : « Tes rondes », « Ton putt » ; ses tuiles sont elles-mêmes repliables */
-function grp(k,t,peek,body,def,cl){const o=OUV(),open=k in o?o[k]:def;return`<details class="grp fold${cl?' grp-'+cl:''}" data-fold="${k}"${open?' open':''}><summary><h2>${t}</h2>${peek?`<p class="peek">${peek}</p>`:''}<span class="more"><span class="o1">Ouvrir</span><span class="o2">Replier</span></span></summary><div class="gbody">${body}</div></details>`}
+const consT=(k,L)=>L&&L.length?fold(k,'Conseils',L.map((c,i)=>`${i+1}. ${c.t.replace(/<[^>]+>/g,'')}`).join(' · '),advHTML(L),false):`<div class="card">${hd(k,'Conseils')}${advHTML(L||[])}</div>`;
+function grp(k,t,peek,body,def,cl){const open=false;return`<details class="grp fold${cl?' grp-'+cl:''}" data-fold="${k}"${open?' open':''}><summary><h2>${t}</h2>${peek?`<p class="peek">${peek}</p>`:''}<span class="more"><span class="o1">Ouvrir</span><span class="o2">Replier</span></span></summary><div class="gbody">${body}</div></details>`}
 function fold(k,t,peek,body,def){const open=false;return`<details class="card lect fold" data-fold="${k}"${open?' open':''}><summary>${hd(k,t)}${peek?`<p class="peek">${peek}</p>`:''}<span class="more"><span class="o1">Voir le détail</span><span class="o2">Replier</span></span></summary><div class="fbody">${body}</div></details>`}
 function carnetHTML(A,nom,mix){
   if(A.rareSeul)return'';
@@ -939,7 +940,7 @@ function carnetHTML(A,nom,mix){
   if(A.ltrous.length)h+=fold('ltrous',A.trousL&&A.trousL.length?'Ce que disent tes trous':'Tes trous',pk(A.ltrous),paras(A.ltrous),false);
   const pkR=(A.mot&&A.mot.forme)||'';
   h=grp(mix?'grondes-m':'grondes',`Tes rondes · ${A.pcF?esc(A.pcN):'tous les parcours'} · ${A.lbl}`,pkR,h,!mix,'r');
-  if(!mix){h+=`<div class="sec">Conseils</div><div class="card">${hd('cconseils','Conseils')}${advHTML(A.conseils)}</div>`;
+  if(!mix){h+=consT('cconseils',A.conseils);
   h+=`<p class="muted small">Les chiffres détaillés, trou par trou, sont dans le carnet, onglet Stats.</p>`}
   return h}
 
@@ -988,7 +989,7 @@ function bilanDebutHTML(A,nom,mix){
   const jl=(k,t)=>{const j=A.jyly[k];if(!j)return'';return kv(t,`${j.der}<small> / ${j.max}</small>${evo(j.der,j.prem,'pts',15)}`)+`<p class="muted small" style="margin:-2px 0 6px">${j.q} premières : ${j.prem} · meilleure : ${j.best}</p>`};
   const pr=jl('jyly1',`JYLY C1 <small>${A.jyly.jyly1?A.jyly.jyly1.q+' dernières':''}</small>`)+jl('jyly2',`JYLY C2 <small>${A.jyly.jyly2?A.jyly.jyly2.q+' dernières':''}</small>`);
   if(pr)h+=`<div class="card">${hd('ppress','Sous pression')}${pr}</div>`;
-  if(!mix)h+=`<div class="sec">Conseils</div><div class="card">${hd('conseils','Conseils')}${advHTML(A.conseils)}</div>`;
+  if(!mix)h+=consT('conseils',A.conseils);
   return h}
 const advHTML=L=>L.length?L.map((c,i)=>`<div class="adv"><h3><em>${i+1}</em><span>${c.t}</span></h3>${c.why.map(w=>`<p>${w}</p>`).join('')}<div class="ex">${c.ex}</div></div>`).join(''):'<p class="empty">Rien à signaler : continue comme ça.</p>';
 
@@ -1026,9 +1027,9 @@ function mixHTML(P,C,S,Mall,mid){const per=C.per;
   if(hors.length)pu+=`<p>${hors.map(h=>`Au ${h.court}, ton birdie demande un putt d’environ ${h.reste}${NB}m.`).join(' ')}</p>`;
   else if(!C.drive)pu+=`<p class="muted small">Indique tes drives dans « Tes repères » pour voir les trous où ton birdie dépend d’un long putt.</p>`;
   if(pu)h+=fold('mputt','Ton putt dans tes rondes',(pu.replace(/<[^>]+>/g,' ').match(/^\s*[^.:]*[.:]/)||[''])[0].trim().replace(/:$/,'…'),pu,false);
-  h=grp('gvue-m',`Vue d’ensemble · ${C.lbl||''}`,'',h,true,'c');
+  h=grp('gvue-m',`Vue d’ensemble · ${C.lbl||''}`,'En bref : putt et rondes · Ton putt dans tes rondes',h,false,'c');
   h+=(mid||'');
-  h+=`<div class="sec">Conseils</div><div class="card">${hd('mconseils','Conseils')}${advHTML(L.slice(0,4))}</div>`;
+  h+=consT('mconseils',L.slice(0,4));
   return h}
 
 /* ---------- Le mot du coach : un court texte rédigé à partir des chiffres ---------- */
@@ -1169,7 +1170,7 @@ function render(){
   let h=`<div class="card ask">${hd('ask','Demande au coach')}<p class="q">Sur quoi ?</p><div class="chips" role="group" aria-label="Sur quoi">${chip('src','carnet','Mes rondes',SRC==='carnet')}${chip('src','putt','Mon putt',SRC==='putt')}${chip('src','mix','Les deux',SRC==='mix')}</div>
     <p class="q">Sur quelle période ?</p>${BUDP.ctl(CP)}</div>`;
   if(SRC!=='carnet')h+=`<div class="who"><label for="who">Joueur de Putt Training</label><select id="who">${PL.map(p=>`<option value="${esc(p.id)}" ${p.id===WHO?'selected':''}>${esc(p.name)}</option>`).join('')||'<option>Moi</option>'}</select></div>`;
-  if(SRC==='putt'){const Ap=PE==='mois'?analyse(S):analyseDebut(S);CR=Ap.R||null;IA={kind:'putt',per:PE,Ap};const lpz=puttLect({putt:puttZ(pp),L:{}});const mp=motPutt(Ap,PE);h+=avertHTML(avertPutt(Ap,PE))+motHTML(mp)+objectifs(null,Ap)+(Ap.nS?grp('gputt',puttTitre(Ap,PE),mp[1]||'',(lpz.length?`<div class="card lect">${hd('lputt','Ton putting')}${lpz.map(t=>t.startsWith('• ')?`<p class="li">${t}</p>`:`<p>${t}</p>`).join('')}</div>`:'')+(PE==='mois'?bilanHTML(Ap,nom,true):bilanDebutHTML(Ap,nom,true)),true,'p')+`<div class="sec">Conseils</div><div class="card">${hd('conseils','Conseils')}${advHTML(Ap.conseils||[])}</div>`:(PE==='mois'?bilanHTML(Ap,nom):bilanDebutHTML(Ap,nom)))+(Ap.nS?iaHTML():'')}
+  if(SRC==='putt'){const Ap=PE==='mois'?analyse(S):analyseDebut(S);CR=Ap.R||null;IA={kind:'putt',per:PE,Ap};const lpz=puttLect({putt:puttZ(pp),L:{}});const mp=motPutt(Ap,PE);h+=avertHTML(avertPutt(Ap,PE))+motHTML(mp)+objectifs(null,Ap)+(Ap.nS?grp('gputt',puttTitre(Ap,PE),mp[1]||'',(lpz.length?`<div class="card lect">${hd('lputt','Ton putting')}${lpz.map(t=>t.startsWith('• ')?`<p class="li">${t}</p>`:`<p>${t}</p>`).join('')}</div>`:'')+(PE==='mois'?bilanHTML(Ap,nom,true):bilanDebutHTML(Ap,nom,true)),true,'p')+consT('conseils',Ap.conseils||[]):(PE==='mois'?bilanHTML(Ap,nom):bilanDebutHTML(Ap,nom)))+(Ap.nS?iaHTML():'')}
   else h+=`<div id="carnet"><div class="card"><p class="empty">Chargement des rondes…</p></div></div>`;
   h+=`<p class="muted small">À savoir : le carnet enregistre le score de chaque trou, pas le nombre de putts. Le coach compare donc l’évolution de tes entraînements et celle de tes rondes, sans pouvoir les relier putt par putt.</p>`;
   app.innerHTML=h;if(SRC==='putt')plier(app,false);
