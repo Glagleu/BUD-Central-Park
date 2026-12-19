@@ -78,7 +78,7 @@ ul{margin:8px 0 0;padding-left:20px}li{margin:4px 0}
 .adv .ex b{color:var(--coach)}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 2px}
 .chip{border:1.5px solid var(--line);border-radius:99px;padding:0 14px;min-height:38px;font:600 15px Inter,sans-serif;white-space:nowrap;background:var(--panel);color:var(--ink);cursor:pointer}.chip.on{background:var(--coach);border-color:var(--coach);color:#fff}
-.empty{color:var(--mute);margin:4px 0}.drv{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 10px;background:var(--coachSoft);border-radius:10px;padding:8px 12px;margin:0 0 8px;font-size:15px}.drv span{white-space:nowrap}.drv input{width:72px;min-height:40px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);font:600 17px Inter,sans-serif;text-align:center}.tbl{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}.tbl th{font:600 12.5px Inter,sans-serif;color:var(--mute);text-align:right;padding:4px 2px;border-bottom:1px solid var(--line)}.tbl th:first-child,.tbl td:first-child{text-align:left}.tbl td{text-align:right;padding:7px 2px;border-bottom:1px solid var(--line);white-space:nowrap}.tbl tr:last-child td{border-bottom:0}.mot p{margin:6px 0}.btn.ghost{background:none;color:var(--coach)}.ia .btn{width:100%}.ask2{border-left-color:#e0a400}
+.empty{color:var(--mute);margin:4px 0}.drv{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 10px;background:var(--coachSoft);border-radius:10px;padding:8px 12px;margin:0 0 8px;font-size:15px}.drv span{white-space:nowrap}.drv input{width:72px;min-height:40px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);font:600 17px Inter,sans-serif;text-align:center}.tbl{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}.tbl th{font:600 12.5px Inter,sans-serif;color:var(--mute);text-align:right;padding:4px 2px;border-bottom:1px solid var(--line)}.tbl th:first-child,.tbl td:first-child{text-align:left}.tbl td{text-align:right;padding:7px 2px;border-bottom:1px solid var(--line);white-space:nowrap}.tbl tr:last-child td{border-bottom:0}.mot p{margin:6px 0}.btn.ghost{background:none;color:var(--coach)}.ia .btn{width:100%}.ask2{border-left-color:#e0a400}.lire{font:inherit;font-weight:600;font-size:14px;color:var(--coach);background:var(--coachSoft);border:0;border-radius:999px;padding:7px 14px;min-height:38px;cursor:pointer;margin-top:6px}.lire[aria-pressed=true]{background:var(--coach);color:#fff}.sheet .sh .lire{margin:0;flex:none}.sheet .sh h2{flex:1;min-width:0}.vx{font-style:italic;font-weight:600;color:var(--coach-ink,var(--coach))}
 .fold:not(.grp)>summary .more .o1::after{content:' ›'}
 .sheet{position:fixed;inset:0;z-index:90;background:rgba(5,15,10,.55);display:flex;align-items:flex-end;justify-content:center;--gc:var(--coach)}.sheet.grp-r{--gc:var(--rondes)}.sheet.grp-p{--gc:var(--puttc)}
 .sheet .sp{background:var(--panel);color:var(--ink);width:100%;max-width:720px;max-height:94vh;height:94vh;border-radius:18px 18px 0 0;border-top:6px solid var(--gc);display:flex;flex-direction:column;box-shadow:0 -8px 30px rgba(0,0,0,.25)}
@@ -276,7 +276,7 @@ function bilanHTML(A,nom,mix){
   if(E1&&c1!=null)B.push(c1Brief(E1,c1,'mois',null,A.W.now))
   else if(c1!=null)B.push(['flat','•',`Cercle\u00a01 : ${c1}${NB}%.`]);
   if(A.conseils.length)B.push(['flat','→',`Priorité : ${A.conseils[0].t.charAt(0).toLowerCase()+A.conseils[0].t.slice(1)}.`]);
-  let h=`<div class="card">${hd('bref','En bref')}<ul class="brief">${B.map(([c,i,t])=>`<li><i class="${c}">${i}</i><span>${t}</span></li>`).join('')}</ul></div>`;
+  let h=`<div class="card">${hd('bref','En bref')}<ul class="brief">${B.map(([c,i,t])=>`<li><i class="${c}">${i}</i><span>${Vs(t)}</span></li>`).join('')}</ul></div>`;
 
   h+=`<div class="sec">Entraînement</div>`;
   h+=`<div class="card">${hd('volume','Volume')}<div class="two"><div><small>${A.R?A.R.col:'Avant'}</small><b>${A.R?v.p.n:'–'}</b><small>${A.R?nb(v.p.j,'jour')+' · '+nb(v.p.s,'partie'):'pas de données'}</small></div><div><small>${A.W.col}</small><b>${v.r.n}</b><small>${nb(v.r.j,'jour')} · ${nb(v.r.s,'partie')}</small></div></div>
@@ -826,7 +826,85 @@ function parcoursHTML(A){const mo=x=>x.mR!=null?x.mR:x.mP,PC=(A.L&&A.L.pc||[]).f
       <div class="pcg">${cell(A.per==='mois'?'Moyenne':'Dernières rondes',mo(x)!=null?sgn(mo(x)):'–',evo(x))}${x.d!=null?cell(cap(x.q||q),sgn(x.mA)):''}${cell('Record',sgn(x.best))}</div>${fo(x)}</div>`).join('')}
     <p class="muted small" style="margin:8px 0 0">Chaque parcours est comparé à lui-même : les scores de deux parcours ne se mélangent jamais.</p>`,false)}
 /* un paragraphe du texte : « § » donne un sous-titre (par exemple le nom d'un parcours), « • » une piste */
-const para=t=>t.startsWith('‣ ')?(m=>`<p class="tr"><b>${m?m[1]:''}</b>${m?courtT(m[2]):courtT(t.slice(2))}</p>`)(t.slice(2).match(/^([^:]+?)( : .*)$/)):t.startsWith('§ ')?`<h4 class="sub">${t.slice(2)}</h4>`:t.startsWith('• ')?`<p class="li">${courtT(t)}</p>`:`<p>${courtT(t)}</p>`;
+/* ---------- écouter l'analyse : la voix du téléphone lit le texte, rien ne part en ligne ---------- */
+const TTS=typeof speechSynthesis!=='undefined'&&typeof SpeechSynthesisUtterance!=='undefined';
+const VOIXP={normal:[1,1],sergent:[1.12,0.6],bisou:[0.95,1.6],maitre:[0.78,0.75],comm:[1.25,1.25],papy:[0.82,0.65],djeuns:[1.2,1.35]};
+let LIT=null;
+function voixFr(){const V=speechSynthesis.getVoices();return V.find(v=>/^fr(-|_)FR/i.test(v.lang))||V.find(v=>/^fr/i.test(v.lang))||null}
+function texteOral(el){const c=el.cloneNode(true);c.querySelectorAll('button,.peek,.more,script').forEach(x=>x.remove());c.querySelectorAll('.pcc em').forEach(x=>x.prepend('évolution '));c.querySelectorAll('b,small,span,em,strong,i,td,th').forEach(x=>x.append(', '));c.querySelectorAll('p,li,h2,h3,h4,div,tr,summary').forEach(x=>x.append('\n'));let t=c.textContent||'';
+  t=t.replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu,'').replace(/Voir le détail ›|Fermer|Écouter|Arrêter|J’ai compris/g,'')
+   .replace(/−\s?(\d)/g,' moins $1').replace(/\+\s?(\d)/g,' plus $1').replace(/[▲▼=→•‣›·]/g,', ').replace(/\bC1\b/g,'Cercle 1').replace(/\bC2\b/g,'Cercle 2')
+   .replace(/(\d)[\s\u00a0]m\b/g,'$1 mètres').replace(/(\d)[\s\u00a0]%/g,'$1 pour cent').replace(/\bpts\b/g,'points').replace(/\n+/g,'. ').replace(/\s+/g,' ').replace(/\s*,(\s*,)+/g,',').replace(/,\s*([.!?;:])/g,'$1').replace(/([.!?;:])\s*,/g,'$1').replace(/,\s*\./g,'.').replace(/([.!?;:])\s*\.(\s*\.)*/g,'$1').replace(/(\. ){2,}/g,'. ');
+  return t.trim()}
+function stopLire(){if(!TTS)return;speechSynthesis.cancel();if(LIT){LIT.textContent='🔊 Écouter';LIT.setAttribute('aria-pressed','false')}LIT=null}
+function lire(el,btn){if(!TTS)return;if(LIT===btn){stopLire();return}stopLire();
+  const P=VOIXP[TON]||VOIXP.normal,v=voixFr(),phr=texteOral(el).match(/[^.!?;:]+[.!?;:]?/g)||[];
+  phr.filter(x=>x.trim()).forEach((x,i,a)=>{const u=new SpeechSynthesisUtterance(x.trim());u.lang='fr-FR';if(v)u.voice=v;u.rate=P[0];u.pitch=P[1];if(i===a.length-1)u.onend=()=>{if(LIT===btn)stopLire()};speechSynthesis.speak(u)});
+  LIT=btn;btn.textContent='■ Arrêter';btn.setAttribute('aria-pressed','true')}
+const btnLire=()=>TTS?'<button type="button" class="lire" data-lire aria-pressed="false">🔊 Écouter</button>':'';
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-lire]');if(!b)return;e.preventDefault();e.stopPropagation();
+  const zone=b.closest('.sp')||b.closest('.card');if(zone)lire(zone,b)},true);
+addEventListener('pagehide',stopLire);document.addEventListener('visibilitychange',()=>{if(document.hidden)stopLire()});
+if(TTS)speechSynthesis.getVoices();
+/* ---------- coachs à caractère : même analyse, mêmes chiffres, autre ton ---------- */
+const TONS=[['normal','Tortue Géniale','Sérieux et bienveillant'],['sergent','Phiphi Luka','Exigeant, jamais content'],['bisou','Martine au disc golf','Positive jusqu’au ridicule'],['maitre','Maître Shifu','Sagesse zen et proverbes'],['comm','Jean Mimi','Commentateur surexcité'],['papy','Papy Relou','Grincheux, c’était mieux avant'],['djeuns','Le Djeuns de Dubaï','Influenceur, tout en emojis']];
+let TON='normal',TONCRU=false;
+function tonDe(k){const P=(k&&profils()[k])||{};TON=TONS.some(t=>t[0]===P.ton)?P.ton:'normal';TONCRU=TON==='sergent'&&P.age==='16+';return TON}
+const tonNom=()=>TON==='sergent'&&!TONCRU?'Phiphi Luka junior':(TONS.find(t=>t[0]===TON)||TONS[0])[1];
+/* tirage stable : le même texte donne toujours la même réplique (pas de changement à chaque affichage) */
+const hashT=t=>{let h=7;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))>>>0;return h};
+const pick=(L,t,s)=>L[(hashT(t)+(s||0))%L.length];
+const humeur=t=>/(progr|de mieux|record|Bravo|▲|monte|meilleure|attaque le panier|Birdie plus|à ta portée)/i.test(t)?'up':/(moins bon|tu perds|te coûte|Attention|dérive|double|bogey ou pire|▼|de plus que|coups de plus|pire|Danger|limite les gros)/i.test(t)?'dn':'eq';
+const VX={
+ sergent:{
+  cru:{
+   up:['Bon. Pas mal. Ne prends pas la grosse tête pour autant, bordel.','Enfin un truc correct. Il était temps, putain.','Ça progresse. Je suis presque pas déçu. Presque.','Tu vois quand tu te sors les doigts ?'],
+   dn:['Putain, mais c’est quoi ce carnage ?','Bordel de merde, t’as joué avec tes pieds ou quoi ?','C’est de la daube. Bouge-toi le cul.','Je pleure. Non, je hurle. Bordel !','Même mon chien fait mieux, et il a pas de pouces.'],
+   eq:['Rien de neuf. Mou du genou, comme d’hab.','Stable. Stable comme un cul de plomb. Bouge !','Pas de quoi pavoiser, feignasse.','Bof. Ça me fait ni chaud ni froid, et à toi non plus visiblement.'],
+   sub:[[/^Pour la suite, /,'Ordre du jour, et que ça saute : '],[/C’est ta priorité\./,'C’est ta priorité, bordel !'],[/Bravo pour /,'Bon, OK, chapeau pour '],[/Tu progresses doucement/,'Tu progresses à deux à l’heure'],[/tu progresses doucement/,'tu progresses à deux à l’heure'],[/Attention/,'Putain, attention'],[/Ton niveau est stable/,'Tu fais du surplace'],[/ton niveau est stable/,'tu fais du surplace'],[/C’est à ta portée|c’est à ta portée/,'même un pingouin en moufles y arriverait'],[/vise le par/i,'vise le par, et rien d’autre, nom de Dieu'],[/assure le par/,'assure le par, tête de mule']]},
+  junior:{
+   up:['Bon. Pas mal. Ne prends pas la grosse tête, moussaillon.','Enfin un truc correct. Il était temps, sacrebleu !','Ça progresse. Je suis presque pas déçu. Presque.'],
+   dn:['Nom d’un panier rouillé, c’est quoi ce carnage ?','Bougre d’escargot, t’as putté avec des moufles ?','Sapristi ! Même une tortue en tongs ferait mieux.','Saperlipopette, je vais faire une syncope !'],
+   eq:['Rien de neuf. Mou du genou, comme d’habitude.','Stable comme une crêpe froide. Bouge-toi !','Pas de quoi pavoiser, moule à gaufres.'],
+   sub:[[/^Pour la suite, /,'Ordre du jour, et que ça saute : '],[/C’est ta priorité\./,'C’est ta priorité, sacrebleu !'],[/Bravo pour /,'Bon, d’accord, chapeau pour '],[/Tu progresses doucement/,'Tu progresses à la vitesse d’un escargot'],[/tu progresses doucement/,'tu progresses à la vitesse d’un escargot'],[/Attention/,'Nom d’une pipe, attention'],[/Ton niveau est stable/,'Tu fais du surplace'],[/ton niveau est stable/,'tu fais du surplace'],[/assure le par/,'assure le par, tête de mule']]}},
+ bisou:{
+   up:['Oh là là, je pleure de joie ! ✨','Tu es une licorne du disc golf ! 🦄','Mon petit cœur explose d’amour ! 💖','Les arcs-en-ciel sont jaloux de toi ! 🌈'],
+   dn:['Mais ce n’est pas grave du tout ! Chaque bogey est un câlin de l’univers. 🧸','Un double bogey ? Quelle merveilleuse occasion de grandir ! 🌱','Le panier t’aime quand même, tu sais. 💕','Les nuages aussi ont le droit de pleuvoir. ☁️💖'],
+   eq:['Tu es parfait comme tu es ! 🌈','Stable comme un doudou tout doux. 🧸','Chaque ronde est un cadeau, même celle-là ! 🎁'],
+   sub:[[/^Pour la suite, /,'Si tu veux, mon trésor, et seulement si ça te fait plaisir : '],[/C’est ta priorité\./,'C’est ton petit défi tout mignon ! 🎀'],[/Bravo pour /,'MILLE BRAVOS pour '],[/Attention au /,'Petit coucou tout doux pour le '],[/Attention/,'Petit coucou bienveillant'],[/Tu progresses doucement/,'Tu grandis comme une jolie fleur'],[/tu progresses doucement/,'tu grandis comme une jolie fleur'],[/(un peu |nettement )?moins bonnes/,'un tout petit peu moins pailletées'],[/Danger/,'Petit nuage'],[/tu perds/,'tu offres généreusement'],[/te coûte à lui seul /,'te réclame tout doucement ']]},
+ maitre:{
+   up:['Le bambou qui plie ne rompt pas. Toi, tu pousses, petit scarabée.','L’élève dépasse le pas du maître. Hmm.','Le disque qui vole droit connaît son chemin. Tu le connais aussi.'],
+   dn:['Le panier ne vient pas à toi, petit scarabée.','Celui qui attaque tous les trous finit dans les ronces.','La rivière creuse la pierre. Tes bogeys creusent ta carte. Médite.','Même le vieux maître a putté dans l’arbre. Une fois. Ou trente.'],
+   eq:['L’eau qui dort n’en est pas moins de l’eau.','Rien ne bouge, sauf le vent. Écoute le vent.','Le chemin est long. Ta moyenne aussi.'],
+   sub:[[/^Pour la suite, /,'Le maître te confie un enseignement : '],[/C’est ta priorité\./,'Là est ta voie.'],[/Bravo pour /,'Le maître s’incline devant '],[/Attention au /,'Prends garde, jeune pousse, au '],[/Attention/,'Prends garde, jeune pousse'],[/assure le par/,'accepte le par, comme la feuille accepte l’automne']]},
+ papy:{
+   up:['Ah, ça progresse ? Ne t’emballe pas, c’est sûrement le vent.','Bon. De mon temps, on appelait pas ça un progrès, on appelait ça le minimum.','Pas mal. Mais en 1975, on faisait pareil avec un frisbee de plage.'],
+   dn:['De mon temps, on n’avait pas de coach. On avait un frisbee en plastique et des genoux qui craquaient, et on râlait pas !','Les jeunes, ça regarde son téléphone au lieu de regarder le panier.','En 1975, ce trou, on le jouait les yeux fermés. Bon, on perdait le disque, mais quand même.','Remonte ton pantalon et va putter.'],
+   eq:['Rien de neuf sous le soleil. Comme à la télé, que des rediffusions.','Stable. Comme ma tension. Enfin, presque.','Bof. Avant, au moins, il y avait des saisons.'],
+   sub:[[/^Pour la suite, /,'Écoute ton aîné, pour une fois : '],[/C’est ta priorité\./,'C’est ta priorité, et ça date pas d’hier.'],[/Bravo pour /,'Ouais, bon, bravo pour '],[/Attention au /,'Fais gaffe au '],[/Attention/,'Fais gaffe']]},
+ djeuns:{
+   up:['Ce progrès, c’est littéralement iconique ✨','Validé à 1000 % ✅ Tu slay, frère 🔥','Énorme. Ça mérite une story 📸'],
+   dn:['Hey la team ! Franchement… c’est un peu chaotique 😬','Gros red flag 🚩 Mais on lâche rien 💪','Plot twist de fou 😱 Tag tes potes, faut en parler.'],
+   eq:['Hey la team ! Rien de fou, mais on reste positifs ✌️','C’est stable, c’est chill, c’est le vibe 🌴','N’oublie pas de liker ta ronde et d’activer la cloche 🔔'],
+   sub:[[/^Pour la suite, /,'Le challenge de la semaine, tag tes potes : '],[/C’est ta priorité\./,'C’est ton challenge de la semaine 💯'],[/Bravo pour /,'Énorme shout-out pour '],[/Attention au /,'Gros red flag 🚩 sur le '],[/Attention/,'Red flag 🚩']]},
+ comm:{
+   up:['ET C’EST MAGNIFIQUE ! QUELLE PERFORMANCE !','INCROYABLE ! LE PUBLIC EST DEBOUT !','IL L’A FAIT ! IL L’A FAIT ! QUEL JOUEUR !'],
+   dn:['OH LA BOULETTE ! LE PUBLIC SE TAIT…','AÏE AÏE AÏE ! ÇA VA LAISSER DES TRACES AU CLASSEMENT !','QUELLE CATASTROPHE ! ON N’AVAIT PAS VU ÇA DEPUIS LONGTEMPS !'],
+   eq:['Match nul, mesdames et messieurs. On reste sur notre faim.','Pas de but, pas de drame. On attend la suite !','Le suspense reste entier !'],
+   sub:[[/^Pour la suite, /,'Le conseil du consultant, à la mi-temps : '],[/C’est ta priorité\./,'C’EST LE TOURNANT DU MATCH !'],[/Bravo pour /,'STANDING OVATION pour '],[/Attention au /,'ATTENTION, ATTENTION, regardez le '],[/Attention/,'ATTENTION, ATTENTION'],[/record/,'RECORD'],[/birdie/,'BIRDIE']]}};
+/* applique le ton choisi à une phrase ; les chiffres ne bougent jamais */
+function V(t,lead){if(!t||TON==='normal'||typeof t!=='string')return t;const P=TON==='sergent'?VX.sergent[TONCRU?'cru':'junior']:VX[TON];if(!P)return t;
+  let s=t;for(const [re,r] of P.sub)s=s.replace(re,r);
+  const h=humeur(t),q=pick(P[h],t);
+  if(lead)return`${s} <span class="vx">${q}</span>`;
+  return hashT(t)%3===0?`${s} <span class="vx">${q}</span>`:s}
+/* le mot du coach : une réplique d'ouverture, puis les lignes */
+function motV(L){if(TON==='normal'||!L.length)return L;const P=TON==='sergent'?VX.sergent[TONCRU?'cru':'junior']:VX[TON];
+  const tout=L.join(' '),h=humeur(L[0]),ouv=pick(P[h],tout,1);
+  return[`<span class="vx">${ouv}</span>`,...L.map(t=>{let s=t;for(const [re,r] of P.sub)s=s.replace(re,r);return s})]}
+
+const Vs=t=>{if(TON==='normal'||typeof t!=='string')return t;const P=TON==='sergent'?VX.sergent[TONCRU?'cru':'junior']:VX[TON];let s=t;for(const [re,r] of P.sub)s=s.replace(re,r);return s};
+const para=t=>t.startsWith('‣ ')?(m=>`<p class="tr"><b>${m?m[1]:''}</b>${m?courtT(m[2]):courtT(t.slice(2))}</p>`)(t.slice(2).match(/^([^:]+?)( : .*)$/)):t.startsWith('§ ')?`<h4 class="sub">${t.slice(2)}</h4>`:t.startsWith('• ')?`<p class="li">${V(courtT(t))}</p>`:`<p>${V(courtT(t))}</p>`;
 /* les paragraphes d'une tuile : chaque sous-titre ouvre un bloc, pour que l'œil s'y retrouve */
 function paras(L){let h='',o=false;for(const t of L){if(t.startsWith('§ ')){if(o)h+='</div>';h+=`<div class="blk"><h4 class="sub">${t.slice(2)}</h4>`;o=true}else h+=para(t)}return h+(o?'</div>':'')}
 const LKEY={'Ta forme':'lforme','Ton profil de jeu':'lprofil','Ta façon de jouer':'lstyle','Ta régularité':'lreg','Au fil de la ronde':'lfil','Les conditions':'lcond','Ton putting':'lputt'};
@@ -877,13 +955,13 @@ document.addEventListener('toggle',e=>{const d=e.target;if(Date.now()-PLIT<1500&
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-pjt]');if(!b)return;const box=b.closest('.fbody');box.querySelectorAll('[data-pjt]').forEach(x=>x.setAttribute('aria-pressed',x===b));box.querySelectorAll('[data-pjp]').forEach(p=>p.hidden=p.dataset.pjp!==b.dataset.pjt)});
 /* les tuiles de détail s'ouvrent dans une fenêtre, par-dessus la page ; les groupes, eux, se déplient */
 let SHEET=null;
-function fermerFiche(viaRetour){if(!SHEET)return;const {ov,fb,d}=SHEET;d.appendChild(fb);ov.remove();document.documentElement.style.overflow='';SHEET=null;removeEventListener('keydown',ficheKey);
+function fermerFiche(viaRetour){if(!SHEET)return;stopLire();const {ov,fb,d}=SHEET;d.appendChild(fb);ov.remove();document.documentElement.style.overflow='';SHEET=null;removeEventListener('keydown',ficheKey);
   if(!viaRetour&&history.state&&history.state.fiche)history.back();const s_=d.querySelector('summary');s_&&s_.focus({preventScroll:true})}
 const ficheKey=e=>{if(e.key==='Escape')fermerFiche()};
 addEventListener('popstate',()=>{if(SHEET)fermerFiche(true)});
 function ouvrirFiche(d){const fb=d.querySelector(':scope>.fbody');if(!fb)return;const h2=d.querySelector(':scope>summary h2'),g=d.closest('.grp');
   const ov=document.createElement('div');ov.className='sheet'+(g?' '+[...g.classList].filter(c=>/^grp-/.test(c)).join(' '):'');
-  ov.innerHTML=`<div class="sp" role="dialog" aria-modal="true" aria-labelledby="shT"><div class="sh"><h2 id="shT">${h2?h2.innerHTML:''}</h2><button type="button" class="btn" data-shx>Fermer</button></div><div class="sb"></div></div>`;
+  ov.innerHTML=`<div class="sp" role="dialog" aria-modal="true" aria-labelledby="shT"><div class="sh"><h2 id="shT">${h2?h2.innerHTML:''}</h2>${btnLire()}<button type="button" class="btn" data-shx>Fermer</button></div><div class="sb"></div></div>`;
   ov.querySelector('.sb').appendChild(fb);document.body.appendChild(ov);document.documentElement.style.overflow='hidden';SHEET={ov,fb,d};
   ov.addEventListener('click',e=>{if(e.target===ov||e.target.closest('[data-shx]'))fermerFiche()});addEventListener('keydown',ficheKey);
   history.pushState({fiche:1},'');ov.querySelector('[data-shx]').focus({preventScroll:true})}
@@ -981,7 +1059,7 @@ function bilanDebutHTML(A,nom,mix){
   if(EF&&c1!=null)B.push(c1Brief(EF,c1,'debut',null,null,A.first));
   if(!A.memePeriode&&zn!=null&&zf!=null&&Math.abs(zn-zf)>=0.3)B.push([zn>zf?'up':'down',zn>zf?'▲':'▼',`Zone critique : de ${m_(zf)} à ${m_(zn)}.`]);
   if(A.conseils.length)B.push(['flat','→',`Priorité : ${A.conseils[0].t.charAt(0).toLowerCase()+A.conseils[0].t.slice(1)}.`]);
-  let h=`${mix?'':'<div class="sec" style="margin-top:0">Putt Training · depuis le début</div>'}<div class="card">${hd('dbref','En bref')}<ul class="brief">${B.map(([c,i,t])=>`<li><i class="${c}">${i}</i><span>${t}</span></li>`).join('')}</ul></div>`;
+  let h=`${mix?'':'<div class="sec" style="margin-top:0">Putt Training · depuis le début</div>'}<div class="card">${hd('dbref','En bref')}<ul class="brief">${B.map(([c,i,t])=>`<li><i class="${c}">${i}</i><span>${Vs(t)}</span></li>`).join('')}</ul></div>`;
   if(A.memePeriode)h+=`<div class="card"><p class="empty">Tu t’entraînes depuis moins de 30 jours : l’évolution depuis le début viendra avec le temps. Choisis « Le dernier mois » pour ton bilan actuel.</p></div>`;
   else h+=`<div class="card">${hd('chemin','Le chemin parcouru')}<div class="two"><div><small>Tes débuts</small><b>${EF?EF.b+NB+'%':c1f!=null?c1f+NB+'%':'–'}</b><small>au Cercle${NB}1</small></div><div><small>Aujourd’hui</small><b>${EF?EF.a+NB+'%':c1!=null?c1+NB+'%':'–'}</b><small>au Cercle${NB}1${EF?evo(EF.a,EF.b,'%',3):''}</small></div></div>
     ${kv('Cercle 2 <small>11 à 20 m</small>',`${c2!=null?c2+NB+'%':'–'}${evo(c2,c2f,'%',3)}`)}${kv('Zone critique',`${zt(A.now.tr)||'–'}${zn!=null&&zf!=null?evo(zn,zf,'m',0.3):''}`)}
@@ -994,10 +1072,11 @@ function bilanDebutHTML(A,nom,mix){
   if(pr)h+=`<div class="card">${hd('ppress','Sous pression')}${pr}</div>`;
   if(!mix)h+=consT('conseils',A.conseils);
   return h}
-const advHTML=L=>L.length?L.map((c,i)=>`<div class="adv"><h3><em>${i+1}</em><span>${c.t}</span></h3>${c.why.map(w=>`<p>${w}</p>`).join('')}<div class="ex">${c.ex}</div></div>`).join(''):'<p class="empty">Rien à signaler : continue comme ça.</p>';
+const advHTML=L=>L.length?L.map((c,i)=>`<div class="adv"><h3><em>${i+1}</em><span>${Vs(c.t)}</span></h3>${c.why.map((w,j)=>`<p>${j===c.why.length-1?V(w,true):Vs(w)}</p>`).join('')}<div class="ex">${c.ex}</div></div>`).join(''):'<p class="empty">Rien à signaler : continue comme ça.</p>';
 
 /* ---------- Putt et rondes : les deux ensemble ---------- */
 Object.assign(INFO,{
+  ton:['Ton coach',['Choisis ton coach : Tortue Géniale, sérieux et bienveillant ; Phiphi Luka, jamais content ; Martine au disc golf, positive jusqu’au ridicule ; Maître Shifu, ses proverbes zen ; Jean Mimi, commentateur surexcité ; Papy Relou, c’était mieux avant ; le Djeuns de Dubaï, influenceur tout en emojis.','L’analyse, les chiffres et les conseils sont exactement les mêmes : seul le ton change. C’est pour rire !','Phiphi Luka parle cru seulement si tu as indiqué 16 ans ou plus. Sinon, c’est Phiphi Luka junior, sans gros mots.','Le choix est gardé pour ton nom du carnet, sur cet appareil.']],
   choix:['Qui es-tu ?',['Le coach analyse les rondes d’un joueur du carnet : choisis le tien.','Tu peux changer à tout moment dans la liste « Joueur du carnet ».','Si tu as relié ton joueur de Putt Training à ton nom, dans « Tes repères », le coach te reconnaît tout seul.']],
   obj:['Tes objectifs',['Le coach te fixe des objectifs à partir de tes propres scores, jamais de ceux des autres joueurs.','<b>Par parcours.</b> Le coach regarde tes 20 dernières rondes sur ce parcours. Il choisit un score de tes bonnes rondes : un score que tu as déjà fait. Ce score bat d’au moins 1 coup ta moyenne actuelle, celle de tes 5 dernières rondes.','Il faut au moins 8 rondes sur le parcours. Si ta moyenne actuelle atteint déjà l’objectif, il n’est pas affiché.','<b>Le trou qui coûte.</b> C’est le trou où tu perds le plus de coups, sur tes 30 derniers passages. S’il te coûte plus d’un coup par passage, l’objectif est de ne jamais faire pire que bogey. Sinon, l’objectif est le par.','<b>Putt.</b> Le palier suivant, à atteindre en 2 mois. Paliers du Cercle 1 : 60, 70, 75, 80, 85 et 90 %. Paliers du Cercle 2 : 25, 30, 40, 50 et 60 %.']],
   avert:['À savoir',['Ce qui limite l’analyse sur la période choisie.','Un parcours joué moins de 5 fois en tout n’est pas analysé. Une zone du putt avec moins de 50 putts non plus, même en comptant tes putts d’avant.','Avec une ou deux rondes sur la période, ou un ou deux jours d’entraînement, l’analyse est faite, mais elle est moins fiable.']],
@@ -1023,7 +1102,7 @@ function mixHTML(P,C,S,Mall,mid){const per=C.per;
   const z=C.putt;const hors=(C.phys&&C.phys.hors||[]).filter(h=>h.reste<=15);
   if(z&&z.c2c&&z.c2c.n>=MINZ2&&z.c2c.p<45&&hors.length)L.splice(1,0,{t:'Le putt de 11 à 15 m, clé de tes birdies difficiles',why:[`Au ${hors[0].court}, ton birdie se joue sur un putt d’environ ${hors[0].reste}${NB}m.`,`À l’entraînement, tu rentres ${z.c2c.p}${NB}% de tes putts entre 11 et 15${NB}m.`],ex:'Ajoute <b>des séries de Classique à 12 et 14 m</b>, ou un <b>Random au C2 court</b>, à tes entraînements.'});
   if(L.length)B.push(['flat','→',`Priorité : ${L[0].t.charAt(0).toLowerCase()+L[0].t.slice(1)}.`]);
-  let h=`<div class="card">${hd('mbref','En bref : putt et rondes')}<ul class="brief">${B.map(([c,i,t])=>`<li><i class="${c}">${i}</i><span>${t}</span></li>`).join('')}</ul></div>`;
+  let h=`<div class="card">${hd('mbref','En bref : putt et rondes')}<ul class="brief">${B.map(([c,i,t])=>`<li><i class="${c}">${i}</i><span>${Vs(t)}</span></li>`).join('')}</ul></div>`;
   /* ton putting croisé avec tes rondes : la même lecture que dans « Ce que disent tes rondes », en texte */
   const att=(C.phys&&C.phys.att)||[],lp=(C.lect||[]).find(x=>x.t==='Ton putting'),li=para;
   let pu=lp?paras(lp.p):'';
@@ -1071,12 +1150,13 @@ function motMix(P,C,per){const L=[],P0=C&&C.parc&&C.parc[0],c1=P&&P.now?pc(P.now
     else L.push(`Ni ton putt ni tes rondes n’ont vraiment bougé : c’est le moment de cibler un point précis.`)}
   /* vue d'ensemble : tes rondes, ton putt, le lien entre les deux s'il dit quelque chose, puis le point qui pèse le plus */
   const O=[];if(C&&C.mot&&C.mot.forme)O.push(C.mot.forme);
-  const mp=P&&P.nS?motPutt(P,per):[];if(mp[1])O.push(mp[1].replace(/^Au Cercle\u00a01, tu tiens ton niveau/,'Au putt, tu tiens ton niveau au Cercle\u00a01').replace(/^Ton Cercle/,'Au putt, ton Cercle').replace(/^Le travail paie : ton Cercle/,'Au putt, le travail paie : ton Cercle'));
+  const mp=P&&P.nS?motPutt(P,per):[];if(mp[1])O.push(mp[1].replace(/^Au Cercle\u00a01, tu tiens ton niveau/,'Au putt, tu tiens ton niveau au Cercle\u00a01').replace(/^Au Cercle\u00a01, /,'Au putt, Cercle\u00a01 : ').replace(/^Ton Cercle/,'Au putt, ton Cercle').replace(/^Le travail paie : ton Cercle/,'Au putt, le travail paie : ton Cercle'));
   if(L.length&&!/^Ni ton putt/.test(L[0])&&O.length<2)O.push(L[0]);
   const k=trouCle(C);if(k)O.push(k.t);
   const dv=derive(C);if(dv)O.push(dv);
   return O.slice(0,4)}
-const motHTML=L=>L.length?`<div class="card mot">${hd('mot','Le mot du coach')}${L.map(t=>`<p>${t}</p>`).join('')}</div>`:'';
+const MOTT={normal:'Le mot de Tortue Géniale',sergent:'Le mot de Phiphi Luka',bisou:'Le mot de Martine',maitre:'Le mot de Maître Shifu',comm:'Le mot de Jean Mimi',papy:'Le mot de Papy Relou',djeuns:'Le mot du Djeuns de Dubaï'};
+const motHTML=L=>L.length?`<div class="card mot">${hd('mot',(MOTT[TON]||MOTT.normal)+(TON==='sergent'&&!TONCRU?' junior':''))}${motV(L).map(t=>`<p>${t}</p>`).join('')}${btnLire()}</div>`:'';
 
 /* ---------- Aller plus loin avec une IA : un texte prêt à coller dans ChatGPT, Claude, Gemini, Le Chat… ---------- */
 const EXOS='Classique (séries de 5 putts à une distance), Échelle (on recule d’un mètre à chaque putt rentré), JYLY au Cercle 1 (5 à 10 m) ou au Cercle 2 (10 à 15 m), Random (distances au hasard), First & Last (premier et dernier putt d’une série comptent), Putting golf (parcours de putts avec putts de retour)';
@@ -1166,6 +1246,7 @@ let WHO=BUD.read('coach-joueur','p-moi');
 let SRC=BUD.read('coach-src','carnet'),SRCCLIC=false;
 const chip=(g,v,t,on)=>`<button type="button" class="chip${on?' on':''}" data-g="${g}" data-v="${v}" aria-pressed="${on}">${t}</button>`;
 function render(){
+  tonDe(BUD.read('coach-carnet',null));
   {const st0=BUD.get('putt')||{};if(!SRCCLIC&&SRC!=='carnet'&&!Object.keys(st0.sessions||{}).length)SRC='carnet'}
   CP=BUDP.lire();CR=null;const PE=CP.per==='debut'?'debut':'mois';
   const st=BUD.get('putt')||{},PL=Object.entries(st.players||{}).map(([id,p])=>({id,...p})).sort((a,b)=>a.id==='p-moi'?-1:b.id==='p-moi'?1:a.name.localeCompare(b.name,'fr'));
@@ -1209,7 +1290,9 @@ function lierForms(box,k,again){box.querySelectorAll('[data-form]').forEach(f=>{
     if(v.dm&&v.db&&v.dm>v.db||v.db&&v.dx&&v.db>v.dx){er.textContent='Le drive moyen doit être plus court que le réussi, et le réussi plus court que le meilleur.';er.hidden=false;return}
     const cur=profils()[k]||{};setProfil(k,{...v,dep:dep||cur.dep||depDe(k),maj:today()});const sp=f.querySelector('[data-pt]');if(sp)lierPT(k,sp.value);toast('Repères enregistrés.');again()}});
   const ok=box.querySelector('[data-toujours]');if(ok)ok.onclick=()=>{setProfil(k,{maj:today()});again()};
-  box.querySelectorAll('[data-dj]').forEach(sl=>sl.onchange=()=>{setProfil(sl.dataset.dj,{dep:sl.value});again()})}
+  box.querySelectorAll('[data-dj]').forEach(sl=>sl.onchange=()=>{setProfil(sl.dataset.dj,{dep:sl.value});again()});
+  box.querySelectorAll('[data-ton]').forEach(b=>b.onclick=()=>{setProfil(k,{ton:b.dataset.ton});toast((b.dataset.ton==='sergent'&&(profils()[k]||{}).age!=='16+'?'Phiphi Luka junior':(TONS.find(t=>t[0]===b.dataset.ton)||TONS[0])[1])+' prend la parole.');again();window.scrollTo({top:0,behavior:'smooth'})});
+  box.querySelectorAll('[data-age]').forEach(b=>b.onclick=()=>{setProfil(k,{age:b.dataset.age});again()})}
 /* relie un joueur de Putt Training de cet appareil à ce joueur du carnet (un seul à la fois) */
 function lierPT(k,pid){const d=BUD.get('putt');if(!d||!d.players)return;let ch=false;
   for(const [id,pl] of Object.entries(d.players)){if(id!==pid&&pl.carnet&&normN(pl.carnet.name)===k){delete pl.carnet;pl._maj=new Date().toISOString();ch=true}}
@@ -1220,8 +1303,11 @@ function demandeHTML(k,prof){const P=profils()[k],age=joursDepuis(P&&P.maj);
   const vieux=P&&P.db&&P.maj;
   return`<div class="card ask2">${hd('reperes',vieux?'Tes repères sont-ils toujours justes ?':'Le coach a besoin de toi')}<p style="margin:0 0 6px">${vieux?`Tu les as indiqués il y a ${Math.round(age/30)} mois. Ton jeu a peut-être évolué.`:'Pour des conseils justes, dis au coach d’où tu pars et la longueur de tes drives. Il te le redemandera de temps en temps.'}</p>
     ${vieux?'<button type="button" class="btn ghost" data-toujours style="width:100%;margin-bottom:6px">Toujours vrai</button>':''}${formRep(prof,k)}</div>`}
-function reperesHTML(k,prof,J0){const autres=J0.filter(j=>j.k!==k);
-  return`<div class="sec" id="reperes">Tes repères</div><div class="card">${hd('reperes','Ton départ, tes drives et ton putting')}${formRep(prof,k)}
+function reperesHTML(k,prof,J0){const autres=J0.filter(j=>j.k!==k),P=profils()[k]||{},ton=P.ton||'normal',age=P.age||'';
+  const tonH=`<div class="card">${hd('ton','Ton coach')}<p class="muted small" style="margin:0 0 8px">L’analyse et les chiffres restent les mêmes : seul le ton change.</p><div class="chips" role="group" aria-label="Ton coach">${TONS.map(([v,t,d])=>`<button type="button" class="chip${ton===v?' on':''}" data-ton="${v}" aria-pressed="${ton===v}">${v==='sergent'&&age!=='16+'?'Phiphi Luka junior':t} <small>${d}</small></button>`).join('')}</div>
+    <p class="q">Ton âge</p><div class="chips" role="group" aria-label="Ton âge">${[['moins16','Moins de 16 ans'],['16+','16 ans ou plus']].map(([v,t])=>`<button type="button" class="chip${age===v?' on':''}" data-age="${v}" aria-pressed="${age===v}">${t}</button>`).join('')}</div>
+    <p class="muted small" style="margin:6px 0 0">Phiphi Luka parle cru à partir de 16 ans. Avant, ou si l’âge n’est pas indiqué, c’est Phiphi Luka junior : il râle, mais sans gros mots.</p></div>`;
+  return`<div class="sec" id="reperes">Tes repères</div>${tonH}<div class="card">${hd('reperes','Ton départ, tes drives et ton putting')}${formRep(prof,k)}
     ${autres.length?`<details style="margin-top:14px"><summary style="cursor:pointer;font-weight:600">Départ des autres joueurs</summary><p class="muted small" style="margin:6px 0">Le coach ne compare tes résultats qu’à ceux des joueurs qui partent du même départ que toi.</p>${autres.map(j=>`<div class="kv"><span>${esc(j.name)}</span><select data-dj="${esc(j.k)}" aria-label="Départ de ${esc(j.name)}" style="min-height:38px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);font:inherit">${DEPS.map(([v,t])=>`<option value="${v}" ${depDe(j.k)===v?'selected':''}>${t}</option>`).join('')}</select></div>`).join('')}</details>`:''}</div>`}
 /* Carnet : le joueur est celui relié au joueur de Putt Training, sinon celui qui porte le même nom, sinon le dernier choisi */
 let PUBD=null,PUBOK=false,CTR=BUD.read('coach-parcours',null);
@@ -1235,7 +1321,7 @@ function renderCarnet(pp,S,PE){PE=PE||'mois';const box=document.getElementById('
   if(!k){box.innerHTML=`<div class="who"><label for="whoC">Joueur du carnet</label><select id="whoC"><option value="" selected>— Choisis ton nom —</option>${J0.map(j=>`<option value="${esc(j.k)}">${esc(j.name)} · ${nb(j.n,'ronde')}</option>`).join('')}</select></div><div class="card ask2">${hd('choix','Qui es-tu ?')}<p style="margin:0">Choisis ton nom dans la liste « Joueur du carnet » pour voir ton bilan. Le coach s’en souviendra.</p><p class="muted small" style="margin:8px 0 0">Ton nom n’est pas dans la liste ? Le coach utilise les rondes publiées par le club et celles de ton carnet sur cet appareil. Envoie tes rondes au club depuis BUD Central Park → Mes données.</p></div>`;
     document.getElementById('whoC').onchange=e=>{if(!e.target.value)return;BUD.write('coach-carnet',e.target.value);renderCarnet(pp,S,PE)};
     box.querySelectorAll('[data-i]').forEach(b=>b.onclick=e=>{e.preventDefault();e.stopPropagation();info(b.dataset.i,b)});return}
-  const nom=J0.find(j=>j.k===k).name;
+  const nom=J0.find(j=>j.k===k).name;tonDe(k);
   const prof={...(profils()[k]||{})};prof.dep=prof.dep||depDe(k);
   const cs=[...new Map(D.parts.filter(x=>x.k===k).map(x=>[x.c.id,x.c])).values()];let pcF=BUD.read('coach-pc','');if(pcF&&!cs.some(c=>c.id===pcF))pcF='';
   const pcH=cs.length>1?`<div class="pcs"><p class="q">Quel parcours ?</p><div class="chips" role="group" aria-label="Parcours">${chip('pc','','Tous les parcours',!pcF)}${cs.map(c=>chip('pc',esc(c.id),esc(c.name),pcF===c.id)).join('')}</div></div>`:'';
