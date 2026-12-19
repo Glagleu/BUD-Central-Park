@@ -830,7 +830,18 @@ function parcoursHTML(A){const mo=x=>x.mR!=null?x.mR:x.mP,PC=(A.L&&A.L.pc||[]).f
 const TTS=typeof speechSynthesis!=='undefined'&&typeof SpeechSynthesisUtterance!=='undefined';
 const VOIXP={normal:[1,1],sergent:[1.12,0.6],bisou:[0.95,1.6],maitre:[0.78,0.75],comm:[1.25,1.25],papy:[0.82,0.65],djeuns:[1.2,1.35]};
 let LIT=null;
-function voixFr(){const V=speechSynthesis.getVoices();return V.find(v=>/^fr(-|_)FR/i.test(v.lang))||V.find(v=>/^fr/i.test(v.lang))||null}
+/* une voix par coach : choisie dans « Ton coach » (gardée sur cet appareil), sinon devinée (femme pour Martine, homme pour les autres) */
+const SEXE={bisou:'f'};
+const FEM=/am[eé]lie|audrey|aur[eé]lie|marie|julie|hortense|denise|c[eé]line|l[eé]a\b|virginie|sylvie|chantal|eloise|[eé]lise|vivienne|ariane|charlotte|juliette|female|femme|fra-|frc-|-fra\b|-frc\b/i,MAS=/thomas|daniel|nicolas|paul|henri|claude|jacques|r[eé]mi|mathieu|antoine|guillaume|jean|male|homme|frb-|frd-|-frb\b|-frd\b/i;
+const sexeV=v=>FEM.test(v.name+' '+v.voiceURI)?'f':MAS.test(v.name+' '+v.voiceURI)&&!/female/i.test(v.name)?'h':'';
+const voixListe=()=>TTS?speechSynthesis.getVoices().filter(v=>/^fr/i.test(v.lang)).sort((a,b)=>(/^fr.FR/i.test(b.lang)-/^fr.FR/i.test(a.lang))||(b.localService-a.localService)):[];
+let VK=null;const VOIXC=()=>BUD.read('coach-voix',{})||{};
+function voixDe(t){const L=voixListe();if(!L.length)return{v:null,ok:false};const ch=VOIXC()[t];
+  if(ch){const v=L.find(x=>x.voiceURI===ch);if(v)return{v,ok:true}}
+  const sx=SEXE[t]||'h',bon=L.filter(v=>sexeV(v)===sx);
+  if(bon.length){const i=TONS.filter(x=>(SEXE[x[0]]||'h')===sx).findIndex(x=>x[0]===t);return{v:bon[Math.max(0,i)%bon.length],ok:true}}
+  return{v:L[0],ok:false}}
+function voixFr(){return voixDe(TON).v}
 function texteOral(el){const c=el.cloneNode(true);c.querySelectorAll('button,.peek,.more,script').forEach(x=>x.remove());c.querySelectorAll('.pcc em').forEach(x=>x.prepend('évolution '));c.querySelectorAll('b,small,span,em,strong,i,td,th').forEach(x=>x.append(', '));c.querySelectorAll('p,li,h2,h3,h4,div,tr,summary').forEach(x=>x.append('\n'));let t=c.textContent||'';
   t=t.replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu,'').replace(/Voir le détail ›|Fermer|Écouter|Arrêter|J’ai compris/g,'')
    .replace(/−\s?(\d)/g,' moins $1').replace(/\+\s?(\d)/g,' plus $1').replace(/[▲▼=→•‣›·]/g,', ').replace(/\bC1\b/g,'Cercle 1').replace(/\bC2\b/g,'Cercle 2')
@@ -838,9 +849,17 @@ function texteOral(el){const c=el.cloneNode(true);c.querySelectorAll('button,.pe
   return t.trim()}
 function stopLire(){if(!TTS)return;speechSynthesis.cancel();if(LIT){LIT.textContent='🔊 Écouter';LIT.setAttribute('aria-pressed','false')}LIT=null}
 function lire(el,btn){if(!TTS)return;if(LIT===btn){stopLire();return}stopLire();
-  const P=VOIXP[TON]||VOIXP.normal,v=voixFr(),phr=texteOral(el).match(/[^.!?;:]+[.!?;:]?/g)||[];
-  phr.filter(x=>x.trim()).forEach((x,i,a)=>{const u=new SpeechSynthesisUtterance(x.trim());u.lang='fr-FR';if(v)u.voice=v;u.rate=P[0];u.pitch=P[1];if(i===a.length-1)u.onend=()=>{if(LIT===btn)stopLire()};speechSynthesis.speak(u)});
+  const W=voixDe(TON),P0=VOIXP[TON]||VOIXP.normal,P=W.ok?[P0[0],1+(P0[1]-1)*0.35]:P0,v=W.v,phr=texteOral(el).match(/[^.!?;:]+[.!?;:]?/g)||[];
+  phr.filter(x=>x.trim()).forEach((x,i,a)=>{const u=new SpeechSynthesisUtterance(x.trim());u.lang=v?v.lang:'fr-FR';if(v)u.voice=v;u.rate=P[0];u.pitch=P[1];if(i===a.length-1)u.onend=()=>{if(LIT===btn)stopLire()};speechSynthesis.speak(u)});
   LIT=btn;btn.textContent='■ Arrêter';btn.setAttribute('aria-pressed','true')}
+function testerVoix(t,uri){if(!TTS)return;stopLire();const L=voixListe(),v=uri?L.find(x=>x.voiceURI===uri):voixDe(t).v,P0=VOIXP[t]||VOIXP.normal,ok=!!uri||voixDe(t).ok;
+  const nom=t==='sergent'?'Phiphi Luka':(TONS.find(x=>x[0]===t)||TONS[0])[1];const u=new SpeechSynthesisUtterance(`Salut, c’est ${nom}. On analyse ta partie ?`);
+  if(v){u.voice=v;u.lang=v.lang}else u.lang='fr-FR';u.rate=P0[0];u.pitch=ok?1+(P0[1]-1)*0.35:P0[1];speechSynthesis.speak(u)}
+const nomVoix=v=>{const r=/CA/i.test(v.lang)?' · Québec':/BE/i.test(v.lang)?' · Belgique':/CH/i.test(v.lang)?' · Suisse':'';const sx=sexeV(v);return v.name.replace(/\s*\(.*\)\s*$/,'')+r+(sx==='f'?' · femme':sx==='h'?' · homme':'')};
+function voixHTML(ton){if(!TTS)return'';const L=voixListe(),ch=VOIXC()[ton]||'';
+  const nom=(TONS.find(x=>x[0]===ton)||TONS[0])[1];
+  return`<p class="q">Voix de ${esc(nom)}</p><div style="display:flex;gap:8px"><select id="voixSel" aria-label="Voix du coach" style="flex:1;min-width:0;min-height:42px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);font:inherit"><option value="">Automatique</option>${L.map(v=>`<option value="${esc(v.voiceURI)}"${ch===v.voiceURI?' selected':''}>${esc(nomVoix(v))}</option>`).join('')}</select><button type="button" class="btn ghost" id="voixTest" style="flex:none">▶ Tester</button></div>
+    <p class="muted small" style="margin:6px 0 0">${L.length<2?'Ton téléphone ne propose qu’une seule voix française au site : tous les coachs la partagent, seule la hauteur change. Voir le (i) pour en avoir d’autres.':'Chaque coach garde sa voix sur cet appareil.'}</p>`}
 const btnLire=()=>TTS?'<button type="button" class="lire" data-lire aria-pressed="false">🔊 Écouter</button>':'';
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-lire]');if(!b)return;e.preventDefault();e.stopPropagation();
   const zone=b.closest('.sp')||b.closest('.card');if(zone)lire(zone,b)},true);
@@ -1076,7 +1095,7 @@ const advHTML=L=>L.length?L.map((c,i)=>`<div class="adv"><h3><em>${i+1}</em><spa
 
 /* ---------- Putt et rondes : les deux ensemble ---------- */
 Object.assign(INFO,{
-  ton:['Ton coach',['Choisis ton coach : Tortue Géniale, sérieux et bienveillant ; Phiphi Luka, jamais content ; Martine au disc golf, positive jusqu’au ridicule ; Maître Shifu, ses proverbes zen ; Jean Mimi, commentateur surexcité ; Papy Relou, c’était mieux avant ; le Djeuns de Dubaï, influenceur tout en emojis.','L’analyse, les chiffres et les conseils sont exactement les mêmes : seul le ton change. C’est pour rire !','Phiphi Luka parle cru seulement si tu as indiqué 16 ans ou plus. Sinon, c’est Phiphi Luka junior, sans gros mots.','Le choix est gardé pour ton nom du carnet, sur cet appareil.']],
+  ton:['Ton coach',['Choisis ton coach : Tortue Géniale, sérieux et bienveillant ; Phiphi Luka, jamais content ; Martine au disc golf, positive jusqu’au ridicule ; Maître Shifu, ses proverbes zen ; Jean Mimi, commentateur surexcité ; Papy Relou, c’était mieux avant ; le Djeuns de Dubaï, influenceur tout en emojis.','L’analyse, les chiffres et les conseils sont exactement les mêmes : seul le ton change. C’est pour rire !','Phiphi Luka parle cru seulement si tu as indiqué 16 ans ou plus. Sinon, c’est Phiphi Luka junior, sans gros mots.','Le choix est gardé pour ton nom du carnet, sur cet appareil.','Voix : chaque coach peut avoir sa voix, à choisir dans la liste puis ▶ Tester. Martine prend une voix de femme si le téléphone en a une. La liste montre les voix françaises que le téléphone donne au site. Sur Android, change le moteur dans Paramètres → Synthèse vocale pour Google : ses voix sont plus naturelles. Sur iPhone, télécharge des voix dans Réglages → Accessibilité → Contenu énoncé → Voix.']],
   choix:['Qui es-tu ?',['Le coach analyse les rondes d’un joueur du carnet : choisis le tien.','Tu peux changer à tout moment dans la liste « Joueur du carnet ».','Si tu as relié ton joueur de Putt Training à ton nom, dans « Tes repères », le coach te reconnaît tout seul.']],
   obj:['Tes objectifs',['Le coach te fixe des objectifs à partir de tes propres scores, jamais de ceux des autres joueurs.','<b>Par parcours.</b> Le coach regarde tes 20 dernières rondes sur ce parcours. Il choisit un score de tes bonnes rondes : un score que tu as déjà fait. Ce score bat d’au moins 1 coup ta moyenne actuelle, celle de tes 5 dernières rondes.','Il faut au moins 8 rondes sur le parcours. Si ta moyenne actuelle atteint déjà l’objectif, il n’est pas affiché.','<b>Le trou qui coûte.</b> C’est le trou où tu perds le plus de coups, sur tes 30 derniers passages. S’il te coûte plus d’un coup par passage, l’objectif est de ne jamais faire pire que bogey. Sinon, l’objectif est le par.','<b>Putt.</b> Le palier suivant, à atteindre en 2 mois. Paliers du Cercle 1 : 60, 70, 75, 80, 85 et 90 %. Paliers du Cercle 2 : 25, 30, 40, 50 et 60 %.']],
   avert:['À savoir',['Ce qui limite l’analyse sur la période choisie.','Un parcours joué moins de 5 fois en tout n’est pas analysé. Une zone du putt avec moins de 50 putts non plus, même en comptant tes putts d’avant.','Avec une ou deux rondes sur la période, ou un ou deux jours d’entraînement, l’analyse est faite, mais elle est moins fiable.']],
@@ -1291,6 +1310,10 @@ function lierForms(box,k,again){box.querySelectorAll('[data-form]').forEach(f=>{
     const cur=profils()[k]||{};setProfil(k,{...v,dep:dep||cur.dep||depDe(k),maj:today()});const sp=f.querySelector('[data-pt]');if(sp)lierPT(k,sp.value);toast('Repères enregistrés.');again()}});
   const ok=box.querySelector('[data-toujours]');if(ok)ok.onclick=()=>{setProfil(k,{maj:today()});again()};
   box.querySelectorAll('[data-dj]').forEach(sl=>sl.onchange=()=>{setProfil(sl.dataset.dj,{dep:sl.value});again()});
+  VK=k;const vb=()=>{const sel=box.querySelector('#voixSel'),bt=box.querySelector('#voixTest'),t=(profils()[k]||{}).ton||'normal';
+    if(sel)sel.onchange=()=>{const C=VOIXC();if(sel.value)C[t]=sel.value;else delete C[t];BUD.write('coach-voix',C);testerVoix(t,sel.value)};
+    if(bt)bt.onclick=()=>testerVoix(t,sel&&sel.value)};vb();
+  if(TTS&&!box.dataset.vc){box.dataset.vc=1;speechSynthesis.addEventListener('voiceschanged',()=>{const x=box.querySelector('#voixBox');if(x&&!x.contains(document.activeElement)){x.innerHTML=voixHTML((profils()[VK]||{}).ton||'normal');vb()}})}
   box.querySelectorAll('[data-ton]').forEach(b=>b.onclick=()=>{setProfil(k,{ton:b.dataset.ton});toast((b.dataset.ton==='sergent'&&(profils()[k]||{}).age!=='16+'?'Phiphi Luka junior':(TONS.find(t=>t[0]===b.dataset.ton)||TONS[0])[1])+' prend la parole.');again();window.scrollTo({top:0,behavior:'smooth'})});
   box.querySelectorAll('[data-age]').forEach(b=>b.onclick=()=>{setProfil(k,{age:b.dataset.age});again()})}
 /* relie un joueur de Putt Training de cet appareil à ce joueur du carnet (un seul à la fois) */
@@ -1306,7 +1329,7 @@ function demandeHTML(k,prof){const P=profils()[k],age=joursDepuis(P&&P.maj);
 function reperesHTML(k,prof,J0){const autres=J0.filter(j=>j.k!==k),P=profils()[k]||{},ton=P.ton||'normal',age=P.age||'';
   const tonH=`<div class="card">${hd('ton','Ton coach')}<p class="muted small" style="margin:0 0 8px">L’analyse et les chiffres restent les mêmes : seul le ton change.</p><div class="chips" role="group" aria-label="Ton coach">${TONS.map(([v,t,d])=>`<button type="button" class="chip${ton===v?' on':''}" data-ton="${v}" aria-pressed="${ton===v}">${v==='sergent'&&age!=='16+'?'Phiphi Luka junior':t} <small>${d}</small></button>`).join('')}</div>
     <p class="q">Ton âge</p><div class="chips" role="group" aria-label="Ton âge">${[['moins16','Moins de 16 ans'],['16+','16 ans ou plus']].map(([v,t])=>`<button type="button" class="chip${age===v?' on':''}" data-age="${v}" aria-pressed="${age===v}">${t}</button>`).join('')}</div>
-    <p class="muted small" style="margin:6px 0 0">Phiphi Luka parle cru à partir de 16 ans. Avant, ou si l’âge n’est pas indiqué, c’est Phiphi Luka junior : il râle, mais sans gros mots.</p></div>`;
+    <p class="muted small" style="margin:6px 0 0">Phiphi Luka parle cru à partir de 16 ans. Avant, ou si l’âge n’est pas indiqué, c’est Phiphi Luka junior : il râle, mais sans gros mots.</p><div id="voixBox">${voixHTML(ton)}</div></div>`;
   return`<div class="sec" id="reperes">Tes repères</div>${tonH}<div class="card">${hd('reperes','Ton départ, tes drives et ton putting')}${formRep(prof,k)}
     ${autres.length?`<details style="margin-top:14px"><summary style="cursor:pointer;font-weight:600">Départ des autres joueurs</summary><p class="muted small" style="margin:6px 0">Le coach ne compare tes résultats qu’à ceux des joueurs qui partent du même départ que toi.</p>${autres.map(j=>`<div class="kv"><span>${esc(j.name)}</span><select data-dj="${esc(j.k)}" aria-label="Départ de ${esc(j.name)}" style="min-height:38px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);font:inherit">${DEPS.map(([v,t])=>`<option value="${v}" ${depDe(j.k)===v?'selected':''}>${t}</option>`).join('')}</select></div>`).join('')}</details>`:''}</div>`}
 /* Carnet : le joueur est celui relié au joueur de Putt Training, sinon celui qui porte le même nom, sinon le dernier choisi */
