@@ -67,12 +67,16 @@ button:disabled{opacity:.45}
 
 <script type="module">
 const $=id=>document.getElementById(id);
+window.addEventListener('error',e=>log('Erreur page : '+e.message));window.addEventListener('unhandledrejection',e=>log('Erreur : '+(e.reason&&e.reason.message||e.reason)));
 const log=m=>{$('log').textContent+=m+'\n';$('log').scrollTop=1e9};
 log('Appareil : '+navigator.userAgent.replace(/\) .*/,')'));
 let tts=null;
-const SRC=['https://cdn.jsdelivr.net/npm/@mintplex-labs/piper-tts-web@1/+esm','https://esm.sh/@mintplex-labs/piper-tts-web@1'];
+/* versions figées : le moteur ONNX importé et ses fichiers wasm doivent être de la même version */
+const ORTV='1.20.1';
+const SRC=['https://esm.sh/@mintplex-labs/piper-tts-web@1.0.5?deps=onnxruntime-web@'+ORTV,'https://cdn.jsdelivr.net/npm/@mintplex-labs/piper-tts-web@1.0.5/+esm'];
 for(const u of SRC){try{const t0=performance.now();tts=await import(u);log('Moteur chargé ('+((performance.now()-t0)/1000).toFixed(1)+' s) depuis '+new URL(u).host);break}catch(e){log('Échec chargement '+new URL(u).host+' : '+e.message)}}
 if(!tts){$('voix').innerHTML='<option>Moteur indisponible</option>';throw new Error('pas de moteur')}
+try{const W=tts.TtsSession&&tts.TtsSession.WASM_LOCATIONS;if(W){W.onnxWasm='https://cdn.jsdelivr.net/npm/onnxruntime-web@'+ORTV+'/dist/';log('Fichiers ONNX : version '+ORTV)}else log('Réglage ONNX impossible')}catch(e){log('Réglage ONNX : '+e.message)}
 
 /* voix françaises connues : nom lisible ; les autres fr_ sont aussi listées */
 const NOMS={'fr_FR-siwis-medium':'Siwis · femme','fr_FR-siwis-low':'Siwis · femme · légère','fr_FR-tom-medium':'Tom · homme','fr_FR-gilles-low':'Gilles · homme · légère','fr_FR-upmc-medium':'UPMC · homme et femme','fr_FR-mls-medium':'MLS · plusieurs voix','fr_FR-mls_1840-low':'MLS 1840 · légère'};
@@ -108,13 +112,17 @@ let RUN=0;const audio=new Audio();
 const phrases=t=>(t.match(/[^.!?;:]+[.!?;:]?/g)||[]).map(x=>x.trim()).filter(Boolean);
 function jouer(blob,rate){return new Promise(res=>{audio.src=URL.createObjectURL(blob);audio.playbackRate=rate;
   if('preservesPitch' in audio)audio.preservesPitch=rate===1;if('webkitPreservesPitch' in audio)audio.webkitPreservesPitch=rate===1;
-  audio.onended=audio.onerror=()=>{URL.revokeObjectURL(audio.src);res()};audio.play().catch(e=>{log('Lecture : '+e.message);res()})})}
+  audio.onended=audio.onerror=()=>{URL.revokeObjectURL(audio.src);res()};audio.play().then(()=>{},e=>{log('Lecture refusée : '+e.name+' '+e.message);res()})})}
+/* son muet joué tout de suite au toucher : sans ça, le téléphone peut bloquer le son qui arrive plus tard */
+const MUET='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA=';
+const attente=(pr,s,quoi)=>Promise.race([pr,new Promise((_,r)=>setTimeout(()=>r(new Error(quoi+' : rien après '+s+' s')),s*1000))]);
 $('go').onclick=async()=>{const k=$('voix').value,id=++RUN,rate=+$('coach').value.split(',')[0];$('go').disabled=true;$('stop').disabled=false;
-  try{await charger(k);const P=phrases($('txt').value);let t0=performance.now(),next=tts.predict({text:P[0],voiceId:k});
-    for(let i=0;i<P.length&&id===RUN;i++){const b=await next;if(i===0)log(`Première phrase prête en ${((performance.now()-t0)/1000).toFixed(1)} s`);
+  log('▶ Écouter · '+(NOMS[k]||k));try{audio.src=MUET;await audio.play();log('Son débloqué')}catch(e){log('Son bloqué : '+e.name+' '+e.message)}
+  try{await charger(k);const P=phrases($('txt').value);log('Fabrication de la phrase 1 sur '+P.length+'…');let t0=performance.now(),next=attente(tts.predict({text:P[0],voiceId:k},prog),90,'Fabrication');
+    for(let i=0;i<P.length&&id===RUN;i++){const b=await next;if(i===0)log('Audio reçu : '+(b&&b.type)+' '+(b&&Math.round(b.size/1024))+' Ko');if(i===0)log(`Première phrase prête en ${((performance.now()-t0)/1000).toFixed(1)} s`);
       if(i+1<P.length)next=tts.predict({text:P[i+1],voiceId:k});if(id!==RUN)break;await jouer(b,rate)}
     if(id===RUN)log('Lecture terminée · '+(NOMS[k]||k)+' · '+P.length+' phrases · total '+((performance.now()-t0)/1000).toFixed(1)+' s')}
-  catch(e){log('Erreur : '+e.message)}
+  catch(e){log('Erreur : '+(e&&e.name||'')+' '+(e&&e.message||e));if(e&&e.stack)log(String(e.stack).split('\n').slice(0,3).join('\n'))}
   if(id===RUN){$('go').disabled=false;$('stop').disabled=true}};
 $('stop').onclick=()=>{RUN++;audio.pause();$('go').disabled=false;$('stop').disabled=true};
 </script>
