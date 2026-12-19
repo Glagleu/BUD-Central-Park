@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Test voix HD · BUD</title>
+<style>
+*{box-sizing:border-box;min-width:0}
+body{margin:0;font:16px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#f3f5f2;color:#1d2a22}
+main{max-width:560px;margin:0 auto;padding:14px 12px 40px}
+h1{font-size:20px;margin:4px 0 2px}
+.card{background:#fff;border:2px solid #2e8b57;border-radius:14px;padding:12px;margin:12px 0}
+.muted{color:#5d6b62;font-size:14px}
+label{display:block;font-weight:600;margin:10px 0 4px}
+select,textarea,button{font:inherit}
+select,textarea{width:100%;border:1px solid #c9d3cc;border-radius:8px;padding:8px;background:#fff;color:inherit}
+textarea{min-height:120px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+button{min-height:42px;border-radius:10px;border:1px solid #2e8b57;background:#2e8b57;color:#fff;padding:0 14px;font-weight:600;flex:1}
+button.g{background:#fff;color:#2e8b57}
+button:disabled{opacity:.45}
+.bar{height:10px;background:#e3e9e5;border-radius:6px;overflow:hidden;margin-top:8px}
+.bar i{display:block;height:100%;width:0;background:#2e8b57;transition:width .2s}
+#log{white-space:pre-wrap;font:13px/1.4 ui-monospace,monospace;background:#f7f9f7;border-radius:8px;padding:8px;max-height:220px;overflow:auto}
+.tag{display:inline-block;border:1px solid #2e8b57;border-radius:20px;padding:0 8px;font-size:13px;margin-left:4px}
+</style>
+</head>
+<body>
+<main>
+<h1>Test des voix HD</h1>
+<p class="muted">Page de test, non reliée à l’appli. La voix est fabriquée sur le téléphone : le texte ne part pas en ligne. Seul le fichier de la voix est téléchargé, une fois, puis gardé sur l’appareil.</p>
+
+<div class="card">
+  <label for="voix">Voix</label>
+  <select id="voix"><option>Chargement du moteur…</option></select>
+  <p class="muted" id="info" style="margin:6px 0 0"></p>
+  <div class="bar"><i id="prog"></i></div>
+  <div class="row">
+    <button id="dl" class="g" disabled>Télécharger</button>
+    <button id="rm" class="g" disabled>Supprimer</button>
+  </div>
+</div>
+
+<div class="card">
+  <label for="txt">Texte</label>
+  <textarea id="txt">Salut, c’est le coach. Ce mois-ci, tu as joué six rondes au Tigre. Ta moyenne est de plus 7, contre plus 9 le mois d’avant : tu progresses. Au putt, tu réussis 68 pour cent au cercle 1. Le trou 14 te coûte encore beaucoup de coups : joue la sécurité au drive.</textarea>
+  <label for="coach">Coach</label>
+  <select id="coach">
+    <option value="1,0">Normal</option>
+    <option value="0.85,1">Papy Relou : plus lent et plus grave</option>
+    <option value="1.15,1">Le Djeuns : plus rapide et plus aigu</option>
+    <option value="1.1,1">Jean Mimi : rapide, un peu plus aigu</option>
+  </select>
+  <div class="row">
+    <button id="go" disabled>▶ Écouter</button>
+    <button id="stop" class="g" disabled>■ Arrêter</button>
+  </div>
+</div>
+
+<div class="card">
+  <b>Ce qu’il faut me renvoyer</b>
+  <p class="muted" style="margin:4px 0 8px">Une capture de cette zone après avoir écouté une voix d’homme et une voix de femme.</p>
+  <div id="log"></div>
+</div>
+</main>
+
+<script type="module">
+const $=id=>document.getElementById(id);
+const log=m=>{$('log').textContent+=m+'\n';$('log').scrollTop=1e9};
+log('Appareil : '+navigator.userAgent.replace(/\) .*/,')'));
+let tts=null;
+const SRC=['https://cdn.jsdelivr.net/npm/@mintplex-labs/piper-tts-web@1/+esm','https://esm.sh/@mintplex-labs/piper-tts-web@1'];
+for(const u of SRC){try{const t0=performance.now();tts=await import(u);log('Moteur chargé ('+((performance.now()-t0)/1000).toFixed(1)+' s) depuis '+new URL(u).host);break}catch(e){log('Échec chargement '+new URL(u).host+' : '+e.message)}}
+if(!tts){$('voix').innerHTML='<option>Moteur indisponible</option>';throw new Error('pas de moteur')}
+
+/* voix françaises connues : nom lisible ; les autres fr_ sont aussi listées */
+const NOMS={'fr_FR-siwis-medium':'Siwis · femme','fr_FR-siwis-low':'Siwis · femme · légère','fr_FR-tom-medium':'Tom · homme','fr_FR-gilles-low':'Gilles · homme · légère','fr_FR-upmc-medium':'UPMC · homme et femme','fr_FR-mls-medium':'MLS · plusieurs voix','fr_FR-mls_1840-low':'MLS 1840 · légère'};
+let V={},ST=[];
+async function remplir(){
+  try{V=await tts.voices()}catch(e){log('voices() : '+e.message);V={}}
+  if(Array.isArray(V)){const o={};V.forEach(v=>{const k=v.key||v.id||v;o[k]=v});V=o}
+  try{ST=await tts.stored()}catch(e){ST=[]}
+  const ids=Object.keys(V).filter(k=>/^fr/i.test(k));
+  const L=ids.length?ids:Object.keys(NOMS);
+  if(!ids.length)log('Liste des voix introuvable : je propose les noms connus.');
+  const pref=['fr_FR-siwis-medium','fr_FR-tom-medium','fr_FR-gilles-low','fr_FR-upmc-medium'];
+  L.sort((a,b)=>((pref.indexOf(a)+1)||99)-((pref.indexOf(b)+1)||99));
+  const cur=$('voix').value;
+  $('voix').innerHTML=L.map(k=>`<option value="${k}">${NOMS[k]||k}${ST.includes(k)?' ✓':''}</option>`).join('');
+  if(L.includes(cur))$('voix').value=cur;
+  maj()}
+function taille(k){const v=V[k];if(!v||!v.files)return'';let s=0;for(const f in v.files)if(/\.onnx$/.test(f))s+=v.files[f].size_bytes||0;return s?Math.round(s/1048576)+' Mo':''}
+function maj(){const k=$('voix').value,ok=ST.includes(k),t=taille(k);
+  $('info').innerHTML=(ok?'<span class="tag">sur le téléphone</span> ':'')+(t?'Taille : '+t+'. ':'')+(ok?'':'Pas encore téléchargée.');
+  $('dl').disabled=ok;$('rm').disabled=!ok;$('go').disabled=false;$('prog').style.width=ok?'100%':'0'}
+$('voix').onchange=maj;
+await remplir();
+
+const prog=p=>{if(p&&p.total)$('prog').style.width=Math.round(100*p.loaded/p.total)+'%'};
+async function charger(k){if(ST.includes(k))return;const t0=performance.now();log('Téléchargement '+k+'…');
+  await tts.download(k,prog);log('Téléchargée en '+((performance.now()-t0)/1000).toFixed(1)+' s');await remplir()}
+$('dl').onclick=async()=>{$('dl').disabled=true;try{await charger($('voix').value)}catch(e){log('Erreur téléchargement : '+e.message);maj()}};
+$('rm').onclick=async()=>{try{await tts.remove($('voix').value);log('Supprimée : '+$('voix').value)}catch(e){log('Erreur suppression : '+e.message)}await remplir()};
+
+/* lecture phrase par phrase : la première phrase part vite, les suivantes se fabriquent pendant l'écoute */
+let RUN=0;const audio=new Audio();
+const phrases=t=>(t.match(/[^.!?;:]+[.!?;:]?/g)||[]).map(x=>x.trim()).filter(Boolean);
+function jouer(blob,rate){return new Promise(res=>{audio.src=URL.createObjectURL(blob);audio.playbackRate=rate;
+  if('preservesPitch' in audio)audio.preservesPitch=rate===1;if('webkitPreservesPitch' in audio)audio.webkitPreservesPitch=rate===1;
+  audio.onended=audio.onerror=()=>{URL.revokeObjectURL(audio.src);res()};audio.play().catch(e=>{log('Lecture : '+e.message);res()})})}
+$('go').onclick=async()=>{const k=$('voix').value,id=++RUN,rate=+$('coach').value.split(',')[0];$('go').disabled=true;$('stop').disabled=false;
+  try{await charger(k);const P=phrases($('txt').value);let t0=performance.now(),next=tts.predict({text:P[0],voiceId:k});
+    for(let i=0;i<P.length&&id===RUN;i++){const b=await next;if(i===0)log(`Première phrase prête en ${((performance.now()-t0)/1000).toFixed(1)} s`);
+      if(i+1<P.length)next=tts.predict({text:P[i+1],voiceId:k});if(id!==RUN)break;await jouer(b,rate)}
+    if(id===RUN)log('Lecture terminée · '+(NOMS[k]||k)+' · '+P.length+' phrases · total '+((performance.now()-t0)/1000).toFixed(1)+' s')}
+  catch(e){log('Erreur : '+e.message)}
+  if(id===RUN){$('go').disabled=false;$('stop').disabled=true}};
+$('stop').onclick=()=>{RUN++;audio.pause();$('go').disabled=false;$('stop').disabled=true};
+</script>
+</body>
+</html>
