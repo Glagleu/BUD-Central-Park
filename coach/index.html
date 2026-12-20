@@ -830,8 +830,9 @@ function parcoursHTML(A){const mo=x=>x.mR!=null?x.mR:x.mP,PC=(A.L&&A.L.pc||[]).f
 /* un paragraphe du texte : « § » donne un sous-titre (par exemple le nom d'un parcours), « • » une piste */
 /* ---------- écouter l'analyse : la voix du téléphone lit le texte, rien ne part en ligne ---------- */
 /* lecture par la voix du téléphone : retirée (maj-95). Le code reste en sommeil : remettre la détection pour la réactiver. */
-const TTS=false;
 const TTSOK=typeof speechSynthesis!=='undefined'&&typeof SpeechSynthesisUtterance!=='undefined';
+/* lecture complète par la voix du téléphone : seulement avec Tortue Géniale (les autres coachs ont leurs répliques enregistrées) */
+const TTS=TTSOK;
 const VOIXP={normal:[1,1],sergent:[1.12,0.6],bisou:[0.95,1.6],maitre:[0.78,0.75],comm:[1.25,1.25],papy:[0.82,0.65],djeuns:[1.2,1.35]};
 let LIT=null;
 /* une voix par coach : choisie dans « Ton coach » (gardée sur cet appareil), sinon devinée (femme pour Martine, homme pour les autres) */
@@ -861,11 +862,11 @@ function testerVoix(t,uri){if(!TTS)return;stopLire();const L=voixListe(),v=uri?L
   const nom=t==='sergent'?'Phiphi Luka':(TONS.find(x=>x[0]===t)||TONS[0])[1];const u=new SpeechSynthesisUtterance(`Salut, c’est ${nom}. On analyse ta partie ?`);
   if(v){u.voice=v;u.lang=v.lang}else u.lang='fr-FR';u.rate=P0[0];u.pitch=ok?1+(P0[1]-1)*0.35:P0[1];speechSynthesis.speak(u)}
 const nomVoix=v=>{const r=/CA/i.test(v.lang)?' · Québec':/BE/i.test(v.lang)?' · Belgique':/CH/i.test(v.lang)?' · Suisse':'';const sx=sexeV(v);return v.name.replace(/\s*\(.*\)\s*$/,'')+r+(sx==='f'?' · femme':sx==='h'?' · homme':'')};
-function voixHTML(ton){if(!TTS)return'';const L=voixListe(),ch=VOIXC()[ton]||'';
+function voixHTML(ton){return'';const L=voixListe(),ch=VOIXC()[ton]||'';
   const nom=(TONS.find(x=>x[0]===ton)||TONS[0])[1];
   return`<p class="q">Voix de ${esc(nom)}</p><div style="display:flex;gap:8px"><select id="voixSel" aria-label="Voix du coach" style="flex:1;min-width:0;min-height:42px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);font:inherit"><option value="">Automatique</option>${L.map(v=>`<option value="${esc(v.voiceURI)}"${ch===v.voiceURI?' selected':''}>${esc(nomVoix(v))}</option>`).join('')}</select><button type="button" class="btn ghost" id="voixTest" style="flex:none">▶ Tester</button></div>
     <p class="muted small" style="margin:6px 0 0">${L.length<2?'Ton téléphone ne propose qu’une seule voix française au site : tous les coachs la partagent, seule la hauteur change. Voir le (i) pour en avoir d’autres.':'Chaque coach garde sa voix sur cet appareil.'}</p>`}
-const btnLire=()=>TTS?'<button type="button" class="lire" data-lire aria-pressed="false">🔊 Écouter</button>':'';
+const btnLire=()=>TTS&&TON==='normal'?'<button type="button" class="lire" data-lire aria-pressed="false">🔊 Écouter</button>':'';
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-lire]');if(!b)return;e.preventDefault();e.stopPropagation();
   const zone=b.closest('.sp')||b.closest('.card');if(zone)lire(zone,b)},true);
 addEventListener('pagehide',stopLire);document.addEventListener('visibilitychange',()=>{if(document.hidden)stopLire()});
@@ -920,16 +921,17 @@ const VX={
 /* applique le ton choisi à une phrase ; les chiffres ne bougent jamais */
 function V(t,lead){if(!t||TON==='normal'||typeof t!=='string')return t;const P=TON==='sergent'?VX.sergent[TONCRU?'cru':'junior']:VX[TON];if(!P)return t;
   let s=t;for(const [re,r] of P.sub)s=s.replace(re,r);
-  const h=humeur(t),q=pick(P[h],t);
-  if(lead)return`${s} <span class="vx">${q}</span>`;
-  return hashT(t)%3===0?`${s} <span class="vx">${q}</span>`:s}
+  const h=humeur(t),n=hashT(t)%P[h].length,q=P[h][n],rec=VOIXREC[TON==='sergent'?(TONCRU?'cru':'junior'):TON];
+  const vx=`<span class="vx">${q}</span>`+(rec?`<button type="button" class="ecoute" data-voix="${rec}-${h}-${n+1}" aria-label="Écouter la réplique" aria-pressed="false">▶</button>`:'');
+  if(lead)return`${s} ${vx}`;
+  return hashT(t)%3===0?`${s} ${vx}`:s}
 /* le mot du coach : une réplique d'ouverture, puis les lignes */
 /* le mot du coach : une réplique d'ouverture (aussi pour Tortue Géniale, qui reste sobre ensuite), puis les lignes.
    Les répliques enregistrées sont dans coach/voix/<code>.mp3, <code> = préfixe-humeur-numéro (ex. papy-dn-1). */
 const VOIXREC={papy:'papy',bisou:'bisou',cru:'cru'};
 function motV(L){if(!L.length)return L;const nor=TON==='normal',cle=TON==='sergent'?(TONCRU?'cru':'junior'):TON,P=TON==='sergent'?VX.sergent[cle]:VX[TON];if(!P)return L;
   const tout=L.join(' '),h=humeur(L[0]),i=(hashT(tout)+1)%P[h].length,ouv=P[h][i],rec=VOIXREC[cle];
-  const bt=rec?`<button type="button" class="ecoute" data-voix="${rec}-${h}-${i+1}" aria-label="Écouter la réplique" aria-pressed="false">▶</button>`:(nor&&TTSOK?'<button type="button" class="ecoute" data-tts aria-label="Écouter la réplique" aria-pressed="false">▶</button>':'');
+  const bt=rec?`<button type="button" class="ecoute" data-voix="${rec}-${h}-${i+1}" aria-label="Écouter la réplique" aria-pressed="false">▶</button>`:'';
   return[`<span class="vx">${ouv}</span>${bt}`,...L.map(t=>{let s=t;for(const [re,r] of P.sub)s=s.replace(re,r);return s})]}
 /* lecture d'une réplique : le fichier enregistré (chargé seulement au toucher, puis gardé par le téléphone), ou la voix du téléphone pour Tortue Géniale */
 let JOUE=null;
@@ -1118,7 +1120,7 @@ const advHTML=L=>L.length?L.map((c,i)=>`<div class="adv"><h3><em>${i+1}</em><spa
 
 /* ---------- Putt et rondes : les deux ensemble ---------- */
 Object.assign(INFO,{
-  ton:['Ton coach',['Choisis ton coach : Tortue Géniale, sérieux et bienveillant ; Phiphi Luka, jamais content ; Martine au disc golf, positive jusqu’au ridicule ; Maître Shifu, ses proverbes zen ; Jean Mimi, commentateur surexcité ; Papy Relou, c’était mieux avant ; le Djeuns de Dubaï, influenceur tout en emojis.','L’analyse, les chiffres et les conseils sont exactement les mêmes : seul le ton change. C’est pour rire !','Phiphi Luka parle cru seulement si tu as indiqué 16 ans ou plus. Sinon, c’est Phiphi Luka junior, sans gros mots.','Le choix est gardé pour ton nom du carnet, sur cet appareil.','Le mot du coach commence par une réplique. Touche ▶ à côté pour l’entendre : Papy Relou, Martine et Phiphi Luka (16 ans et plus) ont leur vraie voix, enregistrée avec ElevenLabs (elevenlabs.io). Tortue Géniale parle avec la voix du téléphone. Les voix des autres coachs arrivent bientôt.']],
+  ton:['Ton coach',['Choisis ton coach : Tortue Géniale, sérieux et bienveillant ; Phiphi Luka, jamais content ; Martine au disc golf, positive jusqu’au ridicule ; Maître Shifu, ses proverbes zen ; Jean Mimi, commentateur surexcité ; Papy Relou, c’était mieux avant ; le Djeuns de Dubaï, influenceur tout en emojis.','L’analyse, les chiffres et les conseils sont exactement les mêmes : seul le ton change. C’est pour rire !','Phiphi Luka parle cru seulement si tu as indiqué 16 ans ou plus. Sinon, c’est Phiphi Luka junior, sans gros mots.','Le choix est gardé pour ton nom du carnet, sur cet appareil.','Les répliques du coach ont un bouton ▶ pour les entendre, dans le mot du coach comme dans les tuiles : Papy Relou, Martine et Phiphi Luka (16 ans et plus) ont leur vraie voix, enregistrée avec ElevenLabs (elevenlabs.io). Avec Tortue Géniale, le bouton 🔊 Écouter fait lire tout le mot du coach, et chaque fiche, par la voix du téléphone. Les voix des autres coachs arrivent bientôt.']],
   choix:['Qui es-tu ?',['Le coach analyse les rondes d’un joueur du carnet : choisis le tien.','Tu peux changer à tout moment dans la liste « Joueur du carnet ».','Si tu as relié ton joueur de Putt Training à ton nom, dans « Tes repères », le coach te reconnaît tout seul.']],
   obj:['Tes objectifs',['Le coach te fixe des objectifs à partir de tes propres scores, jamais de ceux des autres joueurs.','<b>Par parcours.</b> Le coach regarde tes 20 dernières rondes sur ce parcours. Il choisit un score de tes bonnes rondes : un score que tu as déjà fait. Ce score bat d’au moins 1 coup ta moyenne actuelle, celle de tes 5 dernières rondes.','Il faut au moins 8 rondes sur le parcours. Si ta moyenne actuelle atteint déjà l’objectif, il n’est pas affiché.','<b>Le trou qui coûte.</b> C’est le trou où tu perds le plus de coups, sur tes 30 derniers passages. S’il te coûte plus d’un coup par passage, l’objectif est de ne jamais faire pire que bogey. Sinon, l’objectif est le par.','<b>Putt.</b> Le palier suivant, à atteindre en 2 mois. Paliers du Cercle 1 : 60, 70, 75, 80, 85 et 90 %. Paliers du Cercle 2 : 25, 30, 40, 50 et 60 %.']],
   avert:['À savoir',['Ce qui limite l’analyse sur la période choisie.','Un parcours joué moins de 5 fois en tout n’est pas analysé. Une zone du putt avec moins de 50 putts non plus, même en comptant tes putts d’avant.','Avec une ou deux rondes sur la période, ou un ou deux jours d’entraînement, l’analyse est faite, mais elle est moins fiable.']],
@@ -1361,8 +1363,12 @@ function renderCarnet(pp,S,PE){PE=PE||'mois';const box=document.getElementById('
   if(!PUBOK&&!BUD.get('carnet')&&!BUD.get('carnet-club')){return}
   const D=carnetData(PUBD),J0=D.joueurs;if(!J0.length){box.innerHTML='<div class="card"><p class="empty">Aucune ronde disponible pour l’instant.</p></div>';return}
   let k=BUD.read('coach-carnet',null);
-  const lien=pp&&pp.carnet&&normN(pp.carnet.name);if(lien&&J0.some(j=>j.k===lien))k=lien;
-  else if(!k||!J0.some(j=>j.k===k)){const nm=pp&&normN(pp.name),f=nm&&nm.split(' ')[0],ex=J0.find(j=>j.k===nm),fw=J0.filter(j=>j.k.split(' ')[0]===f);k=ex?ex.k:fw.length===1?fw[0].k:null}
+  const lien=pp&&pp.carnet&&normN(pp.carnet.name),lienOK=!!lien&&J0.some(j=>j.k===lien);
+  const parNom=()=>{const nm=pp&&normN(pp.name),f=nm&&nm.split(' ')[0],ex=J0.find(j=>j.k===nm),fw=J0.filter(j=>j.k.split(' ')[0]===f);return ex?ex.k:fw.length===1?fw[0].k:null};
+  const moi=lienOK?lien:parNom(),fige=SRC==='mix'&&!!moi;
+  /* « Mes rondes » : le joueur choisi dans la liste l'emporte (on peut regarder le bilan d'un autre joueur).
+     « Les deux » : on reste sur le joueur de tes séances de putt, pour ne pas mélanger ses rondes avec les putts d'un autre. */
+  if(fige||!k||!J0.some(j=>j.k===k))k=moi;
   /* première visite : on ne montre le bilan de personne tant que le joueur n'a pas choisi son nom */
   if(!k){box.innerHTML=`<div class="who"><label for="whoC">Joueur du carnet</label><select id="whoC"><option value="" selected>— Choisis ton nom —</option>${J0.map(j=>`<option value="${esc(j.k)}">${esc(j.name)} · ${nb(j.n,'ronde')}</option>`).join('')}</select></div><div class="card ask2">${hd('choix','Qui es-tu ?')}<p style="margin:0">Choisis ton nom dans la liste « Joueur du carnet » pour voir ton bilan. Le coach s’en souviendra.</p><p class="muted small" style="margin:8px 0 0">Ton nom n’est pas dans la liste ? Le coach utilise les rondes publiées par le club et celles de ton carnet sur cet appareil. Envoie tes rondes au club depuis BUD Central Park → Mes données.</p></div>`;
     document.getElementById('whoC').onchange=e=>{if(!e.target.value)return;BUD.write('coach-carnet',e.target.value);renderCarnet(pp,S,PE)};
@@ -1371,7 +1377,7 @@ function renderCarnet(pp,S,PE){PE=PE||'mois';const box=document.getElementById('
   const prof={...(profils()[k]||{})};prof.dep=prof.dep||depDe(k);
   const cs=[...new Map(D.parts.filter(x=>x.k===k).map(x=>[x.c.id,x.c])).values()];let pcF=BUD.read('coach-pc','');if(pcF&&!cs.some(c=>c.id===pcF))pcF='';
   const pcH=cs.length>1?`<div class="pcs"><p class="q">Quel parcours ?</p><div class="chips" role="group" aria-label="Parcours">${chip('pc','','Tous les parcours',!pcF)}${cs.map(c=>chip('pc',esc(c.id),esc(c.name),pcF===c.id)).join('')}</div></div>`:'';
-  box.innerHTML=`<div class="who"><label for="whoC">Joueur du carnet</label><select id="whoC">${J0.map(j=>`<option value="${esc(j.k)}" ${j.k===k?'selected':''}>${esc(j.name)} · ${nb(j.n,'ronde')}</option>`).join('')}</select></div>`+pcH+(()=>{const ppk=ptDe(k)||(pp&&pp.carnet&&normN(pp.carnet.name)===k?pp:null);prof.ptLie=!!ppk;prof.aucunLien=!Object.values((BUD.get('putt')||{}).players||{}).some(p=>p.carnet);const Ac=analyseCarnet(D,k,prof,SRC==='mix'?puttZ(ppk):null,PE,pcF);if(SRC==='mix'){const Ap=PE==='mois'?analyse(S||[]):analyseDebut(S||[]);IA={kind:'mix',per:PE,Ap,Ac};const nomP=(pp||{}).name||'Moi',mid=carnetHTML(Ac,nom,true)+(()=>{if(!Ap.nS)return'';const c0=CR;CR=Ap.R||null;const mp=motPutt(Ap,PE),x=grp('gputt-m',puttTitre(Ap,PE),mp[1]||'',PE==='mois'?bilanHTML(Ap,nomP,true):bilanDebutHTML(Ap,nomP,true),false,'p');CR=c0;return x})();
+  box.innerHTML=`<div class="who"><label for="whoC">Joueur du carnet</label><select id="whoC"${fige?' disabled':''}>${J0.map(j=>`<option value="${esc(j.k)}" ${j.k===k?'selected':''}>${esc(j.name)} · ${nb(j.n,'ronde')}</option>`).join('')}</select>${fige?'<p class="muted small" style="margin:4px 0 0">Avec « Les deux », c’est le joueur relié à tes séances de putt. Pour voir le bilan d’un autre joueur, choisis « Mes rondes ».</p>':''}</div>`+pcH+(()=>{const ppk=ptDe(k)||(pp&&pp.carnet&&normN(pp.carnet.name)===k?pp:null);prof.ptLie=!!ppk;prof.aucunLien=!Object.values((BUD.get('putt')||{}).players||{}).some(p=>p.carnet);const Ac=analyseCarnet(D,k,prof,SRC==='mix'?puttZ(ppk):null,PE,pcF);if(SRC==='mix'){const Ap=PE==='mois'?analyse(S||[]):analyseDebut(S||[]);IA={kind:'mix',per:PE,Ap,Ac};const nomP=(pp||{}).name||'Moi',mid=carnetHTML(Ac,nom,true)+(()=>{if(!Ap.nS)return'';const c0=CR;CR=Ap.R||null;const mp=motPutt(Ap,PE),x=grp('gputt-m',puttTitre(Ap,PE),mp[1]||'',PE==='mois'?bilanHTML(Ap,nomP,true):bilanDebutHTML(Ap,nomP,true),false,'p');CR=c0;return x})();
     return demandeHTML(k,prof)+avertHTML([...avertCarnet(Ac),...avertPutt(Ap,PE)])+motHTML(motMix(Ap,Ac,PE))+objectifs(Ac,Ap)+mixHTML(Ap,Ac,S||[],D.parts.filter(x=>x.k===k),mid)+iaHTML()+reperesHTML(k,prof,J0)}IA={kind:'carnet',per:PE,Ac};return demandeHTML(k,prof)+avertHTML(avertCarnet(Ac))+motHTML(motCarnet(Ac))+(Ac.n?objectifs(Ac,null):'')+carnetHTML(Ac,nom)+(Ac.n?iaHTML():'')+reperesHTML(k,prof,J0)})();
   if(SRC==='mix')plier(box,true);
   lierForms(box,k,()=>renderCarnet(pp,S));
