@@ -1020,6 +1020,12 @@ const VX={
  [/Pour l’instant, rien de net sur tes parcours : quelques rondes de plus le diront\./,
   ['Rien de net nulle part. Joue plus, bordel, et on en reparle.','Rien de net nulle part. Joue plus, et on en reparle !','Rien de net pour l’instant, mais chaque ronde est un bisou de plus ! 💋 Les prochaines nous le diront.','Rien de net encore. La patience est le premier des disques. Joue, et la voie apparaîtra.','Rien de net nulle part. Reviens me voir dans dix rondes.','Rien de net pour l’instant, la team. Faut farmer plus de rondes 💪','Rien de net au tableau d’affichage ! On attend les prochaines rondes pour le verdict !']],
  [/ : à confirmer, il y a encore peu de putts\./,[' : à confirmer, pas assez de putts, bordel.',' : à confirmer, pas assez de putts, sacrebleu.',' : à confirmer, il manque juste quelques petits putts tout mignons. 🎀',' : à confirmer, l’arbre a besoin de plus de putts pour pousser.',' : à confirmer, t’as pas assez putté. De mon temps, on puttait jusqu’à la nuit.',' : à confirmer, faut farmer plus de putts 💪',' : à confirmer, il manque encore des putts au compteur !']],
+ [/c’est comme avant : tu as atteint un palier\./,['c’est comme avant : t’es scotché au palier, bordel. Faut changer quelque chose.','c’est comme avant : te voilà sur un palier, moussaillon. Faut changer quelque chose !','c’est comme avant : tu fais une petite pause sur ton joli palier, mon cœur. ☕','c’est comme avant : la montagne a des paliers, petit scarabée. Repose-toi, puis reprends l’ascension.','c’est comme avant : t’as atteint ton palier. Moi, j’y suis depuis 1975.','c’est comme avant : t’es en mode plateau, frère 😴 Faut un nouveau challenge.','c’est comme avant : LE JOUEUR MARQUE LE PAS ! Il faut relancer la machine !']],
+ [/ne montrent pas de progrès net par rapport à avant\./,[' ne montrent rien de mieux, bordel. Réveille-toi.',' ne montrent rien de mieux, sacrebleu. Réveille-toi !',' ne montrent pas encore de progrès net… ça va venir, mon trésor ! 💕',' ne montrent pas de progrès net. Le bambou pousse aussi sous la terre.',' ne montrent rien de mieux. Faut pas s’endormir sur ses lauriers.',' ne montrent pas de glow up net pour l’instant 👀',' ne montrent pas de progrès net ! Le match reste ouvert !']],
+ [/^Et ça continue : /,['Et ça continue, putain : ','Et ça continue, nom d’un panier : ','Et ça continue, mon cœur : ','Et le chemin continue : ','Et ça continue, faut croire : ','Et ça continue, frère 🔥 : ','ET ÇA CONTINUE : ']],
+ [/, ça décolle : /,[', ça décolle enfin, bordel : ',', ça décolle enfin, sapristi : ',', ça décolle, mon petit cœur ✨ : ',', la graine a germé : ',', ça décolle. Comme quoi, tout arrive : ',', ça décolle, frère 🚀 : ',', DÉCOLLAGE IMMÉDIAT : ']],
+ [/, tu sors d’un creux : /,[', tu sors enfin du creux, bordel : ',', tu sors enfin du creux, sacrebleu : ',', tu sors de ton petit creux, mon cœur 🌈 : ',', après la vallée vient la colline : ',', tu sors du creux. Il était temps : ',', tu sors du creux, frère 📈 : ',', LE JOUEUR SORT DU CREUX : ']],
+ [/, bonne nouvelle : ça repart, /,[', bon, ça repart, ',', bon, ça repart, ',', youpi, ça repart, mon trésor ! ',', le fleuve reprend son cours : ',', tiens, ça repart, ',', ça repart, frère 💪 ',', LA REMONTADA ! ']],
  [/il faut plus de putts pour le dire\./,['putte plus, bordel, et on saura.','putte davantage, et on saura.','quelques putts de plus et on saura tout ! 💖','plus de putts, et la vérité apparaîtra.','putte un peu plus, on verra bien.','faut farmer plus de putts pour savoir 💪','il faut encore des putts au compteur pour trancher !']]];
  K.forEach((k,i)=>{const P=k==='cru'||k==='junior'?VX.sergent[k]:VX[k];if(P)P.sub.push(...N.map(([re,t])=>[re,t[i]]))})}
 /* applique le ton choisi à une phrase ; les chiffres ne bougent jamais */
@@ -1471,6 +1477,14 @@ function pgParcours(L,c){const n=L.length,o={c,nom:c.name,n,niv:n<PG_MIN?'rare':
   const ts=pgTS(P),rr=P.map(p=>p.y-ts(p.x)),fl=ratees(rr,4*kh),Pc=P.filter((_,i)=>!fl[i]);o.nR=fl.filter(x=>x).length;
   if(o.nR&&Pc.length>=PG_MIN&&o.nR<=n/3){const gc=pgDE(Pc,1.2*Math.sqrt(kh));if(gc){o.dC=gc.d;o.seC=gc.se;o.vC=verdict(-gc.d,gc.se,pr);o.y0C=gc.y0;o.y1C=gc.y1;const mr=medv(rr);o.xR=rr.filter((_,i)=>fl[i]).reduce((a,x)=>a+x-mr,0)/o.nR}}
   o.reg=o.vC==='up'&&o.v!=='up';
+  /* ces derniers mois : les 90 derniers jours contre les 90 d'avant (même calcul que « Comparer ») ; trop peu de rondes : 182 contre 182 */
+  {const t0=today(),win=mo=>{const j=mo===3?90:182,a=BUDP.plus(t0,-j),b=BUDP.plus(t0,-2*j);return{mo,R:L.filter(x=>x.date>=a),A:L.filter(x=>x.date>=b&&x.date<a)}},ok=w=>w.R.length>=3&&w.A.length>=3;
+    let w=win(3);if(!ok(w)){const w6=win(6);if(ok(w6))w=w6}
+    if(ok(w)){const mr=medv(rr),sd0=1.4826*medv(rr.map(x=>Math.abs(x-mr))),C=cmpR(w.A.map(x=>x.diff),w.R.map(x=>x.diff),sd0,c.holes.length);
+      o.rec={mo:w.mo,C,mR:mean(w.R.map(x=>x.diff)),mA:mean(w.A.map(x=>x.diff)),nR:w.R.length,nA:w.A.length,vr:C.vC==='up'&&C.v!=='up'?'up':C.v,
+        /* ton niveau à tes débuts (tes 3 premiers mois) : mieux que les mois d'avant, est-ce mieux qu'au début, ou seulement la sortie d'un creux ? */
+        mDeb:mean(L.filter(x=>x.date<BUDP.plus(o.from,90)).map(x=>x.diff)),pr:1.5*kh}}
+    else o.rec={peu:true}}
   o.pts=P.map((p,i)=>({x:p.x,y:p.y,r:fl[i]}));o.d0=d0;o.trC=o.reg&&Pc.length>1?[Pc[0].x,o.y0C,Pc[Pc.length-1].x,o.y1C]:null;
   /* le sens affiché : ▲ / ▼ seulement au-delà du hasard */
   o.sens=o.reg||o.v==='up'?'up':o.v==='dn'?'dn':o.v==='up?'?'up?':o.v==='dn?'?'dn?':o.v==='eq'?'eq':'nd';
@@ -1495,7 +1509,23 @@ const pgPhrase=o=>{const per=pgMois(o.from,o.to),au=pgAu(o.nom),nr=o.nR||0,rT=nr
   if(o.v==='eq')return`${au}, ton niveau est stable autour de ${pgTp((o.y0+o.y1)/2)} ${per}.`;
   const mn=Math.min(...o.pts.map(p=>p.y)),mx=Math.max(...o.pts.map(p=>p.y));
   return`${au}, pas de changement net ${per} : ta tendance passe de ${pgTp(o.y0)} à ${pgTp(o.y1)}, mais tes scores vont de ${pgTp(mn)} à ${pgTp(mx)} d’une ronde à l’autre. Avec ${nb(o.n,'ronde')}, un écart aussi petit peut encore venir du hasard.`};
-const pgCas=o=>{const au=pgAu(o.nom);return o.cas==='plafond'?`${au}, ça plafonne depuis ${moisL(o.mi)} : tu tournes autour de ${pgTp(o.y2)}${o.reg?' sur tes rondes normales':''}.`:o.cas==='repart'?`${au}, bonne nouvelle : tu progresses de nouveau depuis ${moisL(o.mi)}.`:o.cas==='decolle'?`${au}, tu progresses depuis ${moisL(o.mi)} : ta moyenne commence à baisser.`:o.cas==='glisse'?`${au}, attention : ça se dégrade depuis ${moisL(o.mi)}.`:''};
+const RECT={up:'mieux qu’avant','up?':'un peu mieux qu’avant, à confirmer',eq:'comme avant',nd:'pas de différence nette avec avant','dn?':'un peu moins bien qu’avant, à confirmer',dn:'moins bien qu’avant'};
+const pgRec=o=>{const r=o.rec;if(!r)return'';if(r.peu)return`<b>Ces derniers mois, comparés à avant</b> : pas assez de rondes pour comparer. Il en faut au moins 3 sur les 3 derniers mois et 3 sur les 3 mois d’avant (ou 3 et 3 sur 6 mois).`;
+  const C=r.C;let t=`<b>Ces ${r.mo} derniers mois, comparés aux ${r.mo} d’avant</b> : ${RECT[C.v]}. ${pgTp(r.mR)} en moyenne sur ${nb(r.nR,'ronde')}, contre ${pgTp(r.mA)} sur ${nb(r.nA,'ronde')}.`;
+  if(r.mo===6)t+=` Sur 3 mois seulement, il y avait trop peu de rondes pour comparer.`;
+  if(C.vC==='up'&&C.v!=='up')t+=` Sans ${C.nR===1?'ta ronde ratée':`tes ${C.nR} rondes ratées`}, c’est mieux qu’avant.`;return t};
+const pgRecC=o=>{const r=o.rec;if(!r)return'';if(r.peu)return'Ces derniers mois : trop peu de rondes pour comparer avec avant.';
+  return`Ces ${r.mo} derniers mois : ${RECT[r.vr]} (${pgTp(r.mR)} en moyenne, contre ${pgTp(r.mA)} les ${r.mo} mois d’avant).`};
+const pgCas=o=>{const r=o.rec;if(!r||r.peu)return'';const au=pgAu(o.nom),vg=o.reg?'up':o.v,vr=r.vr,P=`ces ${r.mo} derniers mois`;
+  const al=pgAuL(o.nom);
+  if(vg==='up'){if(vr==='eq')return`Mais ${P} ${al}, c’est comme avant : tu as atteint un palier.`;
+    if(vr==='nd')return`Mais ${P} ${al} ne montrent pas de progrès net par rapport à avant.`;
+    if(vr==='dn'||vr==='dn?')return`Attention : ${P} ${al} sont moins bons qu’avant${vr==='dn?'?', à confirmer':''}.`;
+    if(vr==='up')return`Et ça continue : ${P} ${al} sont encore meilleurs qu’avant.`;return''}
+  if(vr==='up'){if(vg==='dn'||vg==='dn?')return`${au}, bonne nouvelle : ça repart, ${P} sont meilleurs qu’avant.`;
+    if(r.mDeb!=null&&r.mR>r.mDeb-r.pr)return`${au}, tu sors d’un creux : ${P} sont meilleurs que les ${r.mo} mois d’avant, et tu retrouves ton niveau du début (${pgTp(r.mDeb)} en moyenne).`;
+    return`${au}, ça décolle : ${P} sont nettement meilleurs qu’avant, et meilleurs qu’à tes débuts.`}
+  if(vr==='dn')return`${au}, attention : ${P} sont moins bons qu’avant.`;return''};
 /* putt : la réussite affinée de chaque mois au Cercle 1 et au Cercle 2 */
 function pgPutt(S,E){if(!S||!S.length)return null;const wb=parDist(S).by,M=new Map();
   for(const s of S){if(s.date<E.from||s.date>E.to)continue;const k=s.date.slice(0,7);if(!M.has(k))M.set(k,[]);M.get(k).push(s)}
@@ -1507,8 +1537,20 @@ function pgPutt(S,E){if(!S||!S.length)return null;const wb=parDist(S).by,M=new M
     /* les mois varient parfois plus que le seul hasard : la marge en tient compte */
     const chi=X.reduce((a,x,i)=>a+W[i]*(V[i].v-at(x))**2,0)/Math.max(1,n-2),x0=X[0],x1=X[n-1];
     o.y0=at(x0);o.y1=at(x1);o.d=o.y1-o.y0;o.se=sxx>0?Math.sqrt(Math.max(1,chi)/sxx)*(x1-x0):null;o.v=verdict(o.d,o.se,6);
-    o.sens=o.v==='up'?'up':o.v==='dn'?'dn':o.v;o.courbe=V.map(x=>x.v);o.X=X;o.ks=ks;o.k0=V[0].k;o.k1=V[n-1].k;o.nP=V.reduce((a,x)=>a+x.n,0);return o};
+    o.rec=pRec(S,wb,lo,hi,mn);o.sens=o.v==='up'?'up':o.v==='dn'?'dn':o.v;o.courbe=V.map(x=>x.v);o.X=X;o.ks=ks;o.k0=V[0].k;o.k1=V[n-1].k;o.nP=V.reduce((a,x)=>a+x.n,0);return o};
   return{c1:z(4,10,'Cercle\u00a01',50),c2:z(11,20,'Cercle\u00a02',30),mois:ks.length}}
+/* putt, ces derniers mois : la réussite affinée des 90 derniers jours contre les 90 d'avant (182 si trop peu de putts) ; même règle que partout : 3 points d'écart et au-delà du hasard */
+function pRec(S,wb,lo,hi,mn){const t0=today(),win=mo=>{const j=mo===3?90:182,a=BUDP.plus(t0,-j),b=BUDP.plus(t0,-2*j),f=X=>{const by=parDist(X).by;let n=0;for(const d in by)if(+d>=lo&&+d<=hi)n+=by[d].n;return{n,p:n?BUDP.affine(by,wb,lo,hi,5):null}};
+    return{mo,R:f(S.filter(x=>x.date>=a)),A:f(S.filter(x=>x.date>=b&&x.date<a))}},ok=w=>w.R.n>=mn&&w.A.n>=mn&&w.R.p!=null&&w.A.p!=null;
+  let w=win(3);if(!ok(w)){const w6=win(6);if(ok(w6))w=w6}if(!ok(w))return{peu:true,mn};
+  const d=w.R.p-w.A.p,sg=sigP(w.R.p,w.R.n,w.A.p,w.A.n),vr=Math.abs(d)<3?'eq':sg?(d>0?'up':'dn'):'nd';return{mo:w.mo,vr,pR:w.R.p,pA:w.A.p,nR:w.R.n,nA:w.A.n}}
+const pgPRec=o=>{const r=o.rec;if(!r)return'';if(r.peu)return`<b>Ces derniers mois, comparés à avant</b> : pas assez de putts au ${o.lab} pour comparer. Il en faut au moins ${r.mn} sur les 3 derniers mois et ${r.mn} sur les 3 mois d’avant (ou sur 6 mois).`;
+  return`<b>Ces ${r.mo} derniers mois, comparés aux ${r.mo} d’avant</b> : ${({up:'mieux qu’avant',eq:'comme avant',nd:'pas de différence nette avec avant',dn:'moins bien qu’avant'})[r.vr]}. ${Math.round(r.pR)}\u00a0% sur ${fr(r.nR)} putts, contre ${Math.round(r.pA)}\u00a0% sur ${fr(r.nA)} putts.${r.mo===6?' Sur 3 mois seulement, il y avait trop peu de putts pour comparer.':''}`};
+const pgPCas=o=>{const r=o.rec;if(!r||r.peu)return'';const P=`ces ${r.mo} derniers mois`,S_=`ta réussite au ${o.lab}`;
+  if(o.v==='up'){if(r.vr==='eq')return`Mais ${P} au ${o.lab}, c’est comme avant : tu as atteint un palier.`;if(r.vr==='nd')return`Mais ${P} au ${o.lab} ne montrent pas de progrès net par rapport à avant.`;
+    if(r.vr==='dn')return`Attention : ${P} au ${o.lab} sont moins bons qu’avant.`;return`Et ça continue : ${P} au ${o.lab} sont encore meilleurs qu’avant.`}
+  if(r.vr==='up')return o.v==='dn'||o.v==='dn?'?`Au putt, bonne nouvelle : ça repart au ${o.lab}, ${P} sont meilleurs qu’avant.`:`Au putt, ça décolle au ${o.lab} : ${P} sont nettement meilleurs qu’avant.`;
+  if(r.vr==='dn')return`Au putt, attention : ${P} sont moins bons qu’avant au ${o.lab}.`;return''};
 const pgPPh=o=>{const pc_=v=>Math.round(v)+'\u00a0%',per=pgMois(o.k0+'-15',o.k1+'-15');
   if(o.v==='up')return`Au putt, ta réussite affinée au ${o.lab} progresse : de ${pc_(o.y0)} à ${pc_(o.y1)} ${per}.`;
   if(o.v==='up?')return`Au putt, ta réussite affinée au ${o.lab} semble progresser, de ${pc_(o.y0)} à ${pc_(o.y1)} ${per} : à confirmer, il y a encore peu de putts.`;
@@ -1533,7 +1575,7 @@ function progHTML(D,k,pcF,S,avecR,avecP){const E=BUDP.fenetre(CP,null),av=[],mot
     const A=O.filter(o=>o.sens);for(const o of A){mot.push(pgPhrase(o));const cs=pgCas(o);if(cs)mot.push(cs)}
     if(A.length>1){const s=new Set(A.map(o=>o.sens));mot.push(s.size===1&&['up','dn','eq'].includes(A[0].sens)?(A[0].sens==='up'?'Tu progresses sur tous tes parcours : la tendance est bonne.':A[0].sens==='dn'?'Tes moyennes montent partout : il est temps de revenir aux bases.':'Ton niveau est stable sur tous tes parcours.'):A.some(o=>o.sens==='up')?`Ta progression n’est pas la même partout : ${A.filter(o=>o.sens==='up').map(o=>pgAuL(o.nom)).join(' et ')} ça avance${A.some(o=>o.sens==='dn')?', '+A.filter(o=>o.sens==='dn').map(o=>pgAuL(o.nom)).join(' et ')+' ça coince':''}.`:A.some(o=>o.sens==='dn')?`${cap(A.filter(o=>o.sens==='dn').map(o=>pgAuL(o.nom)).join(' et '))}, ça coince ; ailleurs, rien de net pour l’instant.`:'Pour l’instant, rien de net sur tes parcours : quelques rondes de plus le diront.')}
     const T=A.map(o=>{const fin=[`${moisL(o.from)} · ${pgTp(o.courbe[0])}`,`${moisL(o.to)} · ${pgTp(o.courbe[o.courbe.length-1])}`];
-      const L2=[V(pgPhrase(o))];const cs=pgCas(o);if(cs)L2.push(V(cs));
+      const L2=[V(pgPhrase(o))];const cs=pgCas(o);if(cs)L2.push(V(cs));{const rc=pgRec(o);if(rc)L2.push(rc)}
       {const mM=o.n/(Math.max(7,BUDP.jours(o.from,o.to))/30.4),m3=o.n3/3,cmp=m3>=1.5*mM&&o.n3>=3?', plus souvent qu’avant':m3<=0.6*mM?', moins souvent qu’avant':'';
         L2.push(`${cap(nb(o.n,'ronde'))} ${pgAuL(o.nom)} depuis ${moisL(o.from)}, soit ${rythme(o.n,o.from,o.to)}.`);
         L2.push(`Ces 3 derniers mois : ${o.n3?nb(o.n3,'ronde'):'aucune ronde'}${cmp}. Dernière ronde le ${jjmm(o.to)}.`)}
@@ -1541,7 +1583,7 @@ function progHTML(D,k,pcF,S,avecR,avecP){const E=BUDP.fenetre(CP,null),av=[],mot
       if(o.tUp&&o.tUp.length)L2.push(`<b>Les trous qui progressent le plus</b><br>${o.tUp.map(t=>`trou ${t.t} : de ${parT(t.now-t.d)} à ${parT(t.now)} par passage (${coupsT(t.d)} de mieux)`).join('<br>')}`);
       if(o.tCost&&o.tCost.length)L2.push(`<b>À travailler aujourd’hui</b><br>${o.tCost.map(t=>`trou ${t.t} : ${parT(t.m)} en moyenne sur tes ${o.kCost} dernières rondes`).join('<br>')}`);
       if(o.tDn&&o.tDn.length)L2.push(`<b>Les trous qui te coûtent de plus en plus</b><br>${o.tDn.map(t=>`trou ${t.t} : de ${parT(t.now-t.d)} à ${parT(t.now)} par passage (${coupsT(t.d)} de plus)`).join('<br>')}`);
-      const peek=`${pgTp(o.reg?o.y0C:o.y0)} → ${pgTp(o.reg?o.y1C:o.y1)} · ${pgEt(o)}`;
+      const peek=`${pgTp(o.reg?o.y0C:o.y0)} → ${pgTp(o.reg?o.y1C:o.y1)} · ${pgEt(o)}${o.rec&&!o.rec.peu?` · ${o.rec.mo} derniers mois : ${({up:'mieux','up?':'mieux ?',eq:'comme avant',nd:'rien de net','dn?':'moins bien ?',dn:'moins bien'})[o.rec.vr]}`:''}`;
       return fold2(esc(o.nom),peek,pgChart({pts:o.pts,avg:o.pts.map((p,i)=>({x:p.x,y:o.courbe[i]})).slice((o.n>=8?5:3)-1),tr:o.trC||[o.pts[0].x,o.y0,o.pts[o.pts.length-1].x,o.y1],tc:o.sens==='up'||o.sens==='dn'?'var(--rondes)':'var(--mute)',xmin:0,xmax:o.pts[o.pts.length-1].x,
         xt:pgMoisX(o.d0,o.from,o.to),fy:v=>v===0?'par':(v>0?'+':'−')+fr(Math.abs(v)),par:true,lp:'une ronde',la:`moyenne sur ${o.n>=8?5:3} rondes`,lt:(o.trC?'tendance sans les rondes ratées':'tendance')+(o.sens==='up'||o.sens==='dn'?'':', pas nette'),
         sens:'Score par rapport au par : plus bas, c’est mieux. Quand tu progresses, la courbe descend.',lab:`Tes scores ${pgAuL(o.nom)}, de ${pgTp(o.y0)} à ${pgTp(o.y1)} selon la tendance`})+L2.map(t=>`<p>${t}</p>`).join(''))}).join('');
@@ -1549,15 +1591,15 @@ function progHTML(D,k,pcF,S,avecR,avecP){const E=BUDP.fenetre(CP,null),av=[],mot
   if(avecP){const P=pgPutt(S,E);
     if(!P||!P.mois){if(!avecR)h+=`<div class="card"><p class="empty">Aucune séance de putt ${esc(E.lblS)} : pas de progression à suivre.</p></div>`}
     else{const Z=[P.c1,P.c2];for(const o of Z){if(o.niv==='rare')av.push(`${o.lab} : seulement ${nb(o.n,'mois','mois')} avec assez de putts, trop peu pour l’analyser.`);else if(o.niv==='faible')av.push(`${o.lab} : seulement ${nb(o.n,'mois','mois')} avec assez de putts, la tendance est moins fiable.`)}
-      const B=Z.filter(o=>o.sens);for(const o of B)mot.push(pgPPh(o));
-      const T=B.map(o=>fold2(o.lab,`${Math.round(o.y0)}\u00a0% → ${Math.round(o.y1)}\u00a0% · ${pgEt(o)}`,pgChart({pts:o.courbe.map((v,i)=>({x:o.X[i],y:v})),avg:o.courbe.map((v,i)=>({x:o.X[i],y:v})),tr:[o.X[0],o.y0,o.X[o.X.length-1],o.y1],xmin:o.X[0],xmax:o.X[o.X.length-1],
+      const B=Z.filter(o=>o.sens);for(const o of B){mot.push(pgPPh(o));const cs=pgPCas(o);if(cs)mot.push(cs)}
+      const T=B.map(o=>fold2(o.lab,`${Math.round(o.y0)}\u00a0% → ${Math.round(o.y1)}\u00a0% · ${pgEt(o)}${o.rec&&!o.rec.peu?` · ${o.rec.mo} derniers mois : ${({up:'mieux',eq:'comme avant',nd:'rien de net',dn:'moins bien'})[o.rec.vr]}`:''}`,pgChart({pts:o.courbe.map((v,i)=>({x:o.X[i],y:v})),avg:o.courbe.map((v,i)=>({x:o.X[i],y:v})),tr:[o.X[0],o.y0,o.X[o.X.length-1],o.y1],xmin:o.X[0],xmax:o.X[o.X.length-1],
         xt:o.ks.map((k,i)=>[i,MC[+k.slice(5,7)-1]]).filter(([i])=>i>=o.X[0]&&i<=o.X[o.X.length-1]).filter((_,i,a)=>i%Math.ceil(a.length/6)===0),fy:v=>fr(v)+'\u00a0%',lp:'réussite affinée d’un mois',la:'',lt:o.sens==='up'||o.sens==='dn'?'tendance':'tendance, pas nette',tc:o.sens==='up'||o.sens==='dn'?'var(--ink)':'var(--mute)',
-        sens:'Réussite affinée : plus haut, c’est mieux.',lab:`Ta réussite affinée au ${o.lab}, de ${Math.round(o.y0)} % à ${Math.round(o.y1)} % selon la tendance`})+`<p>${V(pgPPh(o))}</p><p class="muted small">Réussite affinée de chaque mois : chaque distance compte selon ta répartition habituelle. ${nb(o.n,'mois','mois')} avec assez de putts, ${fr(o.nP)} putts en tout.</p>`)).join('');
+        sens:'Réussite affinée : plus haut, c’est mieux.',lab:`Ta réussite affinée au ${o.lab}, de ${Math.round(o.y0)} % à ${Math.round(o.y1)} % selon la tendance`})+`<p>${V(pgPPh(o))}</p>${pgPCas(o)?`<p>${V(pgPCas(o))}</p>`:''}${o.rec?`<p>${pgPRec(o)}</p>`:''}<p class="muted small">Réussite affinée de chaque mois : chaque distance compte selon ta répartition habituelle. ${nb(o.n,'mois','mois')} avec assez de putts, ${fr(o.nP)} putts en tout.</p>`)).join('');
       if(T)h+=B.length===1?`<div class="gsolo grp-p">${T.replace(/<h2>([^<]*)<\/h2>/,'<h2>L’évolution de ton putt · $1</h2>')}</div>`:grp('gprogp','L’évolution de ton putt',B.map(o=>`${o.lab} : ${pgEt(o)}`).join(' · '),T,false,'p')}}
   if(!mot.length&&!h)h=`<div class="card"><p class="empty">Pas encore assez de données ${esc(E.lblS)} pour suivre ta progression. Il faut au moins ${PG_MIN} rondes sur un même parcours${avecP?', ou 3 mois de putts':''}. Le détail est dans « À savoir ».</p></div>`;
   return avertHTML(av)+motHTML(mot)+h}
 
-INFO.progc=['Ta progression',['La courbe suit ta moyenne glissante, ronde après ronde (ou mois après mois pour le putt) : plus elle monte, mieux c’est.','Le coach trace une droite de tendance sur toute la durée choisie. « De +12 à +8 » : ta moyenne au début et à la fin de cette droite, pas ta première et ta dernière ronde.','Chaque parcours est suivi séparément, à partir de 5 rondes.','Le coach ne parle de progrès ou de baisse que si l’écart dépasse ce que le hasard peut donner, vu tes variations d’une ronde à l’autre et ton nombre de rondes. Probable mais pas sûr : « à confirmer ». Trop peu de rondes pour trancher : « pas de changement net ».','Une ronde ratée : au moins 4 coups au-dessus de ton niveau du moment sur un 12 trous, 6 sur un 18 trous, et bien au-delà de tes écarts habituels. Le coach regarde aussi ta tendance sans elles : si tu progresses sur tes rondes normales, il te le dit.','Les trous : la même tendance, trou par trou, à partir de 8 rondes, seulement quand le changement est net.','Putt : la réussite affinée de chaque mois. Un mois compte à partir de 50 putts au Cercle 1, 30 au Cercle 2, et pèse selon son nombre de putts, jusqu’à 300 : un mois de 2 000 putts ne doit pas écraser les autres. Il faut au moins 3 mois.','Sur les graphiques, les points sont tes rondes ou tes mois, le trait plein ta moyenne glissante, le pointillé la tendance. Rondes : plus bas, c’est mieux. Putt : plus haut, c’est mieux.']];
+INFO.progc=['Ta progression',['La courbe suit ta moyenne glissante, ronde après ronde (ou mois après mois pour le putt).','Le coach trace une droite de tendance sur toute la durée choisie. « De +12 à +8 » : ta moyenne au début et à la fin de cette droite, pas ta première et ta dernière ronde.','Chaque parcours est suivi séparément, à partir de 5 rondes.','Progresser depuis le début ne veut pas dire progresser encore aujourd’hui. Le coach compare donc aussi tes 3 derniers mois (90 jours) aux 3 mois d’avant, avec le même calcul que « Comparer ». S’il y a trop peu de rondes (moins de 3 de chaque côté), il compare tes 6 derniers mois aux 6 d’avant. « Tu as atteint un palier » : tu as progressé depuis le début, mais tes derniers mois sont au même niveau que les précédents.','Le coach ne parle de progrès ou de baisse que si l’écart dépasse ce que le hasard peut donner, vu tes variations d’une ronde à l’autre et ton nombre de rondes. Probable mais pas sûr : « à confirmer ». Trop peu de rondes pour trancher : « pas de changement net ».','Une ronde ratée : au moins 4 coups au-dessus de ton niveau du moment sur un 12 trous, 6 sur un 18 trous, et bien au-delà de tes écarts habituels. Le coach regarde aussi ta tendance sans elles : si tu progresses sur tes rondes normales, il te le dit.','Les trous : la même tendance, trou par trou, à partir de 8 rondes, seulement quand le changement est net.','Putt : la réussite affinée de chaque mois. Un mois compte à partir de 50 putts au Cercle 1, 30 au Cercle 2, et pèse selon son nombre de putts, jusqu’à 300 : un mois de 2 000 putts ne doit pas écraser les autres. Il faut au moins 3 mois.','Sur les graphiques, les points sont tes rondes ou tes mois, le trait plein ta moyenne glissante, le pointillé la tendance. Rondes : plus bas, c’est mieux. Putt : plus haut, c’est mieux.']];
 /* ================= L'essentiel : une page courte, les principales infos de chaque partie de l'app =================
    Mêmes calculs et mêmes verdicts que le coach, le carnet et Putt Training ; rien à régler. */
 const scE=v=>Math.abs(v)<0.05?'le par':sgn(v);
@@ -1616,10 +1658,11 @@ function renderEss(){const st=BUD.get('putt')||{},PL=Object.entries(st.players||
   /* 2. ta progression : la tendance depuis le début, parcours par parcours (mêmes verdicts que « Mon évolution ») */
   {const byC=new Map();for(const x of mine){if(!byC.has(x.c.id))byC.set(x.c.id,[]);byC.get(x.c.id).push(x)}
     const O=[...byC.values()].map(L=>pgParcours(L,L[0].c)).filter(o=>o.sens).sort((a,b)=>b.n-a.n).slice(0,3);
-    if(O.length)h+=essBloc('essP','Ta progression','depuis le début',O.map(o=>`<b>${esc(o.nom)} : ${pgEt(o)}</b>, de ${pgTp(o.reg?o.y0C:o.y0)} à ${pgTp(o.reg?o.y1C:o.y1)}.`),'../coach/','Le coach','r')}
+    if(O.length)h+=essBloc('essP','Ta progression','depuis le début, et ces derniers mois',O.map(o=>{const cs=pgCas(o);return`<b>${esc(o.nom)} : ${pgEt(o)}</b> depuis le début, de ${pgTp(o.reg?o.y0C:o.y0)} à ${pgTp(o.reg?o.y1C:o.y1)}.<br>${pgRecC(o)}${cs&&/palier/.test(cs)?' Tu as atteint un palier.':cs&&/sors d’un creux/.test(cs)?' Tu sors d’un creux et retrouves ton niveau du début.':''}`}),'../coach/','Le coach','r')}
   /* 3. ton putt : la tendance du Cercle 1 et ta dernière séance */
   if(S.length){const E=BUDP.fenetre({per:'prog',ext:'tout'},null),P=pgPutt(S,E),der=S.reduce((a,s)=>!a||s.date>a?s.date:a,''),L=[];
-    const c1=P&&P.c1&&P.c1.sens?P.c1:null;if(c1)L.push(`<b>Cercle${NB}1 : ${Math.round(c1.y1)}${NB}%</b>, ${pgEt(c1)}.`);
+    const c1=P&&P.c1&&P.c1.sens?P.c1:null;if(c1){L.push(`<b>Cercle${NB}1 : ${Math.round(c1.y1)}${NB}%</b>, ${pgEt(c1)} depuis le début.`);const r=c1.rec;
+      if(r)L.push(r.peu?'Ces derniers mois : trop peu de putts pour comparer avec avant.':`Ces ${r.mo} derniers mois : ${({up:'mieux qu’avant',eq:'comme avant',nd:'pas de différence nette avec avant',dn:'moins bien qu’avant'})[r.vr]} (${Math.round(r.pR)}${NB}%, contre ${Math.round(r.pA)}${NB}% les ${r.mo} mois d’avant).`)}
     L.push(`Dernière séance le ${jjmm(der)}, ${ilYa(der)}.`);h+=essBloc('essPu','Ton putt','',L,'../putt/','Putt Training','p')}
   /* 4. ton prochain objectif : le même que dans le coach */
   {const CP0=CP;CP={per:'3m',ref:'avant'};let pk='';try{const prof={...(profils()[k]||{})};prof.dep=prof.dep||depDe(k);const Ac=analyseCarnet(D,k,prof,null,'mois','');const o=objectifs(Ac,null);const m=o.match(/<p class="peek">([\s\S]*?)<\/p>/);pk=m?m[1]:''}catch(e){pk=''}CP=CP0;
@@ -1632,8 +1675,8 @@ function lierEss(){const w=document.getElementById('whoE');if(w)w.onchange=e=>{i
   app.querySelectorAll('[data-i]').forEach(b=>b.onclick=e=>{e.preventDefault();e.stopPropagation();info(b.dataset.i,b)})}
 Object.assign(INFO,{
   essR:['Ta dernière ronde',['Ton score par rapport au par, avec le nombre de coups entre parenthèses.','Comparé à ta moyenne de tes 5 rondes d’avant sur le même parcours : « mieux » ou « moins bien que d’habitude » à partir d’1 coup d’écart sur 12 trous, 1,5 sur 18 trous. Même règle que le carnet.']],
-  essP:['Ta progression',['La tendance de tes scores depuis le début, parcours par parcours, comme dans « Mon évolution » du coach.','« Tu progresses » seulement si l’écart dépasse ce que le hasard peut donner ; sinon « à confirmer » ou « pas de changement net ».']],
-  essPu:['Ton putt',['Ta réussite affinée au Cercle 1, d’après la tendance de tes séances de Putt Training, et son verdict, comme dans le coach.','Et la date de ta dernière séance.']],
+  essP:['Ta progression',['La tendance de tes scores depuis le début, parcours par parcours, comme dans « Mon évolution » du coach.','Puis tes 3 derniers mois comparés aux 3 mois d’avant (6 et 6 s’il y a trop peu de rondes) : progresser depuis le début ne veut pas dire progresser encore aujourd’hui.','« Tu progresses » seulement si l’écart dépasse ce que le hasard peut donner ; sinon « à confirmer » ou « pas de changement net ».']],
+  essPu:['Ton putt',['Ta réussite affinée au Cercle 1, d’après la tendance de tes séances de Putt Training, et son verdict, comme dans le coach.','Puis tes 3 derniers mois comparés aux 3 mois d’avant (6 et 6 s’il y a trop peu de putts).','Et la date de ta dernière séance.']],
   essO:['Ton prochain objectif',['Le même objectif que dans le coach : un score que tu as déjà fait sur ce parcours, et un trou à régler.']],
   essT:['Le tournoi',['Le tour en cours, ton classement et ton match, avec les mêmes règles de classement que la page du tournoi.','Si ton nom n’est pas reconnu, choisis-le une fois : la page s’en souvient.']]});
 
