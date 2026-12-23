@@ -269,7 +269,7 @@ function renderTiles(){
    que le coach n'a pas encore commentée (même repère que le coach : « point-vu ») */
 let PCARNET=null;
 async function pastilles(){const nN=n=>String(n||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\s+/g,' ').trim();
-  const k=BUD.read('coach-carnet',null);if(!k&&!/[?&]demo\b/.test(location.search))return;const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+  const k=BUD.read('coach-moi',null)||BUD.read('coach-carnet',null);if(!k&&!/[?&]demo\b/.test(location.search))return;const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
   const auj=ymd(new Date()),hier=ymd(new Date(Date.now()-864e5)),vu=BUD.read('point-vu',{})||{},quand=d=>d===auj?'d’aujourd’hui':'d’hier',neuf=[];
   if(PCARNET===null){try{PCARNET=await BUD.published('data/carnet.json')}catch(_){PCARNET=false}}
   /* la dernière ronde du joueur, toutes sources confondues */
