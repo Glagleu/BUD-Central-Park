@@ -125,6 +125,9 @@ section.ong>h3.otit:first-child,section.ong>.orec+h3.otit{margin-top:6px}
 section.ong.gsolo{margin:0}
 .oreq{background:var(--coachSoft);border-radius:12px;padding:10px 14px;margin:0 0 14px;font-size:14px}
 .oreq .lk{background:none;border:0;padding:4px 0;font:inherit;font-weight:600;color:var(--coach);cursor:pointer}
+.nw{white-space:nowrap}
+.card.mot p.msep{margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+.vxl{display:block;margin-top:6px}
 </style>
 
 </head>
@@ -313,6 +316,7 @@ function conseils(A){const C=[],c1=BUDP.affine(A.now.by,A.wBy||A.now.by,4,10,10)
   for(const x of A.baisse.slice(0,1))add(3,'Reviens sur '+m_(x.d),[`${x.p}${NB}% ${A.W?A.W.lblS:'ces 30 derniers jours'}.`,`Tu étais à ${x.q}${NB}% ${A.R?A.R.en:'avant'}.`],`<b>Classique à ${m_(x.d)}</b>, 5 séries de 5, dans ton prochain entraînement.`);
   if(A.zc&&v.n>=100&&A.autourZc<v.n*0.15)add(4,'Entraîne-toi à ta zone critique',[`Tu rentres 1 putt sur 2 vers ${m_(A.zc)}.`,`Seulement ${pc(A.autourZc,v.n)}${NB}% de tes putts sont joués entre ${m_(Math.floor(A.zc-1))} et ${m_(Math.ceil(A.zc+1))}.`],`<b>Une Échelle par semaine</b>, et des séries de <b>Classique à ${m_(Math.round(A.zc))}</b>.`);
   if(c1!=null&&c1>=75&&v.n>=100&&v.c2<v.n*0.2)add(5,'Ajoute du Cercle\u00a02',[`Ton C1 est solide : ${c1}${NB}%.`,`Mais le C2 ne fait que ${pc(v.c2,v.n)}${NB}% de tes putts.`],'<b>Random au C2 court</b>, 1 fois par semaine.');
+  else if(c1!=null&&c1>=55&&v.n>=100&&v.c2<v.n*0.1)add(5,'Garde un peu de Cercle\u00a02',[`Le Cercle${NB}2 ne fait que ${pc(v.c2,v.n)}${NB}% de tes putts${c2!=null?`, avec ${c2}${NB}% de réussite`:''}.`,'Ta priorité reste le Cercle\u00a01. Mais en ronde, les putts de 11 à 15 m reviennent souvent : un peu de C2 évite de les perdre.'],'<b>Une série sur cinq au C2 court</b> (11 à 15 m), dans tes Classiques.');
   if(!A.pression&&v.s>=2)add(6,'Mets-toi sous pression',[`Aucun jeu à score ${A.W?A.W.sur:'en 30 jours'} : JYLY, First & Last ou Putting golf.`,'En partie, chaque putt compte : il faut s’y habituer.'],'<b>Une JYLY par semaine</b>, à noter pour suivre ton score.');
   const j=A.jyly.jyly1;if(j&&j.moyAv!=null&&j.moy<=j.moyAv-40)add(6,'Ta JYLY baisse',[`Moyenne des 3 dernières : ${j.moy} points.`,`Les 3 d’avant : ${j.moyAv} points.`],'Reprends des <b>séries de Classique au C1</b> avant ta prochaine JYLY.');
   if(A.ret.nR>=10&&A.ret.pR<75)add(7,'Soigne tes putts de retour',[`${A.ret.pR}${NB}% de putts de retour rentrés ${A.W?A.W.sur:'en 30 jours'}.`,'Un raté suivi d’un retour manqué coûte 2 coups.'],'<b>Un Putting golf par semaine</b>, en visant 2 coups par trou.');
@@ -918,7 +922,7 @@ function parcoursHTML(A){const mo=x=>x.mR!=null?x.mR:x.mP,PC=(A.L&&A.L.pc||[]).f
     fo=x=>{const f=x.fo;if(!f)return'';const j=f.date.split('-').reverse().slice(0,2).join('/');
       return`<div class="pcf"><div><span>Dernière ronde, le ${j}</span><b>${S(f.last)}</b></div>${f.d==null?'':`<div><span>Tes ${f.n} rondes d’avant au ${esc(x.c.name)}, en moyenne</span><b>${S(f.ref)}</b></div><p class="${Math.abs(f.d)<x.c.holes.length/12?'flat':f.d<0?'up':'down'}">${Math.abs(f.d)<x.c.holes.length/12?'Dans ta moyenne.':f.d<0?`${cap(coupsT(-f.d))} de mieux que cette moyenne.`:`${cap(coupsT(f.d))} de plus que cette moyenne.`}</p>`}</div>`};
   const last=PC.map(x=>x.fo).filter(Boolean).sort((a,b)=>b.date.localeCompare(a.date))[0],lp=last&&PC.find(x=>x.fo===last);
-  const pk=PC.map(x=>`${esc(x.c.name)} ${mo(x)!=null?sgn(mo(x)):'–'}`).join(' · ')+(lp&&lp.fo.d!=null?`. Dernière ronde ${Math.abs(lp.fo.d)<1?'dans ta moyenne':lp.fo.d<0?'meilleure que ta moyenne':'moins bonne que ta moyenne'}.`:'');
+  const pk=PC.map(x=>`${esc(x.c.name)} ${mo(x)!=null?sgn(mo(x)):'–'}`).join(' · ')+(lp&&lp.fo.d!=null?`.<br>Dernière ronde ${Math.abs(lp.fo.d)<1?'dans ta moyenne':lp.fo.d<0?'meilleure que ta moyenne':'moins bonne que ta moyenne'}.`:'');
   return fold('cparc','Tes parcours',pk,`${PC.map(x=>`<div class="pcl"><div class="pch"><b>${esc(x.c.name)}</b><small>${nb(x.nr,'ronde')} · ${esc(x.lbl||A.lbl)}</small></div>
       <div class="pcg">${cell(A.per==='mois'?'Moyenne':'Dernières rondes',mo(x)!=null?sgn(mo(x)):'–',evo(x))}${x.d!=null?cell(cap(x.q||q),sgn(x.mA)):''}${cell('Record',sgn(x.best))}</div>${fo(x)}</div>`).join('')}
     <p class="muted small" style="margin:8px 0 0">Chaque parcours est comparé à lui-même : les scores de deux parcours ne se mélangent jamais.</p>`,false)}
@@ -1062,16 +1066,16 @@ const TORT={
       p:['Raccourcis tes putts à l’entraînement pour retrouver la confiance, puis recule petit à petit.','Vérifie ta routine : même position, même respiration, même geste.'],
       t:['Sur ce trou, vise le par sans prendre de risque : un bogey évité vaut un birdie.','Sur ce trou, prends le disque que tu maîtrises le mieux, pas le plus long.']}};
 function Vt(t,s){const hc=humeurC(t),nu=s.replace(/<[^>]*>/g,'').trim();if(hc==null||/^•/.test(nu)||!/[.!?…]$/.test(nu)||hashT(t)%3!==0)return s;
-  if(/premiers trous/i.test(t))return`${s} <span class="vx vxt">Échauffe-toi avant la ronde : quelques lancers et quelques putts suffisent.</span>`;
-  if(hc==='eq'&&!/palier|stable|comme avant|rien de mieux|pas de progrès net/i.test(t)){const U=['Continue à jouer et à noter tes rondes : dans quelques semaines, le verdict sera clair.','Pas de conclusion trop vite : quelques rondes de plus diront si la tendance se confirme.'];return`${s} <span class="vx vxt">${U[hashT(t+'·')%U.length]}</span>`}
-  const k=/putt|Cercle/i.test(t)?'p':/trou\s*\d|ce trou|par passage|bogey|birdie|double/i.test(t)?'t':'g',L=TORT[hc][k];return`${s} <span class="vx vxt">${L[hashT(t+'·')%L.length]}</span>`}
+  if(/premiers trous/i.test(t))return`${s} <span class="vxl"><span class="vx vxt">Échauffe-toi avant la ronde : quelques lancers et quelques putts suffisent.</span></span>`;
+  if(hc==='eq'&&!/palier|stable|comme avant|rien de mieux|pas de progrès net/i.test(t)){const U=['Continue à jouer et à noter tes rondes : dans quelques semaines, le verdict sera clair.','Pas de conclusion trop vite : quelques rondes de plus diront si la tendance se confirme.'];return`${s} <span class="vxl"><span class="vx vxt">${U[hashT(t+'·')%U.length]}</span></span>`}
+  const k=/putt|Cercle/i.test(t)?'p':/trou\s*\d|ce trou|par passage|bogey|birdie|double/i.test(t)?'t':'g',L=TORT[hc][k];return`${s} <span class="vxl"><span class="vx vxt">${L[hashT(t+'·')%L.length]}</span></span>`}
 function V(t,lead){if(!t||typeof t!=='string')return t;if(TON==='normal')return Vt(t,t);const P=TON==='sergent'?VX.sergent[TONCRU?'cru':'junior']:VX[TON];if(!P)return t;
   let s=t;for(const [re,r] of P.sub)s=s.replace(re,r);
   /* une réplique seulement après une phrase complète (pas après « : », « ; » ou une puce), et seulement si la phrase a une humeur claire */
   const nu=s.replace(/<[^>]*>/g,'').trim(),hc=humeurC(t);if(/^•/.test(nu)||!/[.!?…]$/.test(nu)||hc==null)return s;
   /* une réplique qui parle de putt seulement si la phrase parle de putt */
   const h=hc,I=P[h].map((_,i)=>i).filter(i=>!/putt/i.test(P[h][i])||/putt/i.test(t)),n=I.length?I[hashT(t)%I.length]:hashT(t)%P[h].length,q=P[h][n],rec=VOIXREC[TON==='sergent'?(TONCRU?'cru':'junior'):TON];
-  const vx=`<span class="vx">${q}</span>`+(rec?`<button type="button" class="ecoute" data-voix="${rec}-${h}-${n+1}" aria-label="Écouter la réplique" aria-pressed="false">▶</button>`:'');
+  const vx=`<span class="vxl"><span class="vx">${q}</span>`+(rec?`<button type="button" class="ecoute" data-voix="${rec}-${h}-${n+1}" aria-label="Écouter la réplique" aria-pressed="false">▶</button>`:'')+'</span>';
   if(lead)return`${s} ${vx}`;
   return hashT(t)%3===0?`${s} ${vx}`:s}
 /* le mot du coach : une réplique d'ouverture, puis les lignes */
@@ -1215,12 +1219,12 @@ function objectifs(Ac,Ap){const L=[],pk=[];
   /* 3. putt : le palier suivant, d'ici 2 mois */
   if(Ap&&Ap.nS&&Ap.now){const c1=BUDP.affine(Ap.now.by,Ap.wBy||Ap.now.by,4,10,10)??pz(Ap.now.z.C1),c2=c2X(Ap.now,Ap);
     const pal=(v,P)=>P.find(x=>x>v);
-    if(c1!=null){const t=pal(c1+2,[60,70,75,80,85,90,95]);if(t)L.push(`<p><b>Cercle${NB}1 : objectif ${t}${NB}% d’ici 2 mois.</b><br>Aujourd’hui : ${c1}${NB}%. ${t-c1<=5?'Le palier est tout proche.':'C’est le palier suivant.'}</p>`),pk.push(`Cercle${NB}1 ${t}${NB}%`)}
-    if(c2!=null){const t=pal(c2+2,[25,30,40,50,60,70]);if(t)L.push(`<p><b>Cercle${NB}2 : objectif ${t}${NB}% d’ici 2 mois.</b><br>Aujourd’hui : ${c2}${NB}%.</p>`),pk.push(`Cercle${NB}2 ${t}${NB}%`)}}
+    if(c1!=null){const t=pal(c1+2,[60,70,75,80,85,90,95]);if(t)L.push(`<p><b>Cercle${NB}1 : objectif ${t}${NB}% d’ici 2 mois.</b><br>Aujourd’hui : ${c1}${NB}%. ${t-c1<=5?'Le palier est tout proche.':'C’est le palier suivant.'}</p>`),pk.push(`Cercle${NB}1${NB}: ${t}${NB}%`)}
+    if(c2!=null){const t=pal(c2+2,[25,30,40,50,60,70]);if(t)L.push(`<p><b>Cercle${NB}2 : objectif ${t}${NB}% d’ici 2 mois.</b><br>Aujourd’hui : ${c2}${NB}%.</p>`),pk.push(`Cercle${NB}2${NB}: ${t}${NB}%`)}}
   if(!L.length)return'';
-  return fold('obj','Tes objectifs',pk.join(' · ')+'.',L.join('')+`<p class="muted small">Ces objectifs viennent de tes propres résultats : des scores que tu as déjà réussis plusieurs fois. Les conseils, plus bas, disent comment y arriver.</p>`,false)}
+  return fold('obj','Tes objectifs',pk.map(x=>`<span class="nw">${x}</span>`).join(' · ')+'.',L.join('')+`<p class="muted small">Ces objectifs viennent de tes propres résultats : des scores que tu as déjà réussis plusieurs fois. Les conseils, plus bas, disent comment y arriver.</p>`,false)}
 /* groupe repliable : « Tes rondes », « Ton putt » ; ses tuiles sont elles-mêmes repliables */
-const consT=(k,L)=>L&&L.length?fold(k,'Conseils',L.map((c,i)=>`${i+1}. ${c.t.replace(/<[^>]+>/g,'')}`).join(' · '),advHTML(L),false):`<div class="card">${hd(k,'Conseils')}${advHTML(L||[])}</div>`;
+const consT=(k,L)=>L&&L.length?fold(k,'Conseils',L.map((c,i)=>`${i+1}. ${c.t.replace(/<[^>]+>/g,'')}`).join('<br>'),advHTML(L),false):`<div class="card">${hd(k,'Conseils')}${advHTML(L||[])}</div>`;
 function grp(k,t,peek,body,def,cl){const open=false;return`<details class="grp fold${cl?' grp-'+cl:''}" data-fold="${k}"${open?' open':''}><summary><h2>${t}</h2>${peek?`<p class="peek">${peek}</p>`:''}<span class="more"><span class="o1">Ouvrir</span><span class="o2">Replier</span></span></summary><div class="gbody">${body}</div></details>`}
 function fold(k,t,peek,body,def){const open=false;return`<details class="card lect fold" data-fold="${k}"${open?' open':''}><summary>${hd(k,t)}${peek?`<p class="peek">${peek}</p>`:''}<span class="more"><span class="o1">Voir le détail</span><span class="o2">Replier</span></span></summary><div class="fbody">${body}</div></details>`}
 function carnetHTML(A,nom,mix){
@@ -1309,7 +1313,7 @@ function mixHTML(P,C,S,Mall,mid){const per=C.per;
       it=SB?SB.map(x=>{const v=x.mR!=null?x.mR:x.mP;return`${scN(v)} au ${x.c.name}${x.mA!=null?` contre ${scN(x.mA)} ${x.q}`:''}`}):C.parc.slice(0,3).map(p=>{const v=per==='mois'?p.moy:(p.der!=null?p.der:p.moy),r=per==='mois'?p.avant:p.prem;return`${scN(v)} au ${p.c.name}${r!=null?` contre ${scN(r)} ${q}`:''}`}),
       gc=C.L&&C.L.glob&&C.L.glob.cat,dW=C.L&&C.L.dW!=null?C.L.dW:C.pcF&&C.L&&C.L.pc&&C.L.pc[0]&&C.L.pc[0].d!=null?C.L.pc[0].d:null,
       ic=SB?(gc==='up'?['up','▲']:gc==='dn'?['down','▼']:['flat','=']):dW==null||Math.abs(dW)<0.5?['flat','=']:dW<0?['up','▲']:['down','▼'];
-    B.push([...ic,`Rondes, en moyenne par rapport au par : ${it.join(' ; ')}.`])}
+    B.push([...ic,`Rondes, en moyenne : ${it.join(' ; ')}.`])}
   /* conseils réunis : un des rondes, un du putt, et ainsi de suite */
   const L=[],a=C.conseils||[],b=P.conseils||[];for(let i=0;i<4&&L.length<4;i++){if(a[i])L.push(a[i]);if(b[i]&&L.length<4)L.push(b[i])}
   const z=C.putt;const hors=(C.phys&&C.phys.hors||[]).filter(h=>h.reste<=15);
@@ -1606,6 +1610,7 @@ const pgPPh=o=>{const pc_=v=>Math.round(v)+'\u00a0%',per=pgMois(o.k0+'-15',o.k1+
 /* la vue complète */
 let PGN=0;
 /* Ma progression : après l'évolution, l'analyse habituelle (plan de jeu, trous, conseils…) porte sur toute la durée choisie */
+const C3M={per:'3m',ref:'avant',cmp:'3m',ext:'tout',f:'',t:'',cf:'',ct:''};
 function suiteHTML(){const E=BUDP.fenetre(CP,null);return`<div class="sec">Ton bilan ${esc(E.lblS||'sur la durée choisie')}</div>`}
 const pgEt=o=>o.reg?'en progrès, mais irrégulier':({up:'en progrès',dn:'en baisse','up?':'progrès à confirmer','dn?':'baisse à confirmer',eq:'stable',nd:'pas de changement net'})[o.sens],
   pgFl=o=>({up:'▲',dn:'▼','up?':'▲ ?','dn?':'▼ ?',eq:'=',nd:'–'})[o.sens];
@@ -1628,7 +1633,7 @@ function progHTML(D,k,pcF,S,avecR,avecP){const E=BUDP.fenetre(CP,null),av=[],mot
       if(o.tUp&&o.tUp.length)L2.push(`<b>Les trous qui progressent le plus</b><br>${o.tUp.map(t=>`trou ${t.t} : de ${parT(t.now-t.d)} à ${parT(t.now)} par passage (${coupsT(t.d)} de mieux)`).join('<br>')}`);
       if(o.tCost&&o.tCost.length)L2.push(`<b>À travailler aujourd’hui</b><br>${o.tCost.map(t=>`trou ${t.t} : ${parT(t.m)} en moyenne sur tes ${o.kCost} dernières rondes`).join('<br>')}`);
       if(o.tDn&&o.tDn.length)L2.push(`<b>Les trous qui te coûtent de plus en plus</b><br>${o.tDn.map(t=>`trou ${t.t} : de ${parT(t.now-t.d)} à ${parT(t.now)} par passage (${coupsT(t.d)} de plus)`).join('<br>')}`);
-      const peek=`${pgTp(o.reg?o.y0C:o.y0)} → ${pgTp(o.reg?o.y1C:o.y1)} · ${pgEt(o)}${o.rec&&!o.rec.peu?` · ${o.rec.mo} derniers mois : ${({up:'mieux','up?':'mieux ?',eq:'comme avant',nd:'rien de net','dn?':'moins bien ?',dn:'moins bien'})[o.rec.vr]}`:''}`;
+      const peek=`${pgTp(o.reg?o.y0C:o.y0)} → ${pgTp(o.reg?o.y1C:o.y1)} · ${pgEt(o)}${o.rec&&!o.rec.peu?`<br>${o.rec.mo} derniers mois : ${({up:'mieux','up?':'mieux ?',eq:'comme avant',nd:'rien de net','dn?':'moins bien ?',dn:'moins bien'})[o.rec.vr]}`:''}`;
       return fold2(esc(o.nom),peek,pgChart({pts:o.pts,avg:o.pts.map((p,i)=>({x:p.x,y:o.courbe[i]})).slice((o.n>=8?5:3)-1),tr:o.trC||[o.pts[0].x,o.y0,o.pts[o.pts.length-1].x,o.y1],tc:o.sens==='up'||o.sens==='dn'?'var(--rondes)':'var(--mute)',xmin:0,xmax:o.pts[o.pts.length-1].x,
         xt:pgMoisX(o.d0,o.from,o.to),fy:v=>v===0?'par':(v>0?'+':'−')+fr(Math.abs(v)),par:true,lp:'une ronde',la:`moyenne sur ${o.n>=8?5:3} rondes`,lt:(o.trC?'tendance sans les rondes ratées':'tendance')+(o.sens==='up'||o.sens==='dn'?'':', pas nette'),
         sens:'Score par rapport au par : plus bas, c’est mieux. Quand tu progresses, la courbe descend.',lab:`Tes scores ${pgAuL(o.nom)}, de ${pgTp(o.y0)} à ${pgTp(o.y1)} selon la tendance`})+L2.map(t=>`<p>${t}</p>`).join(''))}).join('');
@@ -1637,7 +1642,7 @@ function progHTML(D,k,pcF,S,avecR,avecP){const E=BUDP.fenetre(CP,null),av=[],mot
     if(!P||!P.mois){if(!avecR)h+=`<div class="card"><p class="empty">Aucune séance de putt ${esc(E.lblS)} : pas de progression à suivre.</p></div>`}
     else{const Z=[P.c1,P.c2];for(const o of Z){if(o.niv==='rare')av.push(`${o.lab} : seulement ${nb(o.n,'mois','mois')} avec assez de putts, trop peu pour l’analyser.`);else if(o.niv==='faible')av.push(`${o.lab} : seulement ${nb(o.n,'mois','mois')} avec assez de putts, la tendance est moins fiable.`)}
       const B=Z.filter(o=>o.sens);for(const o of B){mot.push(pgPPh(o));const cs=pgPCas(o);if(cs)mot.push(cs)}
-      const T=B.map(o=>fold2(o.lab,`${Math.round(o.y0)}\u00a0% → ${Math.round(o.y1)}\u00a0% · ${pgEt(o)}${o.rec&&!o.rec.peu?` · ${o.rec.mo} derniers mois : ${({up:'mieux',eq:'comme avant',nd:'rien de net',dn:'moins bien'})[o.rec.vr]}`:''}`,pgChart({pts:o.courbe.map((v,i)=>({x:o.X[i],y:v})),avg:o.courbe.map((v,i)=>({x:o.X[i],y:v})),tr:[o.X[0],o.y0,o.X[o.X.length-1],o.y1],xmin:o.X[0],xmax:o.X[o.X.length-1],
+      const T=B.map(o=>fold2(o.lab,`${Math.round(o.y0)}\u00a0% → ${Math.round(o.y1)}\u00a0% · ${pgEt(o)}${o.rec&&!o.rec.peu?`<br>${o.rec.mo} derniers mois : ${({up:'mieux',eq:'comme avant',nd:'rien de net',dn:'moins bien'})[o.rec.vr]}`:''}`,pgChart({pts:o.courbe.map((v,i)=>({x:o.X[i],y:v})),avg:o.courbe.map((v,i)=>({x:o.X[i],y:v})),tr:[o.X[0],o.y0,o.X[o.X.length-1],o.y1],xmin:o.X[0],xmax:o.X[o.X.length-1],
         xt:o.ks.map((k,i)=>[i,MC[+k.slice(5,7)-1]]).filter(([i])=>i>=o.X[0]&&i<=o.X[o.X.length-1]).filter((_,i,a)=>i%Math.ceil(a.length/6)===0),fy:v=>fr(v)+'\u00a0%',lp:'réussite affinée d’un mois',la:'',lt:o.sens==='up'||o.sens==='dn'?'tendance':'tendance, pas nette',tc:o.sens==='up'||o.sens==='dn'?'var(--ink)':'var(--mute)',
         sens:'Réussite affinée : plus haut, c’est mieux.',lab:`Ta réussite affinée au ${o.lab}, de ${Math.round(o.y0)} % à ${Math.round(o.y1)} % selon la tendance`})+`<p>${V(pgPPh(o))}</p>${pgPCas(o)?`<p>${V(pgPCas(o))}</p>`:''}${o.rec?`<p>${pgPRec(o)}</p>`:''}<p class="muted small">Réussite affinée de chaque mois : chaque distance compte selon ta répartition habituelle. ${nb(o.n,'mois','mois')} avec assez de putts, ${fr(o.nP)} putts en tout.</p>`)).join('');
       if(T)h+=B.length===1?`<div class="gsolo grp-p">${T.replace(/<h2>([^<]*)<\/h2>/,'<h2>L’évolution de ton putt · $1</h2>')}</div>`:grp('gprogp','L’évolution de ton putt',B.map(o=>`${o.lab} : ${pgEt(o)}`).join(' · '),T,false,'p')}}
@@ -1783,6 +1788,9 @@ function ongletiser(){if(ESS)return;const A=document.getElementById('app');if(!A
       const hd=d.querySelector(':scope>summary>.hd'),fb=d.querySelector(':scope>.fbody');if(!hd||!fb)return;
       const c=document.createElement('div');c.className=[...d.classList].filter(x=>x!=='fold').join(' ')+' ouv';if(d.dataset.oc)c.dataset.oc=d.dataset.oc;c.appendChild(hd);while(fb.firstChild)c.appendChild(fb.firstChild);d.replaceWith(c)});
     if(o==='regl')sec.querySelectorAll(':scope>details.regl').forEach(d=>d.open=true);
+    /* le mot : d'abord tout ce qui parle des rondes, puis, après un trait, tout ce qui parle du putt */
+    if(o==='mot')sec.querySelectorAll('.card.mot').forEach(m=>{const P=[...m.querySelectorAll(':scope>p')].filter(x=>!x.querySelector(':scope>.vx:only-child')),pt=x=>/putt|Cercle/i.test(x.textContent),Pu=P.filter(pt),Ro=P.filter(x=>!pt(x));
+      if(!Pu.length||!Ro.length)return;const anc=m.querySelector(':scope>.lire');[...Ro,...Pu].forEach(x=>anc?m.insertBefore(x,anc):m.appendChild(x));Pu[0].classList.add('msep')});
     A.appendChild(sec)}
   let nav=document.getElementById('ongNav');
   if(!nav){nav=document.createElement('nav');nav.id='ongNav';nav.setAttribute('aria-label','Parties du coach');document.body.appendChild(nav);document.body.classList.add('avecong')}
@@ -1812,7 +1820,7 @@ function render(){
     <div style="margin-top:10px">${BUDP.ctl(CP,{prog:true})}</div></details>`;
   if(SRC!=='carnet')h+=`<div class="who"><label for="who">Joueur de Putt Training</label><select id="who">${PL.map(p=>`<option value="${esc(p.id)}" ${p.id===WHO?'selected':''}>${esc(p.name)}</option>`).join('')||'<option>Moi</option>'}</select></div>`;
   if(SRC==='putt'&&!PROG&&PE==='mois'&&analyse(S).vide){const Ap=analyse(S);h+=avertHTML(avertPutt(Ap,PE))+`<div class="card"><p class="empty">Pas de bilan du putt sur ${esc(Ap.W.lblS)} : aucune séance.</p></div>`}
-  else if(SRC==='putt'){const Ap=PE==='mois'?analyse(S):analyseDebut(S);CR=Ap.R||null;IA={kind:'putt',per:PE,Ap};const lpz=puttLect({putt:puttZ(pp),L:{}});const mp=motPutt(Ap,PE);h+=(PROG?progHTML(null,null,null,S,false,true)+suiteHTML():avertHTML(avertPutt(Ap,PE))+motHTML(mp))+objectifs(null,Ap)+(Ap.nS?grp('gputt',puttTitre(Ap,PE),mp[1]||'',(lpz.length?`<div class="card lect">${hd('lputt','Ton putting')}${lpz.map(t=>t.startsWith('• ')?`<p class="li">${t}</p>`:`<p>${t}</p>`).join('')}</div>`:'')+(PE==='mois'?bilanHTML(Ap,nom,true):bilanDebutHTML(Ap,nom,true)),true,'p')+consT('conseils',Ap.conseils||[]):(PE==='mois'?bilanHTML(Ap,nom):bilanDebutHTML(Ap,nom)))+(Ap.nS?iaHTML():'')}
+  else if(SRC==='putt'){const PGh=PROG?progHTML(null,null,null,S,false,true):null,CP0=CP;if(PROG)CP=C3M;const Ap=PE==='mois'?analyse(S):analyseDebut(S);CR=Ap.R||null;IA={kind:'putt',per:PE,Ap};const lpz=puttLect({putt:puttZ(pp),L:{}});const mp=motPutt(Ap,PE);h+=(PROG?PGh+suiteHTML():avertHTML(avertPutt(Ap,PE))+motHTML(mp))+objectifs(null,Ap)+(Ap.nS?grp('gputt',puttTitre(Ap,PE),mp[1]||'',(lpz.length?`<div class="card lect">${hd('lputt','Ton putting')}${lpz.map(t=>t.startsWith('• ')?`<p class="li">${t}</p>`:`<p>${t}</p>`).join('')}</div>`:'')+(PE==='mois'?bilanHTML(Ap,nom,true):bilanDebutHTML(Ap,nom,true)),true,'p')+consT('conseils',Ap.conseils||[]):(PE==='mois'?bilanHTML(Ap,nom):bilanDebutHTML(Ap,nom)))+(Ap.nS?iaHTML():'');CP=CP0}
   else h+=`<div id="carnet"><div class="card"><p class="empty">Chargement des rondes…</p></div></div>`;
   h+=`<p class="muted small">À savoir : le carnet note le score de chaque trou, pas tes putts. Le coach suit donc d’un côté tes séances de Putt Training, de l’autre tes rondes, sans connaître les putts joués en ronde : la pression de la partie n’entre pas dans tes stats de putt.</p>`;
   app.innerHTML=h;if(SRC==='putt')plier(app,false);
@@ -1892,8 +1900,8 @@ function renderCarnet(pp,S,PE){PE=PE||'mois';const box=document.getElementById('
   const prof={...(profils()[k]||{})};prof.dep=prof.dep||depDe(k);const PROG=CP.per==='prog';
   const cs=[...new Map(D.parts.filter(x=>x.k===k).map(x=>[x.c.id,x.c])).values()];let pcF=BUD.read('coach-pc','');if(pcF&&!cs.some(c=>c.id===pcF))pcF='';
   const pcH=cs.length>1?`<div class="pcs"><p class="q">Quel parcours ?</p><div class="chips" role="group" aria-label="Parcours">${chip('pc','','Tous les parcours',!pcF)}${cs.map(c=>chip('pc',esc(c.id),esc(c.name),pcF===c.id)).join('')}</div></div>`:'';
-  box.innerHTML=`<div class="who"><label for="whoC">Joueur du carnet</label><select id="whoC"${fige?' disabled':''}>${J0.map(j=>`<option value="${esc(j.k)}" ${j.k===k?'selected':''}>${esc(j.name)} · ${nb(j.n,'ronde')} en tout</option>`).join('')}</select>${fige?'<p class="muted small" style="margin:4px 0 0">Avec « Les deux », c’est le joueur relié à tes séances de putt. Pour voir le bilan d’un autre joueur, choisis « Mes rondes ».</p>':''}</div>`+pcH+(()=>{const PG=PROG?progHTML(D,k,pcF,SRC==='mix'?S:null,true,SRC==='mix'):null;const ppk=ptDe(k)||(pp&&pp.carnet&&normN(pp.carnet.name)===k?pp:null);prof.ptLie=!!ppk;prof.aucunLien=!Object.values((BUD.get('putt')||{}).players||{}).some(p=>p.carnet);const Ac=analyseCarnet(D,k,prof,SRC==='mix'?puttZ(ppk):null,PE,pcF);if(SRC==='mix'){const Ap0=PE==='mois'?analyse(S||[]):analyseDebut(S||[]),Ap=Ap0.vide?analyse([]):Ap0;IA={kind:'mix',per:PE,Ap,Ac};const nomP=(pp||{}).name||'Moi',mid=carnetHTML(Ac,nom,true)+(()=>{if(!Ap.nS)return'';const c0=CR;CR=Ap.R||null;const mp=motPutt(Ap,PE),x=grp('gputt-m',puttTitre(Ap,PE),mp[1]||'',PE==='mois'?bilanHTML(Ap,nomP,true):bilanDebutHTML(Ap,nomP,true),false,'p');CR=c0;return x})();
-    return demandeHTML(k,prof)+(PG!=null?PG+suiteHTML():avertHTML([...avertCarnet(Ac),...avertPutt(Ap0,PE)])+motHTML(motMix(Ap,Ac,PE)))+objectifs(Ac,Ap)+mixHTML(Ap,Ac,S||[],D.parts.filter(x=>x.k===k),mid)+iaHTML()+reperesHTML(k,prof,J0)}IA={kind:'carnet',per:PE,Ac};return demandeHTML(k,prof)+(PG!=null?PG+suiteHTML():avertHTML(avertCarnet(Ac))+motHTML(motCarnet(Ac)))+(Ac.n?objectifs(Ac,null):'')+carnetHTML(Ac,nom)+(Ac.n?iaHTML():'')+reperesHTML(k,prof,J0)})();
+  box.innerHTML=`<div class="who"><label for="whoC">Joueur du carnet</label><select id="whoC"${fige?' disabled':''}>${J0.map(j=>`<option value="${esc(j.k)}" ${j.k===k?'selected':''}>${esc(j.name)} · ${nb(j.n,'ronde')} en tout</option>`).join('')}</select>${fige?'<p class="muted small" style="margin:4px 0 0">Avec « Les deux », c’est le joueur relié à tes séances de putt. Pour voir le bilan d’un autre joueur, choisis « Mes rondes ».</p>':''}</div>`+pcH+(()=>{const PG=PROG?progHTML(D,k,pcF,SRC==='mix'?S:null,true,SRC==='mix'):null;const CP0=CP;if(PROG)CP=C3M;try{const ppk=ptDe(k)||(pp&&pp.carnet&&normN(pp.carnet.name)===k?pp:null);prof.ptLie=!!ppk;prof.aucunLien=!Object.values((BUD.get('putt')||{}).players||{}).some(p=>p.carnet);const Ac=analyseCarnet(D,k,prof,SRC==='mix'?puttZ(ppk):null,PE,pcF);if(SRC==='mix'){const Ap0=PE==='mois'?analyse(S||[]):analyseDebut(S||[]),Ap=Ap0.vide?analyse([]):Ap0;IA={kind:'mix',per:PE,Ap,Ac};const nomP=(pp||{}).name||'Moi',mid=carnetHTML(Ac,nom,true)+(()=>{if(!Ap.nS)return'';const c0=CR;CR=Ap.R||null;const mp=motPutt(Ap,PE),x=grp('gputt-m',puttTitre(Ap,PE),mp[1]||'',PE==='mois'?bilanHTML(Ap,nomP,true):bilanDebutHTML(Ap,nomP,true),false,'p');CR=c0;return x})();
+    return demandeHTML(k,prof)+(PG!=null?PG+suiteHTML():avertHTML([...avertCarnet(Ac),...avertPutt(Ap0,PE)])+motHTML(motMix(Ap,Ac,PE)))+objectifs(Ac,Ap)+mixHTML(Ap,Ac,S||[],D.parts.filter(x=>x.k===k),mid)+iaHTML()+reperesHTML(k,prof,J0)}IA={kind:'carnet',per:PE,Ac};return demandeHTML(k,prof)+(PG!=null?PG+suiteHTML():avertHTML(avertCarnet(Ac))+motHTML(motCarnet(Ac)))+(Ac.n?objectifs(Ac,null):'')+carnetHTML(Ac,nom)+(Ac.n?iaHTML():'')+reperesHTML(k,prof,J0)}finally{CP=CP0}})();
   if(SRC==='mix')plier(box,true);
   lierForms(box,k,()=>renderCarnet(pp,S));
   document.getElementById('whoC').onchange=e=>{BUD.write('coach-carnet',e.target.value);renderCarnet(pp,S)};
