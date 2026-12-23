@@ -94,6 +94,7 @@ h2 .ibtn{margin-left:8px;vertical-align:3px}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chips button{min-height:40px;padding:6px 12px;border-radius:99px;font-size:14px}
 .chips button[aria-pressed=true]{background:var(--putt);border-color:var(--putt);color:#fff}
+button.ghost[data-suivi][aria-pressed=true]{background:var(--putt);border-color:var(--putt);color:#fff}
 .zgrid{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
 .zgrid button{grid-column:span 2;min-height:56px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);border-radius:12px;padding:6px 4px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15;font:inherit}
 .zgrid button.combo{grid-column:span 3}
@@ -1202,8 +1203,8 @@ function vSeances(){
     <div class="row" style="justify-content:flex-end;margin-top:10px"><button class="ghost" data-del="${s.id}">Supprimer cette partie</button></div></div></details>`,true)}`;
   return`<h2>Séances · ${esc(pname(who()))}</h2>${list}
   <div class="panel" style="margin-top:18px"><h3>Joueurs de ce téléphone</h3><p class="muted small" style="margin:-4px 0 8px">Chaque joueur a ses propres séances, stats et plan. On change de joueur avec le menu en haut de l’écran.</p>
-    ${P.map(p=>`<div class="row" style="padding:8px 0;border-bottom:1px solid var(--line)"><input type="text" value="${esc(p.name)}" data-ren="${p.id}" aria-label="Prénom" style="flex:1 1 150px"><span class="muted small">${cnt[p.id]||0} partie${(cnt[p.id]||0)>1?'s':''}${p.id===ME?'<br><b>joueur principal</b>':''}</span>${p.id===ME?'':`${cnt[p.id]?`<button class="ghost" data-send="${p.id}">Envoyer ses séances</button>`:''}<button class="ghost" data-swap="${p.id}">C’est moi</button><button class="ghost" data-rmp="${p.id}">Retirer</button>`}</div>`).join('')}
-    ${P.length>1?`<p class="muted small" style="margin:10px 0 0">« Envoyer ses séances » crée un fichier à transmettre au joueur. Sur son appareil, il le restaure dans BUD Central Park → Mes données : ses séances se rangent sous son nom.</p>`:''}
+    ${P.map(p=>`<div class="row" style="padding:8px 0;border-bottom:1px solid var(--line)"><input type="text" value="${esc(p.name)}" data-ren="${p.id}" aria-label="Prénom" style="flex:1 1 150px"><span class="muted small">${cnt[p.id]||0} partie${(cnt[p.id]||0)>1?'s':''}${p.id===ME?'<br><b>joueur principal</b>':''}</span>${p.id===ME?'':`<button class="ghost" data-suivi="${p.id}" aria-pressed="${!!p.suivi}">${p.suivi?'Suivi par le coach':'Invité'}</button>${cnt[p.id]?`<button class="ghost" data-send="${p.id}">Envoyer ses séances</button>`:''}<button class="ghost" data-swap="${p.id}">C’est moi</button><button class="ghost" data-rmp="${p.id}">Retirer</button>`}</div>`).join('')}
+    ${P.length>1?`<p class="muted small" style="margin:10px 0 0">« Invité » : un joueur de passage, ses parties restent ici mais le coach ne le suit pas. Touche le bouton pour passer à « Suivi par le coach » : le coach pourra alors faire son bilan.</p><p class="muted small" style="margin:6px 0 0">« Envoyer ses séances » crée un fichier à transmettre au joueur. Sur son appareil, il le restaure dans BUD Central Park → Mes données : ses séances se rangent sous son nom.</p>`:''}
     <div class="row" style="margin-top:10px"><input type="text" id="padd" placeholder="Nouveau joueur" style="flex:1 1 150px"><button id="paddb">Ajouter</button></div></div>`;
 }
 /* détail d'une séance : le même récapitulatif qu'à la fin de la partie */
@@ -1222,6 +1223,7 @@ function bindSeances(){
     if(!await ask(`${g.name} devient le joueur principal de cet appareil, avec ses séances. ${m.name} devient un joueur invité, avec les siennes.`,{ok:'Changer',no:'Annuler'}))return;
     const now=new Date().toISOString();for(const x of Object.values(st.sessions)){if(x.pid===ME)x.pid=id;else if(x.pid===id)x.pid=ME}
     st.players[ME]={...g,_maj:now};st.players[id]={...m,_maj:now};save(st);WHO=ME;BUD.write('putt-joueur',ME);toast(g.name+' est maintenant le joueur principal');render()});
+  document.querySelectorAll('[data-suivi]').forEach(b=>b.onclick=()=>{const s=load(),pl=s.players[b.dataset.suivi];if(!pl)return;pl.suivi=!pl.suivi;pl._maj=new Date().toISOString();save(s);toast(pl.suivi?pl.name+' est suivi par le coach':pl.name+' est un invité');render()});
   document.querySelectorAll('[data-send]').forEach(b=>b.onclick=async()=>{const id=b.dataset.send,st=load(),pl=st.players[id];if(!pl)return;
     const ses={};for(const [k,x] of Object.entries(st.sessions))if(x.pid===id)ses[k]=x;
     const n=Object.keys(ses).length,env=BUD.backup(['putt']).apps.putt||{schema:1};
