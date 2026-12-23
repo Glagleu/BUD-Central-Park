@@ -46,6 +46,7 @@ main{padding-block:26px 56px;padding-left:max(16px,env(safe-area-inset-left,0px)
 #grid .tile:not(.soon){border-left:6px solid var(--accent)}
 a.tile:hover{border-color:var(--accent)}
 a.tile:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--tiger);outline-offset:3px}
+.tag.pastille{background:#0f8a83;color:#fff}
 .tag{align-self:flex-start;font-size:13px;font-weight:600;border-radius:999px;padding:3px 11px;background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--tagink,var(--ink))}
 .tile h2{font-size:26px}
 .tile p{margin:0;color:var(--mute)}
@@ -262,8 +263,29 @@ function renderTiles(){
       ${m.ready?'<div class="go solo"><span>Ouvrir →</span></div>':`<div class="go"><span>${esc(m.cta)}</span><span>En préparation</span></div>`}`;
     g.appendChild(t);
   }
-  eqTiles();
+  eqTiles();pastilles();
 }
+/* pastille « Nouveau » sur les tuiles Coach et L'essentiel : une ronde ou une séance de putt d'aujourd'hui ou d'hier
+   que le coach n'a pas encore commentée (même repère que le coach : « point-vu ») */
+let PCARNET=null;
+async function pastilles(){const nN=n=>String(n||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\s+/g,' ').trim();
+  const k=BUD.read('coach-carnet',null);if(!k&&!/[?&]demo\b/.test(location.search))return;const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+  const auj=ymd(new Date()),hier=ymd(new Date(Date.now()-864e5)),vu=BUD.read('point-vu',{})||{},quand=d=>d===auj?'d’aujourd’hui':'d’hier',neuf=[];
+  if(PCARNET===null){try{PCARNET=await BUD.published('data/carnet.json')}catch(_){PCARNET=false}}
+  /* la dernière ronde du joueur, toutes sources confondues */
+  let best=null;for(const src of [PCARNET,BUD.get('carnet-club'),BUD.get('carnet')]){if(!src)continue;const P=new Map((src.players||[]).map(p=>[p.id,p])),C=new Map((src.courses||[]).map(c=>[c.id,c]));
+    for(const r of src.rounds||[]){if(r.deleted||!r.date||r.date<hier)continue;const c=C.get(r.courseId)||(PCARNET&&(PCARNET.courses||[]).find(x=>x.id===r.courseId));if(!c||!c.holes)continue;const n=c.holes.length;
+      for(const e of r.entries||[]){const p=P.get(e.playerId);if(!p||nN(p.name)!==k||e.active===false)continue;const sc=(e.scores||[]).slice(0,n);if(sc.length<n||!sc.every(v=>Number.isFinite(v)&&v>0))continue;
+        const t=r.date+(r.time||'');if(!best||t>best.t)best={t,date:r.date,sig:r.date+'|'+r.courseId+'|'+sc.join(',')}}}}
+  if(best&&vu.r!==best.sig)neuf.push('ta ronde '+quand(best.date));
+  /* la dernière séance de putt du joueur relié */
+  const st=BUD.get('putt')||{},pl=Object.entries(st.players||{}).find(([id,p])=>p.carnet&&nN(p.carnet.name)===k)||Object.entries(st.players||{}).find(([id,p])=>nN(p.name)===k);
+  if(pl){const S=Object.values(st.sessions||{}).filter(s=>(s.pid||'p-moi')===pl[0]&&s.date);if(S.length){const d=S.reduce((a,s)=>s.date>a?s.date:a,'');const sig=d+'|'+S.filter(s=>s.date===d).length;if(d>=hier&&vu.p!==sig)neuf.push('ton entraînement '+quand(d))}}
+  if(/[?&]demo\b/.test(location.search))neuf.splice(0,neuf.length,'ta ronde d’aujourd’hui','ton entraînement d’aujourd’hui');
+  document.querySelectorAll('.pastille').forEach(x=>x.remove());if(!neuf.length)return;
+  const txt='Nouveau : '+neuf.join(' et ');
+  for(const a of document.querySelectorAll('#grid a.tile[href="coach/"], #grid a.tile[href="coach/?vue=essentiel"]')){const top=a.querySelector('.tag');if(top)top.insertAdjacentHTML('afterend',`<span class="tag pastille">${esc(txt)}</span>`)}
+  eqTiles()}
 /* toutes les tuiles des rubriques ont la même hauteur (celle de la plus haute) */
 function eqTiles(){const T=[...document.querySelectorAll('#grid .tile:not(.soon)')];T.forEach(t=>t.style.minHeight='');
   /* dernière tuile seule sur sa ligne : elle prend toute la largeur, sans trou à côté */
