@@ -339,7 +339,7 @@ const INFO={
 function info(k,from){const [t,L]=INFO[k],ov=document.createElement('div');ov.className='ov';
   ov.innerHTML=`<div class="dlg" role="dialog" aria-modal="true" aria-labelledby="iT" tabindex="-1"><h2 id="iT">${t}</h2><ul>${L.map(x=>`<li>${x}</li>`).join('')}</ul><div class="row"><button class="btn" data-x>J’ai compris</button></div></div>`;
   const end=()=>{ov.remove();removeEventListener('keydown',kd);from&&from.focus({preventScroll:true})},kd=e=>{if(e.key==='Escape')end()};addEventListener('keydown',kd);
-  ov.onclick=e=>{if(e.target===ov||e.target.closest('[data-x]'))end()};document.body.appendChild(ov);ov.querySelector('.dlg').focus()}
+  ov.onclick=e=>{if(e.target===ov||e.target.closest('[data-x]'))end()};document.body.appendChild(ov);femiser(ov);ov.querySelector('.dlg').focus()}
 const hd=(k,t)=>`<div class="hd"><h2>${t}</h2><button type="button" class="ib" data-i="${k}" aria-label="Explications : ${esc(t)}">i</button></div>`;
 const kv=(l,v)=>`<div class="kv"><span>${l}</span><b>${v}</b></div>`;
 const pct=(m,n)=>n?pc(m,n)+NB+'%':'–';
@@ -1469,7 +1469,7 @@ const avQ=()=>CR?CR.qu:'qu’avant',avA=()=>CR?CR.en:'avant',av30=()=>CR?CR.en:'
 const dans=(d,X)=>!!X&&d>=X.from&&d<=X.to;
 /* ---------- page ---------- */
 let WHO=BUD.read('coach-joueur','p-moi');
-let SRC=BUD.read('coach-src','carnet'),SRCCLIC=false;
+let SRC=BUD.read('coach-src','carnet'),SRCCLIC=false,SANSP=false,SRCR=null,MOIK=null;
 const chip=(g,v,t,on)=>`<button type="button" class="chip${on?' on':''}" data-g="${g}" data-v="${v}" aria-pressed="${on}">${t}</button>`;
 /* ---------- Ma progression : la tendance de tes résultats sur toute une durée (au lieu de deux périodes comparées) ----------
    Rondes : pour chaque parcours (jamais mélangés), une droite de tendance sur l'écart au par, rondes dans l'ordre.
@@ -1723,7 +1723,7 @@ function renderEss(){const st=BUD.get('putt')||{},PL=Object.entries(st.players||
     if(pk)h+=essBloc('essO','Ton prochain objectif','',[`<b>${pk}</b>`],'../coach/','Tes objectifs dans le coach','r')}
   h+=essTournoi(nomC);
   h+=`<p class="muted small">Pour tout le détail, les pages complètes restent là : chaque bloc y mène.</p>`;
-  app.innerHTML=h;lierEss();pointVu(app)}
+  app.innerHTML=h;SEXJ=sexeDe(k);femiser(app);lierEss();pointVu(app)}
 function lierEss(){const w=document.getElementById('whoE');if(w)w.onchange=e=>{if(!e.target.value)return;BUD.write('coach-carnet',e.target.value);renderEss()};
   const t=document.getElementById('essT');if(t)t.onchange=e=>{if(!e.target.value)return;BUD.write('ess-tournoi',e.target.value);renderEss()};
   app.querySelectorAll('[data-i]').forEach(b=>b.onclick=e=>{e.preventDefault();e.stopPropagation();info(b.dataset.i,b)})}
@@ -1830,8 +1830,24 @@ INFO.point=['Le point du coach',['Ce que le coach pense de ta dernière ronde ou
 const pointNeuf=P=>P&&VU0[P.t]!==P.sig&&P.date>=BUDP.plus(today(),-1);
 function pointsHTML(){const k=(document.getElementById('whoC')||{}).value||BUD.read('coach-carnet',null),Q=[];
   if(SRC!=='putt'&&k&&PUBOK){try{Q.push(pointRonde(carnetData(PUBD),k))}catch(e){}}
-  if(SRC!=='carnet'){let S_=PTS_S;if(SRC==='mix'&&k){const q=ptDe(k);if(q)S_=Object.values((BUD.get('putt')||{}).sessions||{}).filter(s=>(s.pid||'p-moi')===q.id)}try{Q.push(pointPutt(S_))}catch(e){}}
+  if(SRC!=='carnet'){let S_=PTS_S;if(SRC==='mix'&&k){const q=ptDe(k);S_=q?Object.values((BUD.get('putt')||{}).sessions||{}).filter(s=>(s.pid||'p-moi')===q.id):SANSP?[]:S_}try{Q.push(pointPutt(S_))}catch(e){}}
   return Q.filter(Boolean).sort((a,b)=>b.date.localeCompare(a.date)).map(pointCarte).join('')}
+
+/* ---------- Joueur ou joueuse : le coach accorde ses phrases ----------
+   Deviné d'après le prénom quand il est clair ; sinon le coach le demande, avec le départ et les drives. */
+const PRF=new Set('marie zoe evelyne sylvie sophie anne claire julie laura lea emma chloe sarah nathalie isabelle catherine christine valerie sandrine celine aurelie emilie elodie melanie pauline lucie manon ines jade louise alice lina agathe margaux juliette helene martine monique francoise brigitte veronique patricia laurence caroline virginie stephanie delphine karine audrey marion charlotte mathilde clara eva anna nina lola rose gaelle magali muriel corinne fabienne agnes beatrice cecile odile josiane ginette solene maelle oceane morgane justine amandine coralie estelle laetitia myriam nadia sabrina vanessa severine annie danielle josette mireille marine maeva flora elise noemie romane ambre jeanne marion lise lisa elsa alicia mylene nadine colette yvette odette simone paulette jacqueline michele denise suzanne'.split(' '));
+const PRM=new Set('gael nicolas denis francis olivier pierre paul jean jacques michel philippe alain patrick christophe laurent thierry eric david frederic stephane sebastien julien thomas antoine maxime alexandre guillaume romain vincent benoit bruno didier gilles herve yves marc luc mathieu matthieu hugo lucas louis gabriel arthur jules leo adam raphael nathan tom theo enzo noah ethan clement quentin kevin florian adrien damien jerome cedric fabrice franck ludovic mickael sylvain yann yannick xavier arnaud bernard gerard rene roger andre daniel serge robert georges henri joel pascal regis remi simon victor axel baptiste benjamin bastien cyril gregory jeremy jonathan loic lionel marcel nico seb fred gaetan tristan valentin vivien william jordan killian mael titouan francois emmanuel jean-pierre jean-luc jean-marc jean-claude'.split(' '));
+const devineSexe=nom=>{const t=normN(nom||'').split(/[\s.]+/).filter(Boolean),f=t[0]==='dr'||t[0]==='doc'?null:t[0];return!f?null:PRF.has(f)?'f':PRM.has(f)?'m':null};
+const sexeDe=k=>{const P=profils()[k]||{};if(P.sexe)return P.sexe;let nm=k;try{const j=carnetData(PUBD).joueurs.find(j=>j.k===k);if(j)nm=j.name}catch(e){}return devineSexe(nm)};
+/* les accords au féminin, dans tout ce que le coach dit au joueur */
+const FEMR=[[/tu es un joueur régulier/g,'tu es une joueuse régulière'],[/\b([Tt]u es|plus tu es|[Cc]alme et|[Ss]ois|deviens) régulier\b/g,'$1 régulière'],[/\b([Tt]u es) sûr de toi/g,'$1 sûre de toi'],
+  [/t’es trop fort\b/g,'t’es trop forte'],[/[Tt]u es parfait comme tu es/g,m=>m.replace('parfait','parfaite')],[/[Tt]u es constant\b/g,m=>m+'e'],[/t’es scotché(?![\wÀ-ÿ])/g,'t’es scotchée'],
+  [/t’es (peu |bien )?entraîné(?![\wÀ-ÿ])/g,(m,a)=>'t’es '+(a||'')+'entraînée'],[/t’es un peu craqué(?![\wÀ-ÿ])/g,'t’es un peu craquée'],[/t’es bien repris\b/g,'t’es bien reprise'],[/\bBien parti,/g,'Bien partie,'],
+  [/\bfrère\b/g,'ma sœur'],[/\bmoussaillon\b/g,'moussaillonne'],[/\bLE JOUEUR\b/g,'LA JOUEUSE'],[/\bLe joueur gère\b/g,'La joueuse gère'],[/\ble joueur est toujours dans le match/g,'la joueuse est toujours dans le match'],
+  [/\bSi le joueur trouve\b/g,'Si la joueuse trouve'],[/ne font pas un champion\b/g,'ne font pas une championne'],[/\btu es exempt\b/g,'tu es exempte'],[/\btu es noté absent\b/g,'tu es notée absente']];
+let SEXJ=null;
+function femiser(root){if(SEXJ!=='f'||!root)return;const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentElement&&n.parentElement.closest('select,option,script,style,input,textarea')?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});
+  const T=[];while(w.nextNode())T.push(w.currentNode);for(const n of T){let v=n.nodeValue,o=v;for(const [re,r] of FEMR)v=v.replace(re,r);if(v!==o)n.nodeValue=v}}
 
 /* ---------- les onglets du bas : Le mot · Rondes · Putt · Plan · Réglages ----------
    Les tuiles restent les mêmes ; elles sont seulement rangées par onglet, sans groupe à déplier. */
@@ -1880,11 +1896,13 @@ function ongletiser(){if(ESS)return;const A=document.getElementById('app');if(!A
   {const ask=top.querySelector('.card.ask'),P=[...top.querySelectorAll(':scope>.pcs')];if(ask&&P.length){ask.querySelectorAll('.pcs').forEach(x=>x.remove());const pc=P.pop();P.forEach(x=>x.remove());pc.style.marginTop='12px';ask.appendChild(pc);
     const on=pc.querySelector('[data-g=pc].on'),pk=ask.querySelector(':scope>summary .peek');if(pk){if(pk.dataset.base==null)pk.dataset.base=pk.textContent;pk.textContent=pk.dataset.base+(on&&on.dataset.v?' · '+on.textContent.trim():'')}}}
   /* le formulaire « Le coach a besoin de toi » fait double emploi avec Réglages : une ligne dans « Le mot » y mène */
-  if(S.rep.length){const q=document.createElement('p');q.className='oreq';q.dataset.oc='1';q.innerHTML='<b>Le coach a besoin de toi</b> : dis-lui ton départ et la longueur de tes drives. <button type="button" class="lk" data-og="regl">Dans Réglages ›</button>';S.mot.unshift(q)}
+  if(S.rep.length){const q=document.createElement('p');q.className='oreq';q.dataset.oc='1';{const kk=(document.getElementById('whoC')||{}).value||BUD.read('coach-carnet',null),autre=kk&&MOIK&&kk!==MOIK,nom=(()=>{try{return(carnetData(PUBD).joueurs.find(j=>j.k===kk)||{}).name||''}catch(e){return''}})(),P_=profils()[kk]||{},manqueS=!sexeDe(kk),manqueD=!P_.db;
+    const quoi=[manqueD?(autre?'son départ et la longueur de ses drives':'ton départ et la longueur de tes drives'):'',manqueS?(autre?'s’il faut parler de '+esc(nom.split(' ')[0]||'ce joueur')+' au masculin ou au féminin':'s’il doit te parler au masculin ou au féminin'):''].filter(Boolean).join(', et ');
+    q.innerHTML=autre?`<b>Le coach a besoin d’en savoir plus sur ${esc(nom)}</b> : ${quoi||'ses repères datent un peu'}. <button type="button" class="lk" data-og="regl">Dans Réglages ›</button>`:`<b>Le coach a besoin de toi</b> : dis-lui ${quoi||'si tes repères sont toujours justes'}. <button type="button" class="lk" data-og="regl">Dans Réglages ›</button>`}S.mot.unshift(q)}
   for(const [o] of ONGS){const sec=document.createElement('section');sec.className='ong'+({rondes:' gsolo grp-r',jeu:' gsolo grp-r',plan:' gsolo grp-r',putt:' gsolo grp-p'}[o]||'');sec.dataset.o=o;sec.hidden=o!==ONG;
     const L=S[o].filter(x=>!x.matches('.otit,.opk,p.muted'));
-    if(!L.length&&o!=='regl'&&o!=='mot'){const e=document.createElement('div');e.className='card ongvide';e.innerHTML=`<p class="empty">${o==='putt'?'Rien sur le putt avec ce que tu as demandé. En haut, dans « Demande au coach », choisis « Mon putt » ou « Les deux ».':o==='plan'?'Pas de plan de jeu : il faut des rondes. En haut, dans « Demande au coach », choisis « Mes rondes » ou « Les deux ».':'Rien sur tes rondes avec ce que tu as demandé. En haut, dans « Demande au coach », choisis « Mes rondes » ou « Les deux ».'}</p>`;sec.appendChild(e)}
-    else{if(o==='mot'){const ph=pointsHTML();if(ph){const w=document.createElement('div');w.className='pointw';w.innerHTML=ph;sec.appendChild(w)}}S[o].forEach(x=>sec.appendChild(x))}
+    if(!L.length&&o!=='regl'&&o!=='mot'){const e=document.createElement('div');e.className='card ongvide';e.innerHTML=`<p class="empty">${o==='putt'&&SANSP?'Ce joueur n’a pas de séances de Putt Training sur ce téléphone.':o==='putt'?'Rien sur le putt avec ce que tu as demandé. En haut, dans « Demande au coach », choisis « Mon putt » ou « Les deux ».':o==='plan'?'Pas de plan de jeu : il faut des rondes. En haut, dans « Demande au coach », choisis « Mes rondes » ou « Les deux ».':'Rien sur tes rondes avec ce que tu as demandé. En haut, dans « Demande au coach », choisis « Mes rondes » ou « Les deux ».'}</p>`;sec.appendChild(e);S[o].filter(x=>x.matches('p.muted')).forEach(x=>{x.hidden=true;sec.appendChild(x)})}
+    else{if(o==='mot'){const ph=pointsHTML();if(ph){const w=document.createElement('div');w.className='pointw';w.innerHTML=ph;sec.appendChild(w)}}S[o].forEach(x=>{if(x.matches('p.muted'))x.hidden=false;sec.appendChild(x)})}
     /* les petites tuiles et les onglets courts : ouvertes d'office, sans « Voir le détail » ; les grosses gardent leur résumé et leur fiche */
     sec.querySelectorAll(':scope>details.card.fold:not(.regl)').forEach(d=>{const b=d.querySelector(':scope>summary [data-i]'),k=b?b.dataset.i:'';if(!(OUVK.has(k)||o==='plan'))return;
       const hd=d.querySelector(':scope>summary>.hd'),fb=d.querySelector(':scope>.fbody');if(!hd||!fb)return;
@@ -1901,6 +1919,7 @@ function ongletiser(){if(ESS)return;const A=document.getElementById('app');if(!A
     if(cur)window.scrollTo(0,Math.max(0,cur.getBoundingClientRect().top+window.scrollY-10))};
   nav.querySelectorAll('[data-og]').forEach(b=>b.onclick=()=>aller(b.dataset.og));
   A.querySelectorAll('.oreq [data-og]').forEach(b=>b.onclick=()=>aller(b.dataset.og));
+  {const kk=(document.getElementById('whoC')||{}).value||BUD.read('coach-carnet',null);SEXJ=kk?sexeDe(kk):null;femiser(A)}
   pointVu(A);A.querySelectorAll('.pointc [data-i]').forEach(b=>b.onclick=e=>{e.preventDefault();e.stopPropagation();info(b.dataset.i,b)})}
 let ASKO=null;
 function render(){
@@ -1908,7 +1927,10 @@ function render(){
   tonDe(BUD.read('coach-carnet',null));
   {const st0=BUD.get('putt')||{};if(!SRCCLIC&&SRC!=='carnet'&&!Object.keys(st0.sessions||{}).length)SRC='carnet'}
   CP=BUDP.lire({prog:true});CR=null;const PROG=CP.per==='prog';const PE=CP.per==='debut'?'debut':'mois';
-  const st=BUD.get('putt')||{},PL=Object.entries(st.players||{}).map(([id,p])=>({id,...p})).sort((a,b)=>a.id==='p-moi'?-1:b.id==='p-moi'?1:a.name.localeCompare(b.name,'fr'));
+  const st=BUD.get('putt')||{},PL0=Object.entries(st.players||{}).map(([id,p])=>({id,...p})).sort((a,b)=>a.id==='p-moi'?-1:b.id==='p-moi'?1:a.name.localeCompare(b.name,'fr'));
+  /* les invités de Putt Training ne sont pas suivis par le coach */
+  const nS={};for(const x of Object.values(st.sessions||{}))nS[x.pid||'p-moi']=(nS[x.pid||'p-moi']||0)+1;
+  const PL=PL0.filter(p=>p.id==='p-moi'||p.suivi).length?PL0.filter(p=>p.id==='p-moi'||p.suivi):PL0,PLs=PL.filter(p=>nS[p.id]);
   if(PL.length&&!PL.some(p=>p.id===WHO))WHO=PL[0].id;
   const pp=PL.find(p=>p.id===WHO),nom=(pp||{}).name||'Moi';
   const S=Object.values(st.sessions||{}).map(x=>({...x,pid:x.pid||'p-moi'})).filter(s=>s.pid===WHO);PTS_S=S;
@@ -1921,7 +1943,7 @@ function render(){
   const recap=`${{carnet:'Mes rondes',putt:'Mon putt',mix:'Les deux'}[SRC]} · ${PROG?'mon évolution '+(CP.ext==='12m'?'sur 12 mois':'depuis le début'):perL.toLowerCase()+', comparés à '+refL}`;
   let h=`<details class="card ask fold regl"${ASKO?' open':''}><summary>${hd('ask','Demande au coach')}<p class="peek">${esc(recap)}</p><span class="more"><span class="o1">Modifier</span><span class="o2">Replier</span></span></summary><p class="q">Sur quoi ?</p><div class="chips" role="group" aria-label="Sur quoi">${chip('src','carnet','Mes rondes',SRC==='carnet')}${chip('src','putt','Mon putt',SRC==='putt')}${chip('src','mix','Les deux',SRC==='mix')}</div>
     <div style="margin-top:10px">${BUDP.ctl(CP,{prog:true})}</div></details>`;
-  if(SRC!=='carnet')h+=`<div class="who"><label for="who">Joueur de Putt Training</label><select id="who">${PL.map(p=>`<option value="${esc(p.id)}" ${p.id===WHO?'selected':''}>${esc(p.name)}</option>`).join('')||'<option>Moi</option>'}</select></div>`;
+  if(SRC!=='carnet'&&PLs.length>1)h+=`<div class="who"><label for="who">Joueur de Putt Training</label><select id="who">${PL.map(p=>`<option value="${esc(p.id)}" ${p.id===WHO?'selected':''}>${esc(p.name)}</option>`).join('')||'<option>Moi</option>'}</select></div>`;
   if(SRC==='putt'&&!PROG&&PE==='mois'&&analyse(S).vide){const Ap=analyse(S);h+=avertHTML(avertPutt(Ap,PE))+`<div class="card"><p class="empty">Pas de bilan du putt sur ${esc(Ap.W.lblS)} : aucune séance.</p></div>`}
   else if(SRC==='putt'){const PGh=PROG?progHTML(null,null,null,S,false,true):null,CP0=CP;if(PROG)CP=C3MF(CP.ext);const Ap=PE==='mois'?analyse(S):analyseDebut(S);CR=Ap.R||null;IA={kind:'putt',per:PE,Ap};const lpz=puttLect({putt:puttZ(pp),L:{}});const mp=motPutt(Ap,PE);h+=(PROG?PGh+suiteHTML():avertHTML(avertPutt(Ap,PE))+motHTML(mp))+objectifs(null,Ap)+(Ap.nS?grp('gputt',puttTitre(Ap,PE),mp[1]||'',(lpz.length?`<div class="card lect">${hd('lputt','Ton putting')}${lpz.map(t=>t.startsWith('• ')?`<p class="li">${t}</p>`:`<p>${t}</p>`).join('')}</div>`:'')+(PE==='mois'?bilanHTML(Ap,nom,true):bilanDebutHTML(Ap,nom,true)),true,'p')+consT('conseils',Ap.conseils||[]):(PE==='mois'?bilanHTML(Ap,nom):bilanDebutHTML(Ap,nom)))+(Ap.nS?iaHTML():'');CP=CP0}
   else h+=`<div id="carnet"><div class="card"><p class="empty">Chargement des rondes…</p></div></div>`;
@@ -1949,14 +1971,17 @@ const joursDepuis=d=>d?Math.round((new Date(today()+'T12:00:00')-new Date(d+'T12
 function formRep(prof,k){const dep=prof.dep||'expert';
   const st=BUD.get('putt')||{},PT=Object.entries(st.players||{}).map(([id,p])=>({id,...p})).sort((a,b)=>a.id==='p-moi'?-1:b.id==='p-moi'?1:a.name.localeCompare(b.name,'fr')),cur=k?ptDe(k):null;
   const ptH=k&&PT.length?`<p class="q">Ton joueur dans Putt Training</p><p class="muted small" style="margin:0 0 6px">Pour que le coach tienne compte de ton putting. Seuls les putts de cet appareil comptent.</p><select data-pt style="width:100%;min-height:42px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);font:inherit;padding:0 8px" aria-label="Ton joueur dans Putt Training"><option value="">— pas de putts sur cet appareil —</option>${PT.map(p=>`<option value="${esc(p.id)}" ${cur&&cur.id===p.id?'selected':''}>${esc(p.name)}${p.carnet&&normN(p.carnet.name)!==k?' · relié à '+esc(p.carnet.name):''}</option>`).join('')}</select>`:'';
-  return`<div data-form><p class="q">Ton départ</p><div class="chips" role="group" aria-label="Départ">${DEPS.map(([v,t,c])=>`<button type="button" class="chip${dep===v?' on':''}" data-dep="${v}" aria-pressed="${dep===v}">${t} <small>${c}</small></button>`).join('')}</div>
+  const sx=k?((profils()[k]||{}).sexe||devineSexe(((()=>{try{return carnetData(PUBD).joueurs.find(j=>j.k===k)}catch(e){return null}})()||{}).name||k)):null;
+  return`<div data-form><p class="q">Le coach te parle comme à</p><div class="chips" role="group" aria-label="Joueur ou joueuse">${[['m','Un joueur'],['f','Une joueuse']].map(([v,t])=>`<button type="button" class="chip${sx===v?' on':''}" data-sexe="${v}" aria-pressed="${sx===v}">${t}</button>`).join('')}</div>
+  <p class="q">Ton départ</p><div class="chips" role="group" aria-label="Départ">${DEPS.map(([v,t,c])=>`<button type="button" class="chip${dep===v?' on':''}" data-dep="${v}" aria-pressed="${dep===v}">${t} <small>${c}</small></button>`).join('')}</div>
   <p class="q">Tes drives, en terrain dégagé</p><div class="dr3">${[['dm','Moyen','sur tous tes drives'],['db','Réussi','un bon drive'],['dx','Exceptionnel','ton meilleur']].map(([f,t,sub])=>`<label><span>${t}<small>${sub}</small></span><span><input type="number" inputmode="numeric" min="20" max="200" data-f="${f}" value="${prof[f]||''}" placeholder="–" aria-label="Drive ${t.toLowerCase()} en mètres"> m</span></label>`).join('')}</div>
   ${ptH}<p class="err small" data-err hidden></p><button type="button" class="btn" data-save style="width:100%;margin-top:10px">Enregistrer</button></div>`}
-function lierForms(box,k,again){box.querySelectorAll('[data-form]').forEach(f=>{let dep=null;
+function lierForms(box,k,again){box.querySelectorAll('[data-form]').forEach(f=>{let dep=null,sexe=null;
+  f.querySelectorAll('[data-sexe]').forEach(b=>b.onclick=()=>{sexe=b.dataset.sexe;f.querySelectorAll('[data-sexe]').forEach(x=>{const on=x===b;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on)})});
   f.querySelectorAll('[data-dep]').forEach(b=>b.onclick=()=>{dep=b.dataset.dep;f.querySelectorAll('[data-dep]').forEach(x=>{const on=x===b;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on)})});
   f.querySelector('[data-save]').onclick=()=>{const v={},er=f.querySelector('[data-err]');for(const i of f.querySelectorAll('[data-f]')){const n=Math.round(+i.value);if(i.value===''){v[i.dataset.f]=null;continue}if(!(n>=20&&n<=200)){er.textContent='Indique des distances entre 20 et 200 m.';er.hidden=false;return}v[i.dataset.f]=n}
     if(v.dm&&v.db&&v.dm>v.db||v.db&&v.dx&&v.db>v.dx){er.textContent='Le drive moyen doit être plus court que le réussi, et le réussi plus court que le meilleur.';er.hidden=false;return}
-    const cur=profils()[k]||{};setProfil(k,{...v,dep:dep||cur.dep||depDe(k),maj:today()});const sp=f.querySelector('[data-pt]');if(sp)lierPT(k,sp.value);toast('Repères enregistrés.');again()}});
+    const cur=profils()[k]||{},sx=sexe||cur.sexe||(f.querySelector('[data-sexe].on')||{dataset:{}}).dataset.sexe||null;setProfil(k,{...v,dep:dep||cur.dep||depDe(k),maj:today(),...(sx?{sexe:sx}:{})});const sp=f.querySelector('[data-pt]');if(sp)lierPT(k,sp.value);toast('Repères enregistrés.');again()}});
   const ok=box.querySelector('[data-toujours]');if(ok)ok.onclick=()=>{setProfil(k,{maj:today()});again()};
   box.querySelectorAll('[data-dj]').forEach(sl=>sl.onchange=()=>{setProfil(sl.dataset.dj,{dep:sl.value});again()});
   VK=k;const vb=()=>{const sel=box.querySelector('#voixSel'),bt=box.querySelector('#voixTest'),t=(profils()[k]||{}).ton||'normal';
@@ -1971,7 +1996,7 @@ function lierPT(k,pid){const d=BUD.get('putt');if(!d||!d.players)return;let ch=f
   if(pid&&d.players[pid]){const c=clubPlayers().find(x=>normN(x.name)===k),nm=c?c.name:((carnetData(PUBD).joueurs.find(j=>j.k===k)||{}).name||k);const pl=d.players[pid];if(!pl.carnet||normN(pl.carnet.name)!==k){pl.carnet={id:c?c.id:'',name:nm};pl._maj=new Date().toISOString();ch=true}}
   if(ch)BUD.set('putt',d,(BUD.meta('putt')||{}).schema||1)}
 function demandeHTML(k,prof){const P=profils()[k],age=joursDepuis(P&&P.maj);
-  if(P&&P.db&&age<=90)return'';
+  if(P&&P.db&&age<=90&&sexeDe(k))return'';
   const vieux=P&&P.db&&P.maj;
   return`<div class="card ask2">${hd('reperes',vieux?'Tes repères sont-ils toujours justes ?':'Le coach a besoin de toi')}<p style="margin:0 0 6px">${vieux?`Tu les as indiqués il y a ${Math.round(age/30)} mois. Ton jeu a peut-être évolué.`:'Pour des conseils justes, dis au coach d’où tu pars et la longueur de tes drives. Il te le redemandera de temps en temps.'}</p>
     ${vieux?'<button type="button" class="btn ghost" data-toujours style="width:100%;margin-bottom:6px">Toujours vrai</button>':''}${formRep(prof,k)}</div>`}
@@ -2003,19 +2028,21 @@ function renderCarnet(pp,S,PE){PE=PE||'mois';const box=document.getElementById('
   let k=BUD.read('coach-carnet',null);
   const lien=pp&&pp.carnet&&normN(pp.carnet.name),lienOK=!!lien&&J0.some(j=>j.k===lien);
   const parNom=()=>{const nm=pp&&normN(pp.name),f=nm&&nm.split(' ')[0],ex=J0.find(j=>j.k===nm),fw=J0.filter(j=>j.k.split(' ')[0]===f);return ex?ex.k:fw.length===1?fw[0].k:null};
-  const moi=lienOK?lien:parNom(),fige=SRC==='mix'&&!!moi;
+  const moi=lienOK?lien:parNom(),fige=false;
   /* « Mes rondes » : le joueur choisi dans la liste l'emporte (on peut regarder le bilan d'un autre joueur).
      « Les deux » : on reste sur le joueur de tes séances de putt, pour ne pas mélanger ses rondes avec les putts d'un autre. */
-  if(fige||!k||!J0.some(j=>j.k===k))k=moi;
+  if(!k||!J0.some(j=>j.k===k))k=moi;
+  /* « Les deux » pour un joueur qui n'est pas relié à ces séances de putt : seulement ses rondes (jamais les putts d'un autre) */
+  MOIK=moi||null;SANSP=SRC==='mix'&&!!k&&k!==moi;if(SANSP){SRCR=SRC;SRC='carnet'}
   /* première visite : on ne montre le bilan de personne tant que le joueur n'a pas choisi son nom */
   if(!k){box.innerHTML=`<div class="who"><label for="whoC">Joueur du carnet</label><select id="whoC"><option value="" selected>— Choisis ton nom —</option>${J0.map(j=>`<option value="${esc(j.k)}">${esc(j.name)} · ${nb(j.n,'ronde')} en tout</option>`).join('')}</select></div><div class="card ask2">${hd('choix','Qui es-tu ?')}<p style="margin:0">Choisis ton nom dans la liste « Joueur du carnet » pour voir ton bilan. Le coach s’en souviendra.</p><p class="muted small" style="margin:8px 0 0">Ton nom n’est pas dans la liste ? Le coach utilise les rondes publiées par le club et celles de ton carnet sur cet appareil. Envoie tes rondes au club depuis BUD Central Park → Mes données.</p></div>`;
-    document.getElementById('whoC').onchange=e=>{if(!e.target.value)return;BUD.write('coach-carnet',e.target.value);renderCarnet(pp,S,PE)};
+    box.querySelector('#whoC').onchange=e=>{if(!e.target.value)return;BUD.write('coach-carnet',e.target.value);renderCarnet(pp,S,PE)};
     box.querySelectorAll('[data-i]').forEach(b=>b.onclick=e=>{e.preventDefault();e.stopPropagation();info(b.dataset.i,b)});return}
   const nom=J0.find(j=>j.k===k).name;tonDe(k);
   const prof={...(profils()[k]||{})};prof.dep=prof.dep||depDe(k);const PROG=CP.per==='prog';
   const cs=[...new Map(D.parts.filter(x=>x.k===k).map(x=>[x.c.id,x.c])).values()];let pcF=BUD.read('coach-pc','');if(pcF&&!cs.some(c=>c.id===pcF))pcF='';
   const pcH=cs.length>1?`<div class="pcs"><p class="q">Quel parcours ?</p><div class="chips" role="group" aria-label="Parcours">${chip('pc','','Tous les parcours',!pcF)}${cs.map(c=>chip('pc',esc(c.id),esc(c.name),pcF===c.id)).join('')}</div></div>`:'';
-  box.innerHTML=`<div class="who"><label for="whoC">Joueur du carnet</label><select id="whoC"${fige?' disabled':''}>${J0.map(j=>`<option value="${esc(j.k)}" ${j.k===k?'selected':''}>${esc(j.name)} · ${nb(j.n,'ronde')} en tout</option>`).join('')}</select>${fige?'<p class="muted small" style="margin:4px 0 0">Avec « Les deux », c’est le joueur relié à tes séances de putt. Pour voir le bilan d’un autre joueur, choisis « Mes rondes ».</p>':''}</div>`+pcH+(()=>{const PG=PROG?progHTML(D,k,pcF,SRC==='mix'?S:null,true,SRC==='mix'):null;const CP0=CP;if(PROG)CP=C3MF(CP.ext);try{const ppk=ptDe(k)||(pp&&pp.carnet&&normN(pp.carnet.name)===k?pp:null);prof.ptLie=!!ppk;prof.aucunLien=!Object.values((BUD.get('putt')||{}).players||{}).some(p=>p.carnet);const Ac=analyseCarnet(D,k,prof,SRC==='mix'?puttZ(ppk):null,PE,pcF);if(SRC==='mix'){const Ap0=PE==='mois'?analyse(S||[]):analyseDebut(S||[]),Ap=Ap0.vide?analyse([]):Ap0;IA={kind:'mix',per:PE,Ap,Ac};const nomP=(pp||{}).name||'Moi',mid=carnetHTML(Ac,nom,true)+(()=>{if(!Ap.nS)return'';const c0=CR;CR=Ap.R||null;const mp=motPutt(Ap,PE),x=grp('gputt-m',puttTitre(Ap,PE),mp[1]||'',PE==='mois'?bilanHTML(Ap,nomP,true):bilanDebutHTML(Ap,nomP,true),false,'p');CR=c0;return x})();
+  box.innerHTML=`<div class="who"><label for="whoC">Joueur du carnet</label><select id="whoC"${fige?' disabled':''}>${J0.map(j=>`<option value="${esc(j.k)}" ${j.k===k?'selected':''}>${esc(j.name)} · ${nb(j.n,'ronde')} en tout</option>`).join('')}</select>${SANSP?`<p class="muted small" style="margin:4px 0 0">${esc((J0.find(j=>j.k===k)||{}).name||'Ce joueur')} n’a pas de séances de Putt Training sur ce téléphone : le coach montre ses rondes.</p>`:''}</div>`+pcH+(()=>{const PG=PROG?progHTML(D,k,pcF,SRC==='mix'?S:null,true,SRC==='mix'):null;const CP0=CP;if(PROG)CP=C3MF(CP.ext);try{const ppk=ptDe(k)||(pp&&pp.carnet&&normN(pp.carnet.name)===k?pp:null);prof.ptLie=!!ppk;prof.aucunLien=!Object.values((BUD.get('putt')||{}).players||{}).some(p=>p.carnet);const Ac=analyseCarnet(D,k,prof,SRC==='mix'?puttZ(ppk):null,PE,pcF);if(SRC==='mix'){const Ap0=PE==='mois'?analyse(S||[]):analyseDebut(S||[]),Ap=Ap0.vide?analyse([]):Ap0;IA={kind:'mix',per:PE,Ap,Ac};const nomP=(pp||{}).name||'Moi',mid=carnetHTML(Ac,nom,true)+(()=>{if(!Ap.nS)return'';const c0=CR;CR=Ap.R||null;const mp=motPutt(Ap,PE),x=grp('gputt-m',puttTitre(Ap,PE),mp[1]||'',PE==='mois'?bilanHTML(Ap,nomP,true):bilanDebutHTML(Ap,nomP,true),false,'p');CR=c0;return x})();
     return demandeHTML(k,prof)+(PG!=null?PG+suiteHTML():avertHTML([...avertCarnet(Ac),...avertPutt(Ap0,PE)])+motHTML(motMix(Ap,Ac,PE)))+objectifs(Ac,Ap)+mixHTML(Ap,Ac,S||[],D.parts.filter(x=>x.k===k),mid)+iaHTML()+reperesHTML(k,prof,J0)}IA={kind:'carnet',per:PE,Ac};return demandeHTML(k,prof)+(PG!=null?PG+suiteHTML():avertHTML(avertCarnet(Ac))+motHTML(motCarnet(Ac)))+(Ac.n?objectifs(Ac,null):'')+carnetHTML(Ac,nom)+(Ac.n?iaHTML():'')+reperesHTML(k,prof,J0)}finally{CP=CP0}})();
   if(SRC==='mix')plier(box,true);
   /* « Mon évolution » : « En bref » dit les deux, la tendance depuis le début et les 3 derniers mois comparés aux 3 d'avant */
@@ -2028,9 +2055,9 @@ function renderCarnet(pp,S,PE){PE=PE||'mois';const box=document.getElementById('
         L.push(li(v==='up'||v==='dn'?v:'eq',`${esc(o.nom)} : de ${pgTp(o.reg?o.y0C:o.y0)} à ${pgTp(o.reg?o.y1C:o.y1)} ${DEP()}${o.rec&&!o.rec.peu?` ; ces ${o.rec.mo} derniers mois, ${({up:'mieux qu’avant','up?':'un peu mieux, à confirmer',eq:'comme avant',nd:'rien de net','dn?':'un peu moins bien, à confirmer',dn:'moins bien qu’avant'})[o.rec.vr]}`:''}.`))}
       const pri=[...ul.children].find(x=>/Priorité/.test(x.textContent));if(L.length)ul.innerHTML=L.join('')+(pri?pri.outerHTML:'')}}
   lierForms(box,k,()=>renderCarnet(pp,S));
-  document.getElementById('whoC').onchange=e=>{BUD.write('coach-carnet',e.target.value);renderCarnet(pp,S)};
+  box.querySelector('#whoC').onchange=e=>{BUD.write('coach-carnet',e.target.value);renderCarnet(pp,S,PE)};
   box.querySelectorAll('[data-g="pc"]').forEach(b=>b.onclick=()=>{BUD.write('coach-pc',b.dataset.v);renderCarnet(pp,S)});
-  const ib=document.getElementById('iaBtn');if(ib)ib.onclick=()=>iaDlg(texteIA(IA.kind,IA.per,IA.Ap,IA.Ac));
+  const ib=box.querySelector('#iaBtn');if(ib)ib.onclick=()=>iaDlg(texteIA(IA.kind,IA.per,IA.Ap,IA.Ac));
   box.querySelectorAll('[data-i]').forEach(b=>b.onclick=e=>{e.preventDefault();e.stopPropagation();info(b.dataset.i,b)});
   box.querySelectorAll('[data-ctr]').forEach(b=>b.onclick=()=>{CTR=b.dataset.ctr;BUD.write('coach-parcours',CTR);box.querySelectorAll('[data-ctr]').forEach(x=>{const on=x===b;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on)});box.querySelectorAll('[data-ctrb]').forEach(d=>d.hidden=d.dataset.ctrb!==CTR)})}
 
@@ -2057,7 +2084,7 @@ function renderLien(){const box=document.getElementById('lien');if(!box)return;c
     if(c)pl.carnet={id:c.id,name:c.name};else delete pl.carnet;pl._maj=new Date().toISOString();BUD.set('putt',d,(BUD.meta('putt')||{}).schema||1);toast(c?pl.name+' relié à '+c.name:pl.name+' n’est plus relié');renderLien()};
   box.querySelectorAll('[data-link]').forEach(x=>x.onchange=()=>setLink(x.dataset.link,x.value));
   box.querySelectorAll('[data-sugg]').forEach(b=>b.onclick=()=>setLink(b.dataset.sugg,b.dataset.cid))}
-{const rc0=renderCarnet;renderCarnet=function(...a){const r=rc0.apply(this,a);ongletiser();return r}}
+{const rc0=renderCarnet;renderCarnet=function(...a){let r;try{r=rc0.apply(this,a)}finally{if(SRCR){SRC=SRCR;SRCR=null}}ongletiser();return r}}
 render();
 if(ESS){document.documentElement.style.setProperty('--band','light-dark(#557a0c,#33490a)');const h1=document.querySelector('header h1'),hs=document.querySelector('header .hsub');if(h1)h1.textContent='L’essentiel';if(hs)hs.textContent='Tes principales infos en un coup d’œil';document.title='L’essentiel · BUD Central Park';BUD.published('../data/tournoi.json').then(d=>{TOURN=d;TOURNOK=true;render()}).catch(()=>{TOURNOK=true})}
 BUD.published('../data/carnet.json').then(d=>{CLUBP=(d&&d.players)||[];PUBD=DEMO?demoRonde(d):d;PUBOK=true;render()}).catch(()=>{CLUBP=[];PUBOK=true;render()});
