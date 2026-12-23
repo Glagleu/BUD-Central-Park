@@ -104,14 +104,28 @@ ul{margin:8px 0 0;padding-left:20px}li{margin:4px 0}
 .lect p.tr{margin:0 0 5px;padding:4px 8px;background:var(--panel,#fff);border-radius:6px;line-height:1.4}.lect p.tr b{white-space:nowrap}
 .lnk{font:inherit;font-weight:600;color:var(--accent,#0f8a83);background:none;border:0;padding:0;text-decoration:underline;cursor:pointer}.fold>summary{list-style:none;cursor:pointer}.fold>summary::-webkit-details-marker{display:none}.fold .peek{margin:2px 0 0;color:var(--ink);font-size:14px}.fold[open]>summary .peek{display:none}
 .fold .more{display:block;margin-top:6px;font-size:13px;font-weight:600;color:var(--accent,#0f8a83)}.fold .more .o2{display:none}.fold[open]>summary .more .o1{display:none}.fold[open]>summary .more .o2{display:inline}.fold[open]>summary{margin-bottom:6px}
-.pjtabs{display:flex;gap:6px;margin:0 0 8px}.pjtabs button{flex:1;min-height:38px;border:0;border-radius:8px;background:var(--soft,#eef2f0);font:inherit;font-weight:600;color:var(--ink)}.pjtabs button[aria-pressed=true]{background:var(--accent,#0f8a83);color:#fff}
+.pjtabs{display:flex;gap:6px;margin:0 0 8px}.pjtabs button{flex:1;min-height:38px;border:0;border-radius:8px;background:var(--coachSoft);font:inherit;font-weight:600;color:var(--ink)}.pjtabs button[aria-pressed=true]{background:var(--accent,#0f8a83);color:#fff}
 .pjleg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--mute);margin:0 0 6px}.pjleg span{display:flex;align-items:center;gap:5px}.pjleg .pjn{width:11px;height:11px;min-width:0;padding:0;border-radius:3px}
 .pjr{border-top:1px solid var(--line)}.pjr>summary{list-style:none;display:grid;grid-template-columns:34px 1fr;gap:8px;align-items:start;padding:7px 0;cursor:pointer}.pjr>summary::-webkit-details-marker{display:none}
 .pjn{display:inline-block;min-width:30px;text-align:center;border-radius:8px;padding:4px 0;font-weight:800;color:#fff}.pjn.a{background:#1f9a5a}.pjn.t{background:#e0912f}.pjn.p{background:#7d8a84}.pjn.x{background:#c0392b}.pjn.o{background:var(--soft,#dfe5e2);color:var(--ink)}
 .pjt b{display:block;font-size:14px}.pjt small{display:block;color:var(--mute);font-size:12.5px;line-height:1.35}.pjd{margin:0 0 8px 42px;font-size:13.5px}.pjd p{margin:0 0 4px}.pjr[open]>summary .pjt small{color:var(--ink)}
 .ecoute{display:inline-flex;align-items:center;justify-content:center;min-width:34px;min-height:34px;margin-left:8px;vertical-align:middle;border:1.5px solid var(--coach,#2e8b57);border-radius:50%;background:var(--panel);color:var(--coach,#2e8b57);font-size:14px;line-height:1;cursor:pointer;padding:0}
 .ecoute[aria-pressed=true]{background:var(--coach,#2e8b57);color:#fff}
-.ess{border-left-width:5px}.ess-r{border-left-color:var(--rondes)}.ess-p{border-left-color:var(--puttc)}.ess-t{border-left-color:light-dark(#f08a24,#ffb066)}.ess p{margin:0 0 6px}.ess .up{color:var(--up);font-weight:600}.ess .down{color:var(--bad,#b23a2b);font-weight:600}.esslk{display:inline-block;margin-top:4px;font-weight:600;color:var(--accent,#0f8a83);text-decoration:none;min-height:32px}</style>
+.ess{border-left-width:5px}.ess-r{border-left-color:var(--rondes)}.ess-p{border-left-color:var(--puttc)}.ess-t{border-left-color:light-dark(#f08a24,#ffb066)}.ess p{margin:0 0 6px}.ess .up{color:var(--up);font-weight:600}.ess .down{color:var(--bad,#b23a2b);font-weight:600}.esslk{display:inline-block;margin-top:4px;font-weight:600;color:var(--accent,#0f8a83);text-decoration:none;min-height:32px}#ongNav{position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--panel);border-top:1px solid var(--line);box-shadow:0 -2px 10px rgba(0,0,0,.07);padding-bottom:env(safe-area-inset-bottom)}
+#ongNav .onw{display:flex;gap:2px;padding:5px 4px;max-width:720px;margin:0 auto}
+#ongNav button{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:6px 1px;min-height:52px;font:inherit;font-size:clamp(9px,2.7vw,12px);color:var(--mute);background:none;border:0;border-radius:10px;line-height:1.1;cursor:pointer}
+#ongNav button span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#ongNav button[aria-selected=true]{background:var(--coachSoft);color:var(--coach);font-weight:600}
+body.avecong main{padding-bottom:96px}
+.orec{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:2px 10px;margin:0 0 12px;font-size:13px;color:var(--mute)}
+.orec .lk{background:none;border:0;padding:6px 0;font:inherit;font-weight:600;color:var(--coach);cursor:pointer;min-height:32px}
+h3.otit{margin:22px 0 4px;font-size:17px}
+p.opk{margin:0 0 10px;font-size:13px;color:var(--mute)}
+section.ong>h3.otit:first-child,section.ong>.orec+h3.otit{margin-top:6px}
+section.ong.gsolo{margin:0}
+.oreq{background:var(--coachSoft);border-radius:12px;padding:10px 14px;margin:0 0 14px;font-size:14px}
+.oreq .lk{background:none;border:0;padding:4px 0;font:inherit;font-weight:600;color:var(--coach);cursor:pointer}
+</style>
 
 </head>
 <body>
@@ -126,6 +140,10 @@ ul{margin:8px 0 0;padding-left:20px}li{margin:4px 0}
 <script>
 (function(){
 'use strict';
+/* À chaque ouverture, le coach repart du réglage le plus complet : les deux (rondes et putt), mon évolution depuis le début, tous les parcours.
+   Ce que le joueur change ensuite vaut pour tous les onglets pendant la visite, sans toucher aux réglages des autres pages (carnet, Putt Training). */
+if(window.BUD&&!/[?&]garder\b/.test(location.search)){const MEM={periode:{per:'prog',ext:'tout'},'coach-src':'mix','coach-pc':''},r0=BUD.read,w0=BUD.write;
+  BUD.read=(k,d)=>Object.prototype.hasOwnProperty.call(MEM,k)?MEM[k]:r0(k,d);BUD.write=(k,v)=>{if(Object.prototype.hasOwnProperty.call(MEM,k)){MEM[k]=v;return true}return w0(k,v)}}
 const app=document.getElementById('app');
 
 /* ---------- outils ---------- */
@@ -1707,6 +1725,72 @@ Object.assign(INFO,{
   essO:['Ton prochain objectif',['Le même objectif que dans le coach : un score que tu as déjà fait sur ce parcours, et un trou à régler.']],
   essT:['Le tournoi',['Le tour en cours, ton classement et ton match, avec les mêmes règles de classement que la page du tournoi.','Si ton nom n’est pas reconnu, choisis-le une fois : la page s’en souvient.']]});
 
+
+/* ---------- les onglets du bas : Le mot · Rondes · Putt · Plan · Réglages ----------
+   Les tuiles restent les mêmes ; elles sont seulement rangées par onglet, sans groupe à déplier. */
+let ONG='mot';
+const ONGS=[['mot','Le mot','<path d="M4 5h16v11H8l-4 4z"/><path d="M8 9h8M8 12h5"/>'],
+  ['rondes','Rondes','<path d="M4 20V10M10 20V4M16 20v-7M2 20h20"/>'],
+  ['jeu','Jeu','<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 3v4M12 17v4"/>'],
+  ['putt','Putt','<path d="M6 21h12M12 21V9"/><path d="M5 9h14l-2 4H7z"/><path d="M9 5l3-2 3 2"/>'],
+  ['plan','Plan','<path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/>'],
+  ['regl','Réglages','<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/>']];
+const OUVK=new Set(['lreg','lfil','bref','dbref','volume','niveau','dist','creux','pression','avert','ltrous','plan']);
+function ongPlace(c,ctx){const b=c.querySelector('[data-i]'),k=b?b.dataset.i:'';
+  if(c.matches('.ask,.who')||k==='ask')return'top';
+  if(c.matches('.regl,.ia')||k==='avert')return'regl';
+  if(k==='reperes'&&c.matches('.ask2'))return'rep';
+  if(c.matches('.mot')||['obj','mbref','mconseils','choix'].includes(k))return'mot';
+  if(['lprofil','lstyle','lreg','lfil','lcond'].includes(k))return'jeu';
+  if(k==='plan'||k==='ltrous')return'plan';
+  if(c.matches('.pcs'))return'top';
+  if(ctx==='p'||['mputt','bref','volume','niveau','dist','creux','pression','lputt'].includes(k))return'putt';
+  if(ctx==='r'||/^(pg|cparc|l)/.test(k))return'rondes';
+  if(c.matches('p.muted'))return/onglet Stats/.test(c.textContent)?'rondes':'putt';
+  return'mot'}
+function ongletiser(){if(ESS)return;const A=document.getElementById('app');if(!A)return;
+  const S={top:[],rep:[]};for(const [o] of ONGS)S[o]=[];
+  /* ce qui vient du carnet est marqué : quand le carnet se redessine seul (autre joueur, autre parcours), l'ancien est remplacé, pas doublé */
+  const cb=A.querySelector('#carnet'),newC=!!(cb&&cb.children.length);let fc=false;
+  const add=(o,el)=>{if(fc&&el.dataset)el.dataset.oc='1';S[o].push(el)};
+  const old=x=>newC&&x.dataset&&x.dataset.oc==='1';
+  const wc=x=>{fc=true;walk(x,'');fc=false;x.replaceChildren();add('mot',x)};
+  const walk=(el,ctx)=>{for(const c of [...el.children]){
+    if(c.matches('.otit,.opk,.orec,div.sec'))continue;
+    if(c.matches('div.ontop')){for(const x of [...c.children]){if(!old(x))S.top.push(x)}continue}
+    if(c.matches('section.ong')){const o=c.dataset.o;for(const x of [...c.children]){if(x.matches('.orec,.ongvide'))continue;if(x.id==='carnet'){wc(x);continue}if(!old(x))S[o].push(x)}continue}
+    if(c.id==='carnet'){wc(c);continue}
+    if(c.matches('details.grp')){const cx=c.classList.contains('grp-p')?'p':c.classList.contains('grp-r')?'r':'c',t=c.querySelector(':scope>summary h2'),pk=c.querySelector(':scope>summary .peek'),gb=c.querySelector(':scope>.gbody')||c;
+      const tit=document.createElement('h3');tit.className='otit';tit.textContent=t?t.textContent:'';
+      const kids=[...gb.children],dest=new Map();for(const k of kids){const o=ongPlace(k,cx);if(!dest.has(o))dest.set(o,[]);dest.get(o).push(k)}
+      for(const [o,L] of dest){if(cx!=='c'&&o!=='plan'&&o!=='mot'){const t2=tit.cloneNode(true);add(o,t2);if(pk&&pk.textContent.trim()){const q=document.createElement('p');q.className='opk';q.innerHTML=pk.innerHTML;add(o,q)}}L.forEach(k=>add(o,k))}
+      continue}
+    add(ongPlace(c,ctx),c)}};
+  walk(A,'');
+  /* « Demande au coach » et le choix du joueur restent en haut, au-dessus de tous les onglets */
+  A.innerHTML='';const top=document.createElement('div');top.className='ontop';S.top.forEach(x=>top.appendChild(x));A.appendChild(top);
+  /* le choix du parcours fait partie de la demande : il vaut pour tous les onglets (sauf le putt, qui n'a pas de parcours) */
+  {const ask=top.querySelector('.card.ask'),P=[...top.querySelectorAll(':scope>.pcs')];if(ask&&P.length){ask.querySelectorAll('.pcs').forEach(x=>x.remove());const pc=P.pop();P.forEach(x=>x.remove());pc.style.marginTop='12px';ask.appendChild(pc);
+    const on=pc.querySelector('[data-g=pc].on'),pk=ask.querySelector(':scope>summary .peek');if(pk){if(pk.dataset.base==null)pk.dataset.base=pk.textContent;pk.textContent=pk.dataset.base+(on&&on.dataset.v?' · '+on.textContent.trim():'')}}}
+  /* le formulaire « Le coach a besoin de toi » fait double emploi avec Réglages : une ligne dans « Le mot » y mène */
+  if(S.rep.length){const q=document.createElement('p');q.className='oreq';q.dataset.oc='1';q.innerHTML='<b>Le coach a besoin de toi</b> : dis-lui ton départ et la longueur de tes drives. <button type="button" class="lk" data-og="regl">Dans Réglages ›</button>';S.mot.unshift(q)}
+  for(const [o] of ONGS){const sec=document.createElement('section');sec.className='ong'+({rondes:' gsolo grp-r',jeu:' gsolo grp-r',plan:' gsolo grp-r',putt:' gsolo grp-p'}[o]||'');sec.dataset.o=o;sec.hidden=o!==ONG;
+    const L=S[o].filter(x=>!x.matches('.otit,.opk,p.muted'));
+    if(!L.length&&o!=='regl'&&o!=='mot'){const e=document.createElement('div');e.className='card ongvide';e.innerHTML=`<p class="empty">${o==='putt'?'Rien sur le putt avec ce que tu as demandé. En haut, dans « Demande au coach », choisis « Mon putt » ou « Les deux ».':o==='plan'?'Pas de plan de jeu : il faut des rondes. En haut, dans « Demande au coach », choisis « Mes rondes » ou « Les deux ».':'Rien sur tes rondes avec ce que tu as demandé. En haut, dans « Demande au coach », choisis « Mes rondes » ou « Les deux ».'}</p>`;sec.appendChild(e)}
+    else S[o].forEach(x=>sec.appendChild(x));
+    /* les petites tuiles et les onglets courts : ouvertes d'office, sans « Voir le détail » ; les grosses gardent leur résumé et leur fiche */
+    sec.querySelectorAll(':scope>details.card.fold:not(.regl)').forEach(d=>{const b=d.querySelector(':scope>summary [data-i]'),k=b?b.dataset.i:'';if(!(OUVK.has(k)||o==='plan'))return;
+      const hd=d.querySelector(':scope>summary>.hd'),fb=d.querySelector(':scope>.fbody');if(!hd||!fb)return;
+      const c=document.createElement('div');c.className=[...d.classList].filter(x=>x!=='fold').join(' ')+' ouv';if(d.dataset.oc)c.dataset.oc=d.dataset.oc;c.appendChild(hd);while(fb.firstChild)c.appendChild(fb.firstChild);d.replaceWith(c)});
+    if(o==='regl')sec.querySelectorAll(':scope>details.regl').forEach(d=>d.open=true);
+    A.appendChild(sec)}
+  let nav=document.getElementById('ongNav');
+  if(!nav){nav=document.createElement('nav');nav.id='ongNav';nav.setAttribute('aria-label','Parties du coach');document.body.appendChild(nav);document.body.classList.add('avecong')}
+  nav.innerHTML=`<div class="onw" role="tablist">${ONGS.map(([o,t,ic])=>`<button type="button" role="tab" data-og="${o}" aria-selected="${o===ONG}"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ic}</svg><span>${t}</span></button>`).join('')}</div>`;
+  const aller=o=>{ONG=o;let cur=null;A.querySelectorAll('section.ong').forEach(x=>{x.hidden=x.dataset.o!==o;if(!x.hidden)cur=x});nav.querySelectorAll('[data-og]').forEach(b=>b.setAttribute('aria-selected',b.dataset.og===o));
+    if(cur)window.scrollTo(0,Math.max(0,cur.getBoundingClientRect().top+window.scrollY-10))};
+  nav.querySelectorAll('[data-og]').forEach(b=>b.onclick=()=>aller(b.dataset.og));
+  A.querySelectorAll('.oreq [data-og]').forEach(b=>b.onclick=()=>aller(b.dataset.og))}
 let ASKO=null;
 function render(){
   if(ESS){renderEss();return}
@@ -1739,7 +1823,7 @@ function render(){
   app.querySelectorAll('[data-i]').forEach(b=>b.onclick=e=>{e.preventDefault();e.stopPropagation();info(b.dataset.i,b)});
 
   const ib=document.getElementById('iaBtn');if(ib)ib.onclick=()=>iaDlg(texteIA(IA.kind,IA.per,IA.Ap,IA.Ac));
-  if(SRC!=='putt')renderCarnet(pp,S,PE)}
+  if(SRC!=='putt')renderCarnet(pp,S,PE);ongletiser()}
 /* réussite au putt du joueur de Putt Training, au C2 court (11 à 15 m) et au C2 long (16 à 20 m), sur ses 30 derniers jours complétés jusqu'à 20 putts par distance */
 function puttZ(pp){if(!pp)return null;const st=BUD.get('putt')||{},S=Object.values(st.sessions||{}).filter(s=>(s.pid||'p-moi')===pp.id);if(!S.length)return null;
   const zz=(by,a,b)=>{let m=0,n=0;for(const d in by)if(+d>=a&&+d<=b){m+=by[d].m;n+=by[d].n}return{n,p:pc(m,n)}};
@@ -1841,6 +1925,7 @@ function renderLien(){const box=document.getElementById('lien');if(!box)return;c
     if(c)pl.carnet={id:c.id,name:c.name};else delete pl.carnet;pl._maj=new Date().toISOString();BUD.set('putt',d,(BUD.meta('putt')||{}).schema||1);toast(c?pl.name+' relié à '+c.name:pl.name+' n’est plus relié');renderLien()};
   box.querySelectorAll('[data-link]').forEach(x=>x.onchange=()=>setLink(x.dataset.link,x.value));
   box.querySelectorAll('[data-sugg]').forEach(b=>b.onclick=()=>setLink(b.dataset.sugg,b.dataset.cid))}
+{const rc0=renderCarnet;renderCarnet=function(...a){const r=rc0.apply(this,a);ongletiser();return r}}
 render();
 if(ESS){document.documentElement.style.setProperty('--band','light-dark(#557a0c,#33490a)');const h1=document.querySelector('header h1'),hs=document.querySelector('header .hsub');if(h1)h1.textContent='L’essentiel';if(hs)hs.textContent='Tes principales infos en un coup d’œil';document.title='L’essentiel · BUD Central Park';BUD.published('../data/tournoi.json').then(d=>{TOURN=d;TOURNOK=true;render()}).catch(()=>{TOURNOK=true})}
 BUD.published('../data/carnet.json').then(d=>{CLUBP=(d&&d.players)||[];PUBD=d;PUBOK=true;render()}).catch(()=>{CLUBP=[];PUBOK=true;render()});
