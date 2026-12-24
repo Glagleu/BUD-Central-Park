@@ -48,6 +48,7 @@ ul{margin:8px 0 0;padding-left:20px}li{margin:4px 0}
 .who label{font-weight:600}
 .who select{flex:1 1 160px;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);font:inherit;padding:0 10px}
 /* lignes de chiffres : libellé à gauche, valeur à droite */
+.rtm{border-top:1px solid var(--line);padding:6px 0}.rtm>summary{cursor:pointer;font-weight:600;padding:4px 0}.rtr{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:3px 0}.cj{padding:7px 0;border-bottom:1px solid var(--line)}.cj p{margin:2px 0 0}.cjh{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.pdr{padding:8px 0;border-bottom:1px solid var(--line)}.pdi{display:flex;gap:6px;align-items:center;margin-top:4px}.pdi input{min-height:38px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);font:inherit;padding:0 8px;flex:1 1 0;min-width:0;box-sizing:border-box}.pdi input+input{flex:0 0 4.2em}.pdi small{flex:none}.rtr>span{flex:1;min-width:0}.rtr>b{flex:none}.rth{font-size:13px;color:var(--muted,#667);padding:0 0 4px}.rttag{display:inline-block;font-size:12px;padding:0 7px;margin-right:6px;border:1px solid var(--rondes);border-radius:99px}
 .pcl{padding:10px 0 12px;border-bottom:1px solid var(--line)}.pcl:last-of-type{border-bottom:0}
 .pch{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:8px}.pch b{font-size:19px}.pch small{color:var(--mute);font-size:13px}
 .pcg{display:grid;grid-template-columns:repeat(auto-fit,minmax(78px,1fr));gap:6px}.pcc{background:var(--coachSoft,#eef6f5);border-radius:10px;padding:7px 8px;display:flex;flex-direction:column;align-items:center;text-align:center}
@@ -446,6 +447,64 @@ const sdev=a=>{if(a.length<2)return null;const m=mean(a);return Math.sqrt(mean(a
 const sgn=v=>(v>0?'+':v<0?'−':'')+fr(Math.abs(Math.round(v*10)/10));/* +1,2 / −0,4 / 0 */
 const arr=x=>Array.isArray(x)?x:Object.entries(x||{}).map(([id,v])=>({id,...v}));
 /* toutes les rondes connues sur cet appareil : publiées par le club, carnet perso, base du club (admin) */
+/* ---- Valeur d'une ronde, façon rating PDGA (estimation, pas un rating officiel) ----
+   Comme la PDGA en tournoi : sur chaque parcours, les joueurs du club qui ont un rating PDGA servent de référence.
+   Le score moyen de chacun sur ce parcours correspond à son rating de la même époque ; on trace la droite qui passe au mieux
+   entre ces joueurs (le barème du parcours : tel score = tel rating), et toute ronde, de n'importe quel joueur, est lue sur ce barème.
+   Un joueur de référence pèse d'autant plus que son rating repose sur beaucoup de rondes PDGA, qu'il a beaucoup joué le parcours
+   et que ses scores y sont réguliers. */
+/* historique des ratings PDGA (date, rating, rondes utilisées), d'après pdga.com */
+const REFPDGA0=[
+  {n:'Gael Peyri',h:[['2025-12-09',886,8],['2026-04-14',901,10],['2026-10-13',911,11],['2026-11-10',913,10]]},
+  {n:'Fran6',h:[['2025-12-09',900,22],['2026-04-14',902,19],['2026-05-12',906,23],['2026-07-14',905,17],['2026-10-13',904,19],['2026-11-10',911,19],['2026-12-08',915,22]]},
+  {n:'Dr Zinzin',h:[['2025-12-09',881,19],['2026-01-13',886,19],['2026-04-14',886,19],['2026-05-12',875,23],['2026-07-14',881,17],['2026-10-13',877,19],['2026-11-10',877,19],['2026-12-08',878,22]]},
+  {n:'Nicolas',h:[['2025-12-09',793,10],['2026-01-13',790,11],['2026-04-14',812,11],['2026-05-12',813,17],['2026-07-14',814,17],['2026-10-13',818,19],['2026-11-10',816,20],['2026-12-08',813,23]]},
+  {n:'Alexis',h:[['2025-12-09',784,15],['2026-04-14',792,13],['2026-12-08',810,9]]},
+  {n:'Adri',h:[['2026-05-12',736,8],['2026-12-08',746,9]]},
+  {n:'Denis Deldy',h:[['2026-07-14',742,2],['2026-10-13',699,4],['2026-11-10',737,7],['2026-12-08',739,10]]}];
+const moisAv=(d,m)=>{const t=new Date(d);t.setMonth(t.getMonth()-m);return t.toISOString().slice(0,10)};
+let RTG_CACHE=new WeakMap();
+/* Les ratings PDGA viennent de data/pdga.json (publié par l'admin). Chaque entrée : [date PDGA, rating, rondes utilisées, date de saisie].
+   Un rating ne sert au barème qu'à partir du lendemain de sa saisie : le saisir en retard ne change pas les rondes déjà notées.
+   Chez l'admin, ses saisies pas encore publiées (pdga-brouillon) servent déjà, pour qu'il voie l'effet tout de suite. */
+let PDGAPUB=null;
+const PDGA_INIT='2026-12-23';
+function pdgaData(){const pub=PDGAPUB&&PDGAPUB.joueurs?PDGAPUB:{majLe:PDGA_INIT,joueurs:Object.fromEntries(REFPDGA0.map(f=>[normN(f.n),{nom:f.n,h:f.h.map(e=>[e[0],e[1],e[2],PDGA_INIT])}]))};
+  const dr=BUD.isAdmin&&BUD.isAdmin()?BUD.read('pdga-brouillon',null):null;return dr&&dr.joueurs&&(dr.majLe||'')>=(pub.majLe||'')?dr:pub}
+let REFPDGA=[];function refsMaj(){REFPDGA=Object.values(pdgaData().joueurs||{}).map(j=>({n:j.nom,h:(j.h||[]).slice().sort((a,b)=>a[0].localeCompare(b[0]))}));RTG_CACHE=new WeakMap()}
+/* le 2e mardi d'un mois (jour des mises à jour des ratings PDGA), et le dernier passé */
+function mardi2(y,m){const d=new Date(Date.UTC(y,m,1));while(d.getUTCDay()!==2)d.setUTCDate(d.getUTCDate()+1);d.setUTCDate(d.getUTCDate()+7);return d.toISOString().slice(0,10)}
+function dernierMardi2(){const t=today(),y=+t.slice(0,4),m=+t.slice(5,7)-1,T=mardi2(y,m);return t>=T?T:mardi2(m?y:y-1,m?m-1:11)}
+const ratingCourant=k=>{const f=REFPDGA.find(f=>normN(f.n)===k);if(!f||!f.h.length)return null;const e=f.h[f.h.length-1];return{d:e[0],r:e[1],nr:e[2]}};
+/* rating PDGA d'un joueur de référence à une date : le dernier publié ce jour-là ou avant (calculé sur au moins 6 rondes).
+   Jamais un rating publié après : la valeur d'une ronde ne doit dépendre que de ce qu'on savait le jour où elle a été jouée. */
+function ratingA(k,date){const f=REFPDGA.find(f=>normN(f.n)===k);if(!f)return null;const av=f.h.filter(e=>e[2]>=6&&e[0]<=date);return av.length?av[av.length-1][1]:null}
+/* le barème d'un parcours à une date : il n'utilise que les rondes jouées jusqu'à ce jour et les ratings publiés jusqu'à ce jour.
+   Une ronde garde donc sa valeur : une ronde jouée plus tard ou un nouveau rating ne la changent pas après coup.
+   Les rondes jouées avant la mise en service (RTG_DEBUT) sont toutes notées avec le barème de ce jour-là. */
+const RTG_DEBUT='2026-12-24';
+/* le rating à associer à une ronde d'un joueur de référence : le dernier publié avant la ronde, sinon le premier publié après,
+   pourvu qu'il soit déjà connu à la date du barème */
+function ratingP(k,dr,horizon){const f=REFPDGA.find(f=>normN(f.n)===k);if(!f)return null;const h=f.h.filter(e=>e[2]>=6&&e[0]<=horizon&&(!e[3]||e[3]<horizon));if(!h.length)return null;
+  const av=h.filter(e=>e[0]<=dr);return(av.length?av[av.length-1]:h[0])[1]}
+function bareme(D,id,date){const M=ratingModel(D);if(!M)return null;const q=id+'|'+date;if(M.cache.has(q))return M.cache.get(q);let B=null;
+  try{const L=(M.byC.get(id)||[]).filter(x=>x.date<=date),pts=[];
+    for(const f of REFPDGA){const k=normN(f.n),R=L.filter(x=>x.k===k).map(x=>({s:x.diff,r:ratingP(k,x.date,date)})).filter(o=>o.r!=null);if(R.length<3)continue;
+      const ms=mean(R.map(o=>o.s)),sd=Math.max(1,Math.sqrt(R.reduce((a,o)=>a+(o.s-ms)**2,0)/(R.length-1))),nr=Math.max(6,...f.h.filter(e=>e[0]<=date&&(!e[3]||e[3]<date)).map(e=>e[2]));
+      pts.push({x:ms,r:mean(R.map(o=>o.r)),sd,n:R.length,nr})}
+    if(pts.length>=3&&Math.max(...pts.map(p=>p.x))-Math.min(...pts.map(p=>p.x))>=3){
+      let b=-10,a=0;for(let it=0;it<5;it++){const w=pts.map(p=>1/(30*30/p.nr+b*b*p.sd*p.sd/p.n)),W=w.reduce((s,y)=>s+y,0),mx=pts.reduce((s,p,i)=>s+w[i]*p.x,0)/W,my=pts.reduce((s,p,i)=>s+w[i]*p.r,0)/W;
+        let sxy=0,sxx=0;pts.forEach((p,i)=>{sxy+=w[i]*(p.x-mx)*(p.r-my);sxx+=w[i]*(p.x-mx)**2});if(sxx>0&&sxy<0)b=sxy/sxx;a=my-b*mx}
+      /* garde-fou : un coup doit valoir entre 0,7 et 2 fois le barème officiel (8,25 points par coup sur 18 trous) */
+      const nh=(M.byC.get(id)[0]||{c:{holes:[]}}).c.holes.length||18,ref=8.25*18/nh;
+      if(-b>=0.7*ref&&-b<=2*ref)B={a,b,n:pts.length}}}catch(e){B=null}
+  M.cache.set(q,B);return B}
+function ratingModel(D){if(!D||!D.parts)return null;if(RTG_CACHE.has(D))return RTG_CACHE.get(D);const byC=new Map();
+  for(const x of D.parts){if(!byC.has(x.c.id))byC.set(x.c.id,[]);byC.get(x.c.id).push(x)}
+  const M={byC,cache:new Map()};RTG_CACHE.set(D,M);return M}
+/* valeur d'une ronde sur le barème de son parcours le jour où elle a été jouée, arrondie à 5 points */
+function valRonde(D,x){const B=bareme(D,x.c.id,x.date<RTG_DEBUT?RTG_DEBUT:x.date);if(!B)return null;return Math.round((B.a+B.b*x.diff)/5)*5}
+
 function carnetData(PUB){const C=new Map(),P=new Map(),R=new Map();
   for(const src of [PUB,BUD.get('carnet-club'),BUD.get('carnet')]){if(!src)continue;
     for(const c of arr(src.courses))if(!C.has(c.id))C.set(c.id,c);
@@ -927,6 +986,8 @@ Object.assign(INFO,{
   creg:['Régularité et vent',['Écart type : de combien tes rondes s’écartent en général de ta moyenne. Plus il est petit, plus tu es régulier.','Vent : tes rondes avec 2 m/s de vent ou plus, comparées aux autres.','Calculé sur ton parcours le plus joué.']],
   cconseils:['Conseils',['Choisis d’après tes rondes, avec les règles d’un entraîneur.','Trois conseils au plus, le plus important d’abord.']],
   cparc:['Tes parcours',['Pour chaque parcours joué sur la période : le nombre de rondes, ta moyenne par rapport au par, son évolution, ton record et ta dernière ronde.','Évolution : ▲ tu fais moins de coups, ▼ tu en fais plus. Chaque parcours est comparé à lui-même.','Forme du moment : ta dernière ronde comparée à la moyenne de tes 5 rondes d’avant sur le même parcours, à 1 coup près.']],
+  clubj:['Les joueurs du club',['Pour chaque joueur du carnet : son rating PDGA en cours (s’il en a un), son genre et sa longueur de drive.','Les ratings viennent de pdga.com. Ils servent au rating de chaque ronde, indiqué par le coach.','Le genre et les drives sont ceux enregistrés sur cet appareil. « Deviné » : le coach l’a déduit du prénom.','En mode admin : la mise à jour des ratings PDGA, joueur par joueur, puis le fichier pdga.json à mettre sur GitHub.']],
+  lrat:['Rating de tes rondes',['Pour chaque ronde : le rating PDGA auquel elle correspondrait, d’après le barème de son parcours.','Replié : sur chaque parcours, ta dernière ronde, ta meilleure et ta moins bonne, depuis le début.','Déplié : toutes tes rondes, mois par mois. Seul le dernier mois est ouvert.','Le barème d’un parcours : des joueurs du club classés PDGA y servent de référence, et leur score moyen correspond à leur rating de la même époque. Un même score sur un même parcours vaut la même chose pour tout le monde.','La valeur d’une ronde est fixée le jour où elle est jouée : les rondes suivantes ou un nouveau rating ne la changent plus.','« — » : ce parcours n’a pas encore de barème (trop peu joué par des joueurs classés).','C’est une indication : le coach ne s’en sert pas pour juger ta progression.']],
   plan:['Ton plan de jeu',['Chaque parcours trou par trou, dans l’ordre, avec une couleur par façon de le jouer.','Le coach classe chaque trou d’après tes 30 derniers passages, ou tes 12 derniers si tu y progresses nettement : le plan suit ton niveau. Le détail montre aussi tes 6 derniers passages.','Trou à îlot : le coach lit les scores ainsi. Birdie : posé sur l’îlot du premier coup. Par : raté, puis putt réussi depuis la zone de dépôt. Bogey : raté une fois. Double ou triple bogey : deux lancers hors de l’îlot, donc deux pénalités. C’est la lecture la plus probable, le coach ne voit pas où tombe le disque.','C’est une stratégie, pas un bilan de la période : le coach regarde tes 30 derniers passages sur chaque trou, quelle que soit la période choisie. Un trou commun à plusieurs parcours compte tous ses passages, par exemple le trou 1 du Chaton et celui du Tigre.','Vert, attaque : tu y fais birdie, même de temps en temps, sans bogey fréquent. Ou tes lancers réussis te laissent à 8 m ou moins du panier. Ou les joueurs de ton niveau y font souvent birdie.','Orange, prudence : birdies et bogeys tous deux fréquents, par exemple sur un trou à hazard. N’attaque que si ton lancer d’attaque est sûr : le drive sur un par 3, le deuxième lancer sur un par 4, les premiers lancers sur un par 5.','Gris, vise le par : birdie rare et bogey fréquent, ou trou trop long pour ton drive.','Rouge, danger : tu y perds beaucoup de coups, ou les doubles bogeys y sont fréquents.','Gris clair : rien de particulier, ou pas encore assez de passages : il en faut 5.','Attention, plus de bogeys ces derniers temps : sur tes 6 derniers passages, au moins 3 bogeys ou pire, nettement plus que sur les 20 d’avant, ou un score moyen bien moins bon. À l’inverse, un trou en net progrès est signalé dans son détail.','Touche un trou pour son détail.']],
   lforme:['Ta forme',['Avec « Mon évolution » : tes 3 derniers mois, comparés à tes 3 premiers mois.','Avec « Comparer » : ton niveau sur la période choisie, comparé à la référence (la période d’avant, tes débuts ou des mois au choix).','Chaque parcours est comparé à lui-même ; le verdict général réunit ces comparaisons, sans jamais mélanger les scores de deux parcours.','Entre les parcours : ce que l’un dit de l’autre, par exemple les trous communs au Tigre et au Chaton.']],
   lprofil:['Ton profil de jeu',['Ton score selon le type de trou : par 3 courts (moins de 80 m), par 3 longs, par 4 et 5.','D’abord parcours par parcours, puis ce qui en ressort sur l’ensemble.']],
@@ -954,6 +1015,21 @@ function parcoursHTML(A){const mo=x=>x.mR!=null?x.mR:x.mP,PC=(A.L&&A.L.pc||[]).f
   return fold('cparc','Tes parcours',pk,`${PC.map(x=>`<div class="pcl"><div class="pch"><b>${esc(x.c.name)}</b><small>${nb(x.nr,'ronde')} · ${esc(x.lbl||A.lbl)}</small></div>
       <div class="pcg">${cell(A.per==='mois'?'Moyenne':'Dernières rondes',mo(x)!=null?sgn(mo(x)):'–',evo(x))}${x.d!=null?cell(cap(x.q||q),sgn(x.mA)):''}${cell('Record',sgn(x.best))}</div>${fo(x)}</div>`).join('')}
     <p class="muted small" style="margin:8px 0 0">Chaque parcours est comparé à lui-même : les scores de deux parcours ne se mélangent jamais.</p>`,false)}
+/* le rating de chaque ronde : une simple indication, jamais utilisée dans l'analyse */
+function ratingsHTML(D,k,pcF){const L=D.parts.filter(x=>x.k===k&&(!pcF||x.c.id===pcF)).sort((a,b)=>(b.t||b.date).localeCompare(a.t||a.date));if(!L.length)return'';
+  const V=new Map(L.map(x=>[x,valRonde(D,x)]));if(![...V.values()].some(v=>v!=null))return'';
+  const an=today().slice(0,4),dt=d=>d.slice(8,10)+'/'+d.slice(5,7)+(d.slice(0,4)!==an?'/'+d.slice(2,4):''),sc=x=>Math.abs(x.diff)<0.05?'par':sgn(x.diff),
+    nbC=new Set(L.map(x=>x.c.id)).size,tag=x=>!pcF&&nbC>1?`<span class="rttag">${esc(x.c.name)}</span>`:'';
+  /* replié : par parcours (jamais de mélange), la dernière, la meilleure et la moins bonne */
+  const byC=new Map();for(const x of L){if(V.get(x)==null)continue;if(!byC.has(x.c.id))byC.set(x.c.id,[]);byC.get(x.c.id).push(x)}
+  const ln=(l,x)=>`${l} · ${dt(x.date)} · ${sc(x)} · <b>${V.get(x)}</b>`;
+  const pk=[...byC.values()].sort((a,b)=>b.length-a.length).map(R=>{const by=(f)=>R.reduce((m,x)=>f(V.get(x),V.get(m))?x:m,R[0]);
+    const best=by((a,b)=>a>b),worst=by((a,b)=>a<b);
+    return`<b>${esc(R[0].c.name)}</b><br>`+[ln('Dernière',R[0]),...(R.length>=3?[ln('Meilleure',best),ln('Moins bonne',worst)]:[])].join('<br>')}).join('<br>');
+  /* déplié : toutes les rondes, mois par mois, le dernier mois ouvert */
+  const M=new Map();for(const x of L){const m=x.date.slice(0,7);if(!M.has(m))M.set(m,[]);M.get(m).push(x)}
+  const body=[...M].map(([m,R],i)=>`<details class="rtm"${i===0?' open':''}><summary>${cap(moisL(m+"-01"))} · ${nb(R.length,'ronde')}</summary>${R.map(x=>`<div class="rtr"><span>${tag(x)}${dt(x.date)} · ${sc(x)} (${x.sc.reduce((a,b)=>a+b,0)})</span><b>${V.get(x)!=null?V.get(x):'—'}</b></div>`).join('')}</details>`).join('');
+  return fold('lrat','Rating de tes rondes',pk,body+`<p class="muted small" style="margin:8px 0 0">Une indication, d’après des joueurs du club classés PDGA : le coach ne s’en sert pas pour juger ta progression.</p>`,false)}
 /* un paragraphe du texte : « § » donne un sous-titre (par exemple le nom d'un parcours), « • » une piste */
 /* ---------- écouter l'analyse : la voix du téléphone lit le texte, rien ne part en ligne ---------- */
 /* lecture par la voix du téléphone : retirée (maj-95). Le code reste en sommeil : remettre la détection pour la réactiver. */
@@ -1833,6 +1909,8 @@ function pointRonde(D,k){const mine=D.parts.filter(x=>x.k===k);if(!mine.length)r
     else if(rk<=3)EV.push({p:85,t:`La ${rk}e meilleure ronde du club ici, sur ${CL.length+1}.`})}
   if(EV.length){h='up';const T=EV.sort((a,b)=>b.p-a.p).slice(0,3).map(e=>e.t);let L2=L.filter(t=>![...evH].some(i=>t.startsWith(`Le ${i+1} :`)));
     L2=L2.filter(t=>!/^(Un birdie au \d+ : c’est rare pour toi|Ton record sur ce parcours)/.test(t)||!T.some(u=>/Record du club|égales le record/.test(u)));const ix=L2.length>1&&/^(Top|Pas mal|Dans ta moyenne|Un peu en dessous|Tu t’es un peu craqué|Une de tes premières|Ton record)/.test(L2[1])?2:1;L2.splice(Math.min(ix,L2.length),0,...T);L.length=0;L.push(...L2)}
+  /* ce que vaut la ronde, en rating PDGA estimé */
+  {const v=valRonde(D,x);if(v!=null)L.splice(1,0,`Cette ronde correspondrait à un rating PDGA d’environ ${v}.`)}
   return{t:'r',x,sig:sigR(x),date:x.date,h,L}}
 function pointPutt(S){if(!S||!S.length)return null;const d=S.reduce((a,s)=>s.date>a?s.date:a,''),T=S.filter(s=>s.date===d),wb=parDist(S).by,PT=parDist(T),n1=PT.z.C1.n,n2=PT.z.C2.n;
   const L=[];let h='eq';L.push(`Entraînement au putt, ${quandT(d)} : ${fr(PT.z.all.n)} putts${T.length>1?`, ${T.length} parties`:''}.`);
@@ -1856,7 +1934,7 @@ function pointPutt(S){if(!S||!S.length)return null;const d=S.reduce((a,s)=>s.dat
 function pointCarte(P){if(!P)return'';const vu=VU0,neuf=vu[P.t]!==P.sig&&P.date>=BUDP.plus(today(),-1);
   const L=motVh(P.L,P.h);return`<div class="card pointc${neuf?' neuf':''}" data-pt="${P.t}" data-sig="${esc(P.sig)}">${hd('point',(P.t==='r'?'Ta dernière ronde':'Ton dernier entraînement')+(neuf?' <span class="nouv">Nouveau</span>':''))}${L.map(t=>`<p>${t}</p>`).join('')}</div>`}
 function pointVu(root){if(DEMO)return;const vu=BUD.read('point-vu',{})||{};let ch=false;root.querySelectorAll('.pointc[data-sig]').forEach(c=>{if(vu[c.dataset.pt]!==c.dataset.sig){vu[c.dataset.pt]=c.dataset.sig;ch=true}});if(ch)BUD.write('point-vu',vu)}
-INFO.point=['Le point du coach',['Ce que le coach pense de ta dernière ronde ou de ton dernier entraînement au putt, comme un coéquipier que tu croises après avoir joué.','Top, pas mal, dans ta moyenne ou un peu craqué : c’est comparé à ta moyenne sur ce parcours (tes 10 rondes d’avant), ou à ta réussite des 30 jours d’avant pour le putt.','Tout est mesuré à ton niveau : un écart compte s’il dépasse ce que tes scores font d’habitude d’une ronde à l’autre (au moins un coup pour 12 trous). Sur un trou, un double coûte cher à un joueur régulier, moins à un joueur dont les scores varient beaucoup ; un par ou un birdie sur un trou difficile pour toi est mis en avant.','Puis un détail qui raconte la ronde : le trou où tu as brillé, celui qui a coûté (avec ton score exact), une série, un départ ou une fin de ronde difficile, tes birdies (plus ou moins que d’habitude, cette fois et sur tes 5 dernières rondes ici), et ton objectif.','Les exploits sont mesurés à tout le club : un trou en 1, un eagle, un birdie sur un trou où presque personne n’en fait, un record ou un podium du club sur le parcours, ou ton premier birdie sur un trou.','Une seule ronde ne dit pas si tu progresses : pour ça, regarde ton évolution.','« Nouveau » : une ronde ou une séance d’aujourd’hui ou d’hier que tu n’as pas encore vue. Une pastille le signale aussi sur l’accueil.']];
+INFO.point=['Le point du coach',['Ce que le coach pense de ta dernière ronde ou de ton dernier entraînement au putt, comme un coéquipier que tu croises après avoir joué.','Top, pas mal, dans ta moyenne ou un peu craqué : c’est comparé à ta moyenne sur ce parcours (tes 10 rondes d’avant), ou à ta réussite des 30 jours d’avant pour le putt.','Tout est mesuré à ton niveau : un écart compte s’il dépasse ce que tes scores font d’habitude d’une ronde à l’autre (au moins un coup pour 12 trous). Sur un trou, un double coûte cher à un joueur régulier, moins à un joueur dont les scores varient beaucoup ; un par ou un birdie sur un trou difficile pour toi est mis en avant.','Puis un détail qui raconte la ronde : le trou où tu as brillé, celui qui a coûté (avec ton score exact), une série, un départ ou une fin de ronde difficile, tes birdies (plus ou moins que d’habitude, cette fois et sur tes 5 dernières rondes ici), et ton objectif.','Les exploits sont mesurés à tout le club : un trou en 1, un eagle, un birdie sur un trou où presque personne n’en fait, un record ou un podium du club sur le parcours, ou ton premier birdie sur un trou.','La valeur de la ronde en rating PDGA est une estimation, pas un rating officiel. Le coach fait comme la PDGA en tournoi : sur chaque parcours, des joueurs du club qui ont un rating PDGA servent de référence. Le score moyen de chacun sur ce parcours correspond à son rating de la même époque, et la droite qui passe au mieux entre eux donne le barème du parcours (tel score = tel rating). Toute ronde y est lue, que le joueur ait un rating ou non : un même score sur un même parcours vaut la même chose pour tout le monde. La valeur d’une ronde est fixée le jour où elle est jouée : le barème n’utilise que les rondes et les ratings connus ce jour-là, donc les rondes suivantes ou un nouveau rating ne la changent plus. Les rondes jouées avant le 24 décembre 2026 sont toutes notées avec le barème de ce jour-là. Un joueur de référence pèse plus quand son rating repose sur beaucoup de rondes PDGA et quand il a beaucoup joué le parcours, avec des scores réguliers. Ce chiffre est seulement indicatif : le coach ne s’en sert pas pour juger ta progression.','Une seule ronde ne dit pas si tu progresses : pour ça, regarde ton évolution.','« Nouveau » : une ronde ou une séance d’aujourd’hui ou d’hier que tu n’as pas encore vue. Une pastille le signale aussi sur l’accueil.']];
 
 const pointNeuf=P=>P&&VU0[P.t]!==P.sig&&P.date>=BUDP.plus(today(),-1);
 function pointsHTML(){const k=(document.getElementById('whoC')||{}).value||BUD.read('coach-carnet',null),Q=[];
@@ -2040,7 +2118,40 @@ function reperesHTML(k,prof,J0){const autres=J0.filter(j=>j.k!==k),P=profils()[k
   const dN=(DEPS.find(d=>d[0]===(prof.dep||'expert'))||DEPS[0])[1],sx=sexeDe(k),repP=[sx==='f'?'Joueuse':sx==='m'?'Joueur':'Joueur ou joueuse ?',age==='16+'?'16 ans ou plus':age==='moins16'?'moins de 16 ans':'âge non indiqué','départ '+dN.toLowerCase(),prof.db?'drive réussi '+prof.db+' m':'drives non indiqués'].join(' · ');
   const nomJ=(J0.find(j=>j.k===k)||{}).name||'',moiJ=!MOIK||k===MOIK,titJ=moiJ?'Toi : joueur ou joueuse, âge, départ, drives':`${esc(nomJ)} : joueur ou joueuse, âge, départ, drives`;
   return`<div class="sec" id="reperes">Tes repères</div>${tonH}<details class="card fold regl" data-regl="rep"><summary>${hd('reperes',titJ)}<p class="peek">${esc(repP)}</p><span class="more"><span class="o1">Modifier</span><span class="o2">Replier</span></span></summary><div style="margin-top:8px">${formRep(prof,k)}</div>
-    ${autres.length?`<details style="margin-top:14px"><summary style="cursor:pointer;font-weight:600">Départ des autres joueurs</summary><p class="muted small" style="margin:6px 0">Le coach compare tes résultats à ceux des joueurs de ton niveau qui partent du même départ que toi (ou, s’ils sont trop peu, à tous ceux de ton départ). Les moyennes sont pondérées par joueur : chacun pèse autant, quel que soit son nombre de rondes.</p>${autres.map(j=>`<div class="kv"><span>${esc(j.name)}</span><select data-dj="${esc(j.k)}" aria-label="Départ de ${esc(j.name)}" style="min-height:38px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);font:inherit">${DEPS.map(([v,t])=>`<option value="${v}" ${depDe(j.k)===v?'selected':''}>${t}</option>`).join('')}</select></div>`).join('')}</details>`:''}</details>`}
+    ${autres.length?`<details style="margin-top:14px"><summary style="cursor:pointer;font-weight:600">Départ des autres joueurs</summary><p class="muted small" style="margin:6px 0">Le coach compare tes résultats à ceux des joueurs de ton niveau qui partent du même départ que toi (ou, s’ils sont trop peu, à tous ceux de ton départ). Les moyennes sont pondérées par joueur : chacun pèse autant, quel que soit son nombre de rondes.</p>${autres.map(j=>`<div class="kv"><span>${esc(j.name)}</span><select data-dj="${esc(j.k)}" aria-label="Départ de ${esc(j.name)}" style="min-height:38px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);font:inherit">${DEPS.map(([v,t])=>`<option value="${v}" ${depDe(j.k)===v?'selected':''}>${t}</option>`).join('')}</select></div>`).join('')}</details>`:''}</details>`+clubHTML(J0)}
+/* ---------- Les joueurs du club : rating PDGA, genre, drives ; et, pour l'admin, la mise à jour des ratings ---------- */
+const dFR=d=>d?d.slice(8,10)+'/'+d.slice(5,7)+'/'+d.slice(0,4):'';
+function clubHTML(J0){if(!J0||!J0.length)return'';const P=profils(),D=pdgaData(),adm=BUD.isAdmin&&BUD.isAdmin();
+  const L=J0.map(j=>({j,rc:ratingCourant(j.k)})).sort((a,b)=>(b.rc?b.rc.r:0)-(a.rc?a.rc.r:0)||a.j.name.localeCompare(b.j.name));
+  const nR=L.filter(o=>o.rc).length,der=L.filter(o=>o.rc).map(o=>o.rc.d).sort().pop();
+  const lig=o=>{const p=P[o.j.k]||{},sx=p.sexe||sexeDe(o.j.k);return`<div class="cj"><div class="cjh"><b>${esc(o.j.name)}</b><span>${o.rc?`rating PDGA <b>${o.rc.r}</b>`:'<span class="muted">pas de rating PDGA</span>'}</span></div><p class="muted small">${sx==='f'?'Joueuse':'Joueur'}${p.sexe?'':' (deviné)'} · ${p.db?'drive réussi '+p.db+' m':'drives non indiqués'}${o.rc?` · rating du ${dFR(o.rc.d)}`:''}</p></div>`};
+  const pub=PDGAPUB&&PDGAPUB.majLe||PDGA_INIT,enAttente=adm&&(D.majLe||'')>pub;
+  const maj=adm?`<details class="pdgaup" style="margin-top:12px"${enAttente?' open':''}><summary style="cursor:pointer;font-weight:600">Mise à jour des ratings PDGA</summary>
+    ${enAttente?`<div class="pdgapub"><p class="small" style="margin:8px 0 6px"><b>À publier :</b> tes ratings du ${dFR(D.majLe)} ne sont que sur cet appareil. Télécharge pdga.json et mets-le sur GitHub (dossier data).</p><div class="row" style="flex-wrap:wrap;gap:8px;justify-content:flex-start;margin-top:6px"><button type="button" class="btn acc" data-pdga="dl">Télécharger pdga.json</button><a class="btn" style="display:inline-flex;align-items:center;text-decoration:none;background:var(--panel);color:var(--coach)" href="${esc(BUD.UPLOAD_URL||'')}" target="_blank" rel="noopener noreferrer">Ouvrir GitHub (dossier data) ↗</a></div></div>`:''}
+    <p class="muted small" style="margin:8px 0">Recopie les ratings de pdga.com (mis à jour le 2e mardi du mois). Laisse vide si un joueur n’a pas changé ou n’a pas de rating.</p>
+    <label class="small">Date de la mise à jour PDGA <input type="date" id="pdgaDate" value="${dernierMardi2()}" style="min-height:38px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);font:inherit;margin-left:6px"></label>
+    ${L.map(o=>`<div class="pdr"><div class="cjh"><b>${esc(o.j.name)}</b><span class="muted small">${o.rc?`avant : ${o.rc.r} (${o.rc.nr} rondes)`:'pas de rating'}</span></div><div class="pdi"><input type="number" inputmode="numeric" min="300" max="1150" placeholder="Rating" data-pk="${esc(o.j.k)}" data-pn="${esc(o.j.name)}" aria-label="Nouveau rating de ${esc(o.j.name)}"><input type="number" inputmode="numeric" min="0" max="200" placeholder="${o.rc?o.rc.nr:'Rondes'}" data-pr="${esc(o.j.k)}" aria-label="Rondes utilisées pour ${esc(o.j.name)}"><small class="muted">rondes</small></div></div>`).join('')}
+    <div class="row" style="margin-top:10px;justify-content:flex-start"><button type="button" class="btn acc" data-pdga="ok">Enregistrer les ratings</button></div></details>`:'';
+  const pk=nR?`${nb(nR,'joueur')} avec un rating PDGA${der?` · dernière mise à jour du ${dFR(der)}`:''}`:'Ratings PDGA, genre et drives';
+  return`<details class="card fold regl" data-regl="club"><summary>${hd('clubj','Les joueurs du club')}<p class="peek">${pk}</p><span class="more"><span class="o1">Voir les joueurs</span><span class="o2">Replier</span></span></summary>
+    <div style="margin-top:8px">${L.map(lig).join('')}</div><p class="muted small" style="margin:8px 0 0">Le genre et les drives sont ceux enregistrés sur cet appareil : pour les changer, choisis le joueur en haut puis ouvre sa tuile.</p>${maj}</details>`}
+function pdgaFichier(){const D=pdgaData();return{format:'bud-pdga',majLe:D.majLe,joueurs:D.joueurs}}
+function lierPdga(box){box.querySelectorAll('[data-pdga="dl"]').forEach(b=>b.onclick=()=>{const t=JSON.stringify(pdgaFichier(),null,1),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'application/json'}));a.download='pdga.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)});
+  box.querySelectorAll('[data-pdga="ok"]').forEach(b=>b.onclick=()=>{const f=b.closest('.pdgaup'),dt=(f.querySelector('#pdgaDate')||{}).value||dernierMardi2();
+    if(dt>today()){toast('La date de mise à jour ne peut pas être dans le futur.');return}
+    const D=JSON.parse(JSON.stringify(pdgaData())),J=D.joueurs||{};let n=0,bad=0;
+    f.querySelectorAll('[data-pk]').forEach(i=>{if(i.value==='')return;const r=Math.round(+i.value);if(!(r>=300&&r<=1150)){bad++;return}const k=i.dataset.pk,o=J[k]||(J[k]={nom:i.dataset.pn,h:[]}),
+      ri=f.querySelector(`[data-pr="${CSS.escape(k)}"]`),prev=o.h.length?o.h[o.h.length-1][2]:0,nr=ri&&ri.value!==''?Math.round(+ri.value):prev;
+      o.h=o.h.filter(e=>e[0]!==dt);o.h.push([dt,r,nr,today()]);o.h.sort((a,b)=>a[0].localeCompare(b[0]));n++});
+    if(bad){toast('Un rating doit être un nombre entre 300 et 1150.');return}
+    D.joueurs=J;D.majLe=new Date().toISOString();BUD.write('pdga-brouillon',D);refsMaj();
+    toast(n?`${nb(n,'rating')} enregistré${n>1?'s':''}. Pense à publier pdga.json.`:'Mise à jour notée sans changement. Pense à publier pdga.json.',5000);render();alertePdga()})}
+/* rappel pour l'admin : le 2e mardi du mois, tant que les ratings ne sont pas saisis puis publiés */
+function alertePdga(){try{if(!(BUD.isAdmin&&BUD.isAdmin()))return;const T=dernierMardi2(),pub=PDGAPUB&&PDGAPUB.majLe||PDGA_INIT,dr=BUD.read('pdga-brouillon',null),dm=dr&&dr.majLe||'';
+  const go=()=>{const b=document.querySelector('[data-og="regl"]');if(b)b.click();setTimeout(()=>{const d=document.querySelector('[data-regl="club"]');if(d){d.open=true;const u=d.querySelector('.pdgaup');if(u)u.open=true;d.scrollIntoView({block:'start'})}},150)};
+  if(dm>pub)BUD.bar('pdga',`Ratings PDGA saisis mais pas encore en ligne : télécharge pdga.json et mets-le sur GitHub.`,[{label:'Y aller',primary:true,run:go}]);
+  else if(pub<T)BUD.bar('pdga',`Nouveaux ratings PDGA depuis le ${dFR(T)} : pense à les mettre à jour.`,[{label:'Mettre à jour',primary:true,run:go},{label:'Plus tard',run:()=>{}}]);else BUD.closeBar&&BUD.closeBar('pdga')}catch(e){}}
+
 /* Carnet : le joueur est celui relié au joueur de Putt Training, sinon celui qui porte le même nom, sinon le dernier choisi */
 /* mode test (version Claude) : une ronde du jour fabriquée à partir des habitudes du joueur, et sa dernière séance de putt recopiée à la date du jour ; rien n'est enregistré */
 const nNd=n=>String(n||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\s+/g,' ').trim();
@@ -2079,6 +2190,7 @@ function renderCarnet(pp,S,PE){PE=PE||'mois';const box=document.getElementById('
   const pcH=cs.length>1?`<div class="pcs"><p class="q">Quel parcours ?</p><div class="chips" role="group" aria-label="Parcours">${chip('pc','','Tous les parcours',!pcF)}${cs.map(c=>chip('pc',esc(c.id),esc(c.name),pcF===c.id)).join('')}</div></div>`:'';
   box.innerHTML=`<div class="who"><label for="whoC">Joueur du carnet</label><select id="whoC"${fige?' disabled':''}>${J0.map(j=>`<option value="${esc(j.k)}" ${j.k===k?'selected':''}>${esc(j.name)} · ${nb(j.n,'ronde')} en tout</option>`).join('')}</select>${SANSP?`<p class="muted small" style="margin:4px 0 0">${esc((J0.find(j=>j.k===k)||{}).name||'Ce joueur')} n’a pas de séances de Putt Training sur ce téléphone : le coach montre ses rondes.</p>`:''}</div>`+pcH+(()=>{const PG=PROG?progHTML(D,k,pcF,SRC==='mix'?S:null,true,SRC==='mix'):null;const CP0=CP;if(PROG)CP=C3MF(CP.ext);try{const ppk=ptDe(k)||(pp&&pp.carnet&&normN(pp.carnet.name)===k?pp:null);prof.ptLie=!!ppk;prof.aucunLien=!Object.values((BUD.get('putt')||{}).players||{}).some(p=>p.carnet);const Ac=analyseCarnet(D,k,prof,SRC==='mix'?puttZ(ppk):null,PE,pcF);if(SRC==='mix'){const Ap0=PE==='mois'?analyse(S||[]):analyseDebut(S||[]),Ap=Ap0.vide?analyse([]):Ap0;IA={kind:'mix',per:PE,Ap,Ac};const nomP=(pp||{}).name||'Moi',mid=carnetHTML(Ac,nom,true)+(()=>{if(!Ap.nS)return'';const c0=CR;CR=Ap.R||null;const mp=motPutt(Ap,PE),x=grp('gputt-m',puttTitre(Ap,PE),mp[1]||'',PE==='mois'?bilanHTML(Ap,nomP,true):bilanDebutHTML(Ap,nomP,true),false,'p');CR=c0;return x})();
     return demandeHTML(k,prof)+(PG!=null?PG+suiteHTML():avertHTML([...avertCarnet(Ac),...avertPutt(Ap0,PE)])+motHTML(motMix(Ap,Ac,PE)))+objectifs(Ac,Ap)+mixHTML(Ap,Ac,S||[],D.parts.filter(x=>x.k===k),mid)+iaHTML()+reperesHTML(k,prof,J0)}IA={kind:'carnet',per:PE,Ac};return demandeHTML(k,prof)+(PG!=null?PG+suiteHTML():avertHTML(avertCarnet(Ac))+motHTML(motCarnet(Ac)))+(Ac.n?objectifs(Ac,null):'')+carnetHTML(Ac,nom)+(Ac.n?iaHTML():'')+reperesHTML(k,prof,J0)}finally{CP=CP0}})();
+  box.insertAdjacentHTML('beforeend',ratingsHTML(D,k,pcF));
   if(SRC==='mix')plier(box,true);
   /* « Mon évolution » : « En bref » dit les deux, la tendance depuis le début et les 3 derniers mois comparés aux 3 d'avant */
   if(PROG&&SRC==='mix'){const card=box.querySelector('[data-i=mbref]');const ul=card&&card.closest('.card').querySelector('ul.brief');
@@ -2089,7 +2201,7 @@ function renderCarnet(pp,S,PE){PE=PE||'mois';const box=document.getElementById('
       for(const o of [...byC.values()].map(l=>pgParcours(l,l[0].c)).filter(o=>o.sens).sort((a,b)=>b.n-a.n).slice(0,3)){const v=o.reg?'up':o.v;
         L.push(li(v==='up'||v==='dn'?v:'eq',`${esc(o.nom)} : de ${pgTp(o.reg?o.y0C:o.y0)} à ${pgTp(o.reg?o.y1C:o.y1)} ${DEP()}${o.rec&&!o.rec.peu?` ; ces ${o.rec.mo} derniers mois, ${({up:'mieux qu’avant','up?':'un peu mieux, à confirmer',eq:'comme avant',nd:'rien de net','dn?':'un peu moins bien, à confirmer',dn:'moins bien qu’avant'})[o.rec.vr]}`:''}.`))}
       const pri=[...ul.children].find(x=>/Priorité/.test(x.textContent));if(L.length)ul.innerHTML=L.join('')+(pri?pri.outerHTML:'')}}
-  lierForms(box,k,()=>renderCarnet(pp,S));
+  lierForms(box,k,()=>renderCarnet(pp,S));lierPdga(box);
   box.querySelector('#whoC').onchange=e=>{BUD.write('coach-carnet',e.target.value);renderCarnet(pp,S,PE)};
   box.querySelectorAll('[data-g="pc"]').forEach(b=>b.onclick=()=>{BUD.write('coach-pc',b.dataset.v);renderCarnet(pp,S)});
   const ib=box.querySelector('#iaBtn');if(ib)ib.onclick=()=>iaDlg(texteIA(IA.kind,IA.per,IA.Ap,IA.Ac));
@@ -2122,7 +2234,7 @@ function renderLien(){const box=document.getElementById('lien');if(!box)return;c
 {const rc0=renderCarnet;renderCarnet=function(...a){let r;try{r=rc0.apply(this,a)}finally{if(SRCR){SRC=SRCR;SRCR=null}}ongletiser();return r}}
 render();
 if(ESS){document.documentElement.style.setProperty('--band','light-dark(#557a0c,#33490a)');const h1=document.querySelector('header h1'),hs=document.querySelector('header .hsub');if(h1)h1.textContent='L’essentiel';if(hs)hs.textContent='Tes principales infos en un coup d’œil';document.title='L’essentiel · BUD Central Park';BUD.published('../data/tournoi.json').then(d=>{TOURN=d;TOURNOK=true;render()}).catch(()=>{TOURNOK=true})}
-BUD.published('../data/carnet.json').then(d=>{CLUBP=(d&&d.players)||[];PUBD=DEMO?demoRonde(d):d;PUBOK=true;render()}).catch(()=>{CLUBP=[];PUBOK=true;render()});
+Promise.all([BUD.published('../data/carnet.json'),BUD.published('../data/pdga.json').catch(()=>null)]).then(([d,p])=>{PDGAPUB=p;refsMaj();CLUBP=(d&&d.players)||[];PUBD=DEMO?demoRonde(d):d;PUBOK=true;render();alertePdga()}).catch(()=>{refsMaj();CLUBP=[];PUBOK=true;render()});
 })();
 </script>
 </body>
