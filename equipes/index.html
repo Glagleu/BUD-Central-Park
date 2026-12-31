@@ -26,6 +26,13 @@ h1,h2,h3{font-family:Fredoka,Inter,sans-serif;font-weight:600;line-height:1.1;ma
 .top{background:var(--duoBar);color:#fff;padding:calc(env(safe-area-inset-top,0px) + 14px) 16px 14px;display:flex;align-items:center;gap:12px}
 .top a{color:#fff;text-decoration:none;font-weight:600;font-size:15px;white-space:nowrap}
 .top h1{font-size:22px;flex:1}
+.top .info{flex:none;width:34px;height:34px;border-radius:50%;border:2px solid #fff;background:transparent;color:#fff;font:700 17px Georgia,serif;font-style:italic;cursor:pointer}
+.ov{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.45);display:flex;align-items:flex-start;justify-content:center;padding:max(12px,env(safe-area-inset-top,0px)) 10px;overflow:auto}
+.ov[hidden]{display:none}
+.dlg{background:var(--panel);color:var(--ink);border-radius:16px;max-width:560px;width:100%;padding:16px 18px;margin:10px 0}
+.dlg h2{font-size:22px;margin:0 0 6px}.dlg h3{font-size:17px;margin:14px 0 4px;color:var(--duoInk)}
+.dlg ul{margin:0;padding-left:18px}.dlg li{margin:0 0 5px;font-size:15px;line-height:1.45}
+.dlg a{color:var(--duoInk);font-weight:600}
 main{max-width:640px;margin:0 auto;padding:14px 14px 120px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;margin:0 0 12px}
 .card h2{font-size:20px;margin-bottom:8px}
@@ -113,7 +120,38 @@ table.res td.r,table.res th.r{text-align:right}
 </style>
 </head>
 <body>
-<header class="top"><a href="../">‹ Accueil</a><h1 id="tt">Doublettes & Triplettes</h1></header>
+<header class="top"><a href="../">‹ Accueil</a><h1 id="tt">Doublettes & Triplettes</h1><button type="button" class="info" id="info" aria-label="Comment ça marche">i</button></header>
+<div class="ov" id="infov" hidden><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="infot">
+<h2 id="infot">Comment ça marche</h2>
+<h3>Lancer une ronde</h3>
+<ul><li>Onglet Jouer › Nouvelle ronde.</li>
+<li>Choisis le parcours, le format et le comptage.</li>
+<li>Ajoute les joueurs, puis touche A, B, C ou D pour faire les équipes. Ou laisse faire « Au hasard » ou « Équilibrées ».</li>
+<li>La pastille de couleur : le départ de chaque joueur (bleu, blanc ou rouge). Chacun drive depuis son départ.</li>
+<li>Une seule personne tient la carte pour tout le monde.</li></ul>
+<h3>Les formats</h3>
+<ul><li><b>Best shot</b> : chacun lance, on rejoue tous depuis le meilleur disque.</li>
+<li><b>Worst shot</b> : pareil, depuis le moins bon disque.</li>
+<li><b>Alternate</b> : un seul disque par équipe, lancé à tour de rôle.</li>
+<li><b>Best & worst</b> : un trou en best shot, le suivant en worst shot.</li>
+<li>Seul contre une équipe : on joue avec 1 disque, ou 2 comme une équipe de 2.</li></ul>
+<h3>Saisir les scores</h3>
+<ul><li>Un trou par écran.</li>
+<li>Touche « par » si l’équipe a fait le par, sinon − ou +.</li>
+<li>Touche le chiffre pour l’effacer.</li>
+<li>Les pastilles en bas mènent à un trou. En rouge : un trou sauté.</li>
+<li>« Terminer la ronde ici » pour s’arrêter avant la fin : seuls les trous complets comptent.</li></ul>
+<h3>Le comptage</h3>
+<ul><li><b>Stroke play</b> : le total de lancers de chaque équipe. On peut donner des coups d’avance.</li>
+<li><b>Match play officiel</b> : chaque trou se gagne ou se perd. Le match est joué quand une équipe ne peut plus être rattrapée (« 3 & 2 ») : vous pouvez vous arrêter là.</li>
+<li><b>Match play façon SCBS</b> : comme notre tournoi, on compte les trous gagnés sur tout le parcours.</li>
+<li>En cas d’égalité, vous choisissez à la fin : mort subite ou match nul.</li></ul>
+<h3>Après la ronde</h3>
+<ul><li>Les résultats, à partager sur WhatsApp. « Corriger la carte » rouvre la ronde.</li>
+<li>Pour l’envoyer au club : accueil › Mes données › Envoyer mes rondes au club.</li></ul>
+<p class="small muted">Un mot pas clair ? <a href="../lexique/">Le lexique</a> les explique tous.</p>
+<div class="row" style="justify-content:flex-end;margin-top:10px"><button type="button" class="btn pri" id="infok">J’ai compris</button></div>
+</div></div>
 <main id="app"></main>
 <div class="nav" id="nav" hidden></div>
 <nav id="tabs" class="tabs" hidden>
@@ -450,6 +488,9 @@ function renderClubMatch(){const m=(PUB&&PUB.matchs||[]).find(x=>x.id===VUE.id);
   $('#app').innerHTML=resHTML(m);const nav=$('#nav');nav.hidden=false;nav.innerHTML=`<button class="btn" data-a="acc">Retour</button>`;nav.querySelector('button').onclick=()=>go({v:'accueil'})}
 
 /* ---------- envoi au club, import et publication (admin) ---------- */
+/* ---------- (i) : comment ça marche ---------- */
+{const ov=$('#infov'),open=()=>{ov.hidden=false;$('#infok').focus()},close=()=>{ov.hidden=true};
+  $('#info').onclick=open;$('#infok').onclick=close;ov.onclick=e=>{if(e.target===ov)close()};document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!ov.hidden)close()})}
 /* ---------- démarrage ---------- */
 document.querySelectorAll('#tabs a').forEach(a=>a.onclick=e=>{e.preventDefault();TAB=a.dataset.tab;try{history.replaceState(null,'','#'+TAB)}catch(err){}go({v:'accueil'})});
 if(['jouer','mes','club'].includes(location.hash.slice(1)))TAB=location.hash.slice(1);
