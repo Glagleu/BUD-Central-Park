@@ -31,14 +31,46 @@ nav.toc a{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;
 dl{margin:0}dt{font-weight:700;margin:12px 0 0}dd{margin:2px 0 0;color:var(--mute)}
 #q{width:100%;min-height:44px;border:1px solid var(--line);border-radius:12px;padding:0 14px;font:inherit;background:var(--panel);color:var(--ink);margin:0 0 12px}
 .none{color:var(--mute);font-style:italic}
+.block{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin:0 0 16px}
+.block h2{font-size:24px;margin:0 0 10px}
+.parts{margin:0;padding:0;list-style:none}.parts li{margin:0 0 9px;line-height:1.45}.parts a{color:var(--ink);text-decoration:none;border-bottom:2px solid var(--acc)}
+.lt{border-top:1px solid var(--line)}.lt:first-child{border-top:0}
+.lt summary{display:flex;align-items:center;justify-content:space-between;min-height:46px;cursor:pointer;list-style:none;font-weight:700;font-size:20px}
+.lt summary::-webkit-details-marker{display:none}
+.lt summary::after{content:'›';font-size:22px;color:var(--mute);transition:transform .15s}.lt[open] summary::after{transform:rotate(90deg)}
+.lt summary small{font-size:13px;font-weight:500;color:var(--mute);margin-left:auto;margin-right:12px}
+.mot{border-left:4px solid var(--c);padding:2px 0 2px 12px;margin:0 0 12px}
+.mot dt{margin:0}.mot dd{margin:2px 0 0}
+.ou{display:block;margin-top:3px;font-size:13px;color:var(--mute);font-style:italic}
+#res dl{margin-top:4px}
+.howto{background:var(--panel);border:2px solid var(--acc);border-radius:16px;padding:16px 18px;margin:0 0 16px}
+.howto h2{font-size:24px;margin:0 0 8px}
+.howto ol{margin:0;padding-left:22px}.howto li{margin:0 0 8px}
+.howto a{color:var(--acc);font-weight:600}
+.howto p.i{margin:6px 0 0;color:var(--mute);font-size:14px}
+dd .mode{display:block;margin-top:4px;color:var(--ink)}
+dd a.go{white-space:nowrap;font-weight:600;color:var(--c,var(--acc))}
 </style>
 </head>
 <body>
 <header><div class="wrap"><a class="back" href="../">← BUD Central Park</a><h1>Lexique</h1><p class="hsub">Les mots du disc golf et de l’appli, expliqués simplement.</p></div></header>
 <main class="wrap">
+<section class="howto" id="rondes">
+<h2>Enregistrer tes rondes et les envoyer au club</h2>
+<ol>
+<li><b>Joue avec UDisc</b>, comme d’habitude.</li>
+<li><b>Récupère ta carte</b> dans UDisc : partage l’image de la carte de score. Ou, pour tout d’un coup : Plus › Cartes de score › menu ☰ › Exporter en CSV.</li>
+<li><b>Ajoute-la à ton carnet</b> : <a href="../carnet/#importer">Carnet › Ajouter</a>, puis choisis l’image ou le CSV. Vérifie la grille et enregistre. Sans UDisc : « Saisie manuelle ».</li>
+<li><b>Tes rondes sont dans ton carnet</b>, sur ton téléphone. Le coach et tes stats les utilisent déjà. Personne d’autre ne les voit.</li>
+<li><b>Pour qu’elles comptent au club</b> : <a href="../#mes-donnees">Accueil › Mes données</a> › Envoyer mes rondes au club, et partage le fichier avec l’administrateur. Il les vérifie et les met en ligne pour tout le monde. Tes rondes en équipes partent dans le même envoi.</li>
+</ol>
+<p class="i">Tu ne veux pas les envoyer ? Rien ne part sans toi : elles restent sur ton appareil. Pense juste à les sauvegarder de temps en temps (Mes données › Sauvegarder mes données).</p>
+</section>
+<section class="block" id="parties"><h2>Les parties de l’appli</h2><ul class="parts" id="parts"></ul></section>
+<section class="block" id="mots"><h2>Lexique</h2>
 <input id="q" type="search" placeholder="Chercher un mot…" aria-label="Chercher un mot">
-<nav class="toc" id="toc"></nav>
-<div id="lx"></div>
+<div id="res"></div>
+<div id="az"></div></section>
 </main>
 <script>
 const L=[
@@ -51,14 +83,47 @@ const L=[
   ['Écart au par (+/−)','Ton score comparé au par : −3 veut dire 3 lancers de moins que le par.'],
   ['OB (hors limites)','Le disque s’arrête hors de la zone de jeu : 1 lancer de pénalité.'],
   ['Ronde','Un tour complet d’un parcours.'],
-  ['Putt','Un lancer court, en général vers le panier, depuis le Cercle 1 ou le Cercle 2.']]],
+  ['Putt','Un lancer court, en général vers le panier, depuis le Cercle 1 ou le Cercle 2.'],
+  ['Drive','Le premier lancer d’un trou, depuis le départ.'],
+  ['Approche','Un lancer moyen pour se rapprocher du panier, quand on est trop loin pour putter.'],
+  ['Départ','L’endroit d’où l’on fait le drive. Au Sailhet : bleu (expert), blanc (débutant) et rouge (enfant).'],
+  ['Mando (obligatoire)','Un arbre ou un poteau à contourner du bon côté, indiqué par une flèche. Raté : 1 lancer de pénalité.'],
+  ['Normale','Le mot qu’UDisc utilise pour le par.'],
+  ['Chaton, Tigre, Tigrou','Les parcours du Sailhet : le Chaton (12 trous), le Tigre (18 trous) et le Tigrou (12 trous).'],
+  ['Rating PDGA','Le niveau officiel d’un joueur, calculé par la fédération internationale (PDGA) d’après ses rondes en compétition. Plus il est haut, meilleur est le joueur.']]],
  ['carnet','Carnet de statistiques','#2a62c4',null,[
   ['Score moyen','La moyenne de tes scores sur les rondes choisies (joueur, parcours, période).'],
   ['Régularité','L’écart-type de tes scores : plus il est bas, plus tes rondes se ressemblent.'],
   ['Birdies ou mieux','La part de trous joués en birdie, eagle ou ace.'],
   ['Bogey ou pire','La part de trous joués en bogey ou plus.'],
   ['Face à face','La comparaison de deux joueurs sur les rondes qu’ils ont jouées ensemble.'],
-  ['Duel virtuel','Deux joueurs comparés trou par trou sur un même parcours, à partir de rondes jouées séparément. Il ne compte pas dans le face à face réel.']]],
+  ['Duel virtuel','Deux joueurs comparés trou par trou sur un même parcours, à partir de rondes jouées séparément. Il ne compte pas dans le face à face réel.'],
+  ['Carte incomplète','Une carte où il manque le score d’au moins un trou. Elle n’entre pas dans le carnet du club : elle fausserait les stats.']]],
+ ['coach','Coach analyse','#0f8a83',null,[
+  ['Les 3 derniers mois','La période que le coach regarde par défaut, pour parler de ta forme actuelle. Les analyses « depuis le début » prennent toutes tes rondes.'],
+  ['Comparer','Le coach regarde une période et la compare à une autre.'],
+  ['Joueurs de ton niveau','Pour juger un trou, le coach compare tes scores à ceux des joueurs qui ont à peu près ton niveau, pas à ceux du meilleur du club.'],
+  ['Moyenne pondérée','Une moyenne où chaque joueur compte autant, qu’il ait joué 3 ou 30 rondes : un joueur très assidu ne fait pas pencher le résultat.'],
+  ['Difficulté d’un trou','Le score moyen des joueurs sur ce trou, comparé au par.'],
+  ['Rating estimé d’une ronde','Le rating PDGA auquel correspondrait ta ronde. C’est une estimation, calculée d’après les joueurs du club qui ont un rating PDGA : leur score moyen sur un parcours correspond à leur rating.'],
+  ['Mise à jour des ratings','Environ tous les 4 mois, le club recalcule les ratings des rondes jouées depuis la précédente mise à jour, avec toutes les rondes et tous les ratings PDGA connus ce jour-là. Ensuite, ils ne bougent plus. Entre deux mises à jour, le rating d’une nouvelle ronde est provisoire.'],
+  ['Barème','Pour chaque parcours, la correspondance entre un score et un rating. Par exemple, au Tigre, un lancer de moins vaut environ 12 points de rating.'],
+  ['pts','Des points de rating. 10 pts, c’est environ un lancer sur une ronde.'],
+  ['Parcours rare','Un parcours où tu as joué moins de 5 rondes : le coach ne l’analyse pas, il n’y a pas assez de rondes pour en tirer quelque chose.']]],
+ ['equipes','Doublettes & Triplettes','#a87405',null,[
+  ['Doublette, triplette','Une équipe de 2 ou de 3 joueurs, comme à la pétanque.'],
+  ['Best shot','Chacun lance ; l’équipe garde le meilleur disque et tout le monde rejoue depuis là.'],
+  ['Worst shot','Chacun lance ; l’équipe garde le moins bon disque et tout le monde rejoue depuis là.'],
+  ['Alternate','Un seul disque par équipe, lancé à tour de rôle. Le drive alterne aussi d’un trou à l’autre.'],
+  ['Best & worst','Un trou en best shot, le suivant en worst shot, et ainsi de suite.'],
+  ['Stroke play','On compte le total de lancers de chaque équipe sur le parcours.'],
+  ['Match play officiel','Chaque trou se gagne, se perd ou se partage. Le match est joué dès qu’une équipe ne peut plus être rattrapée : « 3 & 2 » veut dire 3 trous d’avance avec 2 trous à jouer.'],
+  ['Match play façon SCBS','Comme dans notre tournoi : on joue tout le parcours et on compte les trous gagnés (« 7 trous à 3 »).'],
+  ['UP','L’avance d’une équipe en match play : « 2 UP » veut dire 2 trous gagnés de plus que l’adversaire.'],
+  ['Mort subite','Après une égalité, on rejoue à partir du premier trou jusqu’à ce qu’une équipe gagne un trou.'],
+  ['Joueur seul','Contre une équipe, un joueur peut jouer seul (1 disque) ou lancer 2 disques, comme une équipe de 2 à lui tout seul.'],
+  ['Coups d’avance','En stroke play, des lancers retirés au total d’une équipe pour équilibrer le match.'],
+  ['Équipes équilibrées','Les équipes proposées par l’appli d’après le niveau de chacun (le rating estimé de ses dernières rondes). Celui qui tient la carte peut toujours les changer.']]],
  ['tournoi','Tournoi interne','#b85a0c',null,[
   ['Swiss Draw (système suisse)','À chaque tour, chaque joueur rencontre un adversaire qui a à peu près le même nombre de points.'],
   ['Match play','Un match joué trou par trou : on gagne, perd ou partage chaque trou.'],
@@ -87,12 +152,33 @@ const L=[
   ['Entraînement','Une suite de 4 étapes proposées par le Plan : échauffement, travail ciblé, progression, sous pression.'],
   ['Joueur principal','Le joueur à qui appartient l’appareil. Les autres sont des invités.'],
   ['Tes données','Rien n’est envoyé au club ni mis en ligne : tes séances existent seulement sur ton appareil et dans les sauvegardes que tu fais (accueil → Mes données).']]]];
+const PARTS=[
+  ['Tournoi interne SCBS','Le tournoi du club en match play : les tours, le classement et le règlement.','../tournoi/'],
+  ['Carnet de statistiques','Tes rondes et tes stats trou par trou, et celles du club.','../carnet/'],
+  ['Putt Training','Des exercices de putt et ta réussite selon la distance.','../putt/'],
+  ['Coach analyse','Un coach qui analyse tes rondes et ton putt, et te dit quoi travailler.','../coach/'],
+  ['L’essentiel','Ta forme en un coup d’œil.','../coach/?vue=essentiel'],
+  ['Doublettes & Triplettes','La fiche de score de vos rondes en équipe.','../equipes/'],
+  ['News du club','Les infos et les rendez-vous du club.','../#news'],
+  ['Mes données','Sauvegarder tes données et envoyer tes rondes au club.','../#mes-donnees']];
+const OU={jeu:'Partout dans l’appli',carnet:'Carnet de statistiques',coach:'Coach analyse',equipes:'Doublettes & Triplettes',tournoi:'Tournoi interne',putt:'Putt Training'};
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const norm=v=>String(v).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
-document.getElementById('toc').innerHTML=L.map(([id,t])=>`<a href="#${id}">${t}</a>`).join('');
-function draw(q){const k=norm(q||'');let n=0;
-  document.getElementById('lx').innerHTML=L.map(([id,t,c,_,T])=>{const R=T.filter(([m,d])=>!k||norm(m+' '+d).includes(k));n+=R.length;return R.length?`<section class="card" id="${id}" style="--c:${c}"><h2>${t}</h2><dl>${R.map(([m,d])=>`<dt>${esc(m)}</dt><dd>${esc(d)}</dd>`).join('')}</dl></section>`:''}).join('')+(n?'':'<p class="none">Aucun mot trouvé.</p>')}
-draw('');document.getElementById('q').addEventListener('input',e=>draw(e.target.value));
+const norm=v=>String(v).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+document.getElementById('parts').innerHTML=PARTS.map(([m,d,u])=>`<li><a href="${esc(u)}"><b>${esc(m)}</b></a> : ${esc(d)}</li>`).join('');
+/* tous les mots, avec la partie de l'appli où on les trouve, triés par ordre alphabétique */
+const OUX={'Départ':'Doublettes & Triplettes','Rating PDGA':'Coach analyse','Normale':'Les cartes UDisc','Mando (obligatoire)':'Sur le parcours'};
+const MOTS=L.flatMap(([id,t,c,_,T])=>T.map(([m,d])=>({m,d,ou:OUX[m]||OU[id]||t,c}))).sort((a,b)=>a.m.localeCompare(b.m,'fr',{sensitivity:'base'}));
+const fiche=x=>`<div class="mot" style="--c:${x.c}"><dt>${esc(x.m)}</dt><dd>${esc(x.d)}<span class="ou">Où : ${esc(x.ou)}</span></dd></div>`;
+const lettre=x=>norm(x.m).replace(/[^a-z]/g,'').charAt(0).toUpperCase()||'#';
+const G={};MOTS.forEach(x=>(G[lettre(x)]=G[lettre(x)]||[]).push(x));
+document.getElementById('az').innerHTML=Object.keys(G).sort().map(l=>`<details class="lt"><summary><span>${l}</span><small>${G[l].length} mot${G[l].length>1?'s':''}</small></summary><dl>${G[l].map(fiche).join('')}</dl></details>`).join('');
+function cherche(q){const k=norm(q.trim()),res=document.getElementById('res'),az=document.getElementById('az');
+  if(!k){res.innerHTML='';az.hidden=false;return}
+  /* un mot du terme qui commence par ce qu'on tape (« par » trouve Par et Écart au par, pas Comparer) */
+  const mots=x=>norm(x.m).split(/[^a-z0-9]+/).filter(Boolean);
+  const R=MOTS.filter(x=>norm(x.m).startsWith(k)||mots(x).some(w=>w.startsWith(k))).sort((a,b)=>(norm(b.m).startsWith(k)-norm(a.m).startsWith(k)));az.hidden=true;
+  res.innerHTML=R.length?`<dl>${R.map(fiche).join('')}</dl>`:'<p class="none">Aucun mot trouvé.</p>'}
+document.getElementById('q').addEventListener('input',e=>cherche(e.target.value));
 if(location.hash){const el=document.querySelector(location.hash);if(el)el.scrollIntoView()}
 </script>
 </body>
