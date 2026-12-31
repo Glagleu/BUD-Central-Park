@@ -516,6 +516,8 @@ function ratingModel(D){if(!D||!D.parts)return null;if(RTG_CACHE.has(D))return R
 /* valeur d'une ronde sur le barème de son parcours à la mise à jour qui la concerne, arrondie à 5 points */
 function valRonde(D,x){const H=horizonRonde(x.date),B=bareme(D,x.c.id,H.u);if(!B)return null;return Math.round((B.a+B.b*x.diff)/5)*5}
 const provRonde=x=>horizonRonde(x.date).prov
+/* le barème d'un parcours en clair : ce que vaut le par, et ce que vaut un lancer */
+function baremeTxt(D,c,u){const B=bareme(D,c.id,u);if(!B)return null;return{par:Math.round(B.a),pts:Math.round(-B.b)}}
 
 function carnetData(PUB){const C=new Map(),P=new Map(),R=new Map();
   for(const src of [PUB,BUD.get('carnet-club'),BUD.get('carnet')]){if(!src)continue;
@@ -1050,7 +1052,8 @@ function ratingsHTML(D,k,pcF){const L=D.parts.filter(x=>x.k===k&&(!pcF||x.c.id==
   const M=new Map();for(const x of L){const m=x.date.slice(0,7);if(!M.has(m))M.set(m,[]);M.get(m).push(x)}
   const body=[...M].map(([m,R],i)=>`<details class="rtm"${i===0?' open':''}><summary>${cap(moisL(m+"-01"))} · ${nb(R.length,'ronde')}</summary>${R.map(x=>`<div class="rtr"><span>${tag(x)}${dt(x.date)} · ${sc(x)} (${x.sc.reduce((a,b)=>a+b,0)})</span><b>${V.get(x)!=null?V.get(x):'—'}${V.get(x)!=null?pv(x):''}</b></div>`).join('')}</details>`).join('');
   const U=majsRondes(),der=U[U.length-1],aProv=L.some(x=>V.get(x)!=null&&provRonde(x));
-  return fold('lrat','Rating de tes rondes',pk,`<p style="margin:0 0 10px">${pk}</p>`+body+`<p class="muted small" style="margin:8px 0 0">Une indication, d’après des joueurs du club classés PDGA : le coach ne s’en sert pas pour juger ta progression.</p><p class="muted small" style="margin:6px 0 0">Les ratings sont mis à jour environ tous les 4 mois (dernière mise à jour : ${dFR(der)}).${aProv?' * Provisoire : la valeur sera fixée à la prochaine mise à jour.':' Une fois fixée, la valeur d’une ronde ne bouge plus.'}</p>`,false)}
+  const nC=id=>L.filter(x=>x.c.id===id).length,CS=[...new Map(L.map(x=>[x.c.id,x.c])).values()].sort((a,b)=>nC(b.id)-nC(a.id)),bar=CS.map(c=>{const t=baremeTxt(D,c,der);return t?`${pgAu(c.name)}, le par vaut <b>${t.par}</b> ; chaque lancer en plus ou en moins vaut environ ${t.pts} points.`:`${pgAu(c.name)}, pas encore de barème : il faut au moins 3 joueurs classés PDGA avec 3 rondes ou plus.`});
+  return fold('lrat','Rating de tes rondes',pk,`<p style="margin:0 0 10px">${pk}</p>`+body+`<p class="muted small" style="margin:8px 0 0">Une indication, d’après des joueurs du club classés PDGA : le coach ne s’en sert pas pour juger ta progression.</p>${bar.length?`<p class="small" style="margin:8px 0 0">${bar.join('<br>')}</p>`:''}<p class="muted small" style="margin:6px 0 0">Les ratings sont mis à jour environ tous les 4 mois (dernière mise à jour : ${dFR(der)}).${aProv?' * Provisoire : la valeur sera fixée à la prochaine mise à jour.':' Une fois fixée, la valeur d’une ronde ne bouge plus.'}</p>`,false)}
 /* un paragraphe du texte : « § » donne un sous-titre (par exemple le nom d'un parcours), « • » une piste */
 /* ---------- écouter l'analyse : la voix du téléphone lit le texte, rien ne part en ligne ---------- */
 /* lecture par la voix du téléphone : retirée (maj-95). Le code reste en sommeil : remettre la détection pour la réactiver. */
@@ -2213,9 +2216,12 @@ function clubHTML(J0){if(!J0||!J0.length)return'';const P=profils(),D=pdgaData()
     <label class="small">Date de la mise à jour PDGA <input type="date" id="pdgaDate" value="${dernierMardi2()}" style="min-height:38px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);font:inherit;margin-left:6px"></label>
     ${L.map(o=>`<div class="pdr"><div class="cjh"><b>${esc(o.j.name)}</b><span class="muted small">${o.rc?`avant : ${o.rc.r} (${o.rc.nr} rondes)`:'pas de rating'}</span></div><div class="pdi"><input type="number" inputmode="numeric" min="300" max="1150" placeholder="Rating" data-pk="${esc(o.j.k)}" data-pn="${esc(o.j.name)}" aria-label="Nouveau rating de ${esc(o.j.name)}"><input type="number" inputmode="numeric" min="0" max="200" placeholder="${o.rc?o.rc.nr:'Rondes'}" data-pr="${esc(o.j.k)}" aria-label="Rondes utilisées pour ${esc(o.j.name)}"><small class="muted">rondes</small></div></div>`).join('')}
     <div class="row" style="margin-top:10px;justify-content:flex-start"><button type="button" class="btn acc" data-pdga="ok">Enregistrer les ratings</button></div></details>`:'';
-  const UR=majsRondes(),dur=UR[UR.length-1],proch=plusMois(dur,MAJR_MOIS),aFaire=today()>=proch;
+  const UR=majsRondes(),dur=UR[UR.length-1],prec=UR.length>1?UR[UR.length-2]:null,proch=plusMois(dur,MAJR_MOIS),aFaire=today()>=proch;
+  let tabB='';if(adm){try{const DC=carnetData(PUBD),CS=[...new Map(DC.parts.map(x=>[x.c.id,x.c])).values()];
+    const cel=(c,u)=>{const t=u&&baremeTxt(DC,c,u);return t?`${t.par} · ${t.pts} pts`:'—'};
+    tabB=`<table class="small" style="width:100%;border-collapse:collapse;margin:6px 0 8px"><tr><th style="text-align:left">Parcours</th>${prec?`<th style="text-align:right">${dFR(prec)}</th>`:''}<th style="text-align:right">${dFR(dur)}</th></tr>${CS.map(c=>`<tr><td>${esc(c.name)}</td>${prec?`<td style="text-align:right">${cel(c,prec)}</td>`:''}<td style="text-align:right"><b>${cel(c,dur)}</b></td></tr>`).join('')}</table><p class="muted small" style="margin:0 0 8px">Pour chaque parcours : le rating du par · les points que vaut un lancer.</p>`}catch(e){tabB=''}}
   const majr=adm?`<details class="pdgaup rtgup" style="margin-top:12px"${aFaire?' open':''}><summary style="cursor:pointer;font-weight:600">Mise à jour des ratings des rondes</summary>
-    <p class="small" style="margin:8px 0 4px">Dernière mise à jour : <b>${dFR(dur)}</b>. Prochaine conseillée : <b>${dFR(proch)}</b>.</p>
+    <p class="small" style="margin:8px 0 4px">Dernière mise à jour : <b>${dFR(dur)}</b>. Prochaine conseillée : <b>${dFR(proch)}</b>.</p>${tabB}
     <p class="muted small" style="margin:0 0 4px">Les rondes jouées depuis la dernière mise à jour ont un rating provisoire. La mise à jour les note avec toutes les rondes et tous les ratings PDGA connus ce jour-là, puis elles ne bougent plus.</p>
     <p class="muted small" style="margin:0 0 8px">À faire juste après avoir publié un carnet.json à jour (et les derniers ratings PDGA), puis publier pdga.json.</p>
     <div class="row" style="justify-content:flex-start"><button type="button" class="btn acc" data-rtg="ok"${dur>=today()?' disabled':''}>Mettre à jour les ratings des rondes aujourd’hui</button></div></details>`:'';
