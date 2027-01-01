@@ -1938,22 +1938,34 @@ function pointRonde(D,k){const mine=D.parts.filter(x=>x.k===k);if(!mine.length)r
   {const v=valRonde(D,x);if(v!=null)L.splice(1,0,`Cette ronde correspondrait à un rating PDGA d’environ ${v}${provRonde(x)?' (provisoire, jusqu’à la prochaine mise à jour des ratings)':''}.`)}
   return{t:'r',x,sig:sigR(x),date:x.date,h,L}}
 function pointPutt(S){if(!S||!S.length)return null;const d=S.reduce((a,s)=>s.date>a?s.date:a,''),T=S.filter(s=>s.date===d),wb=parDist(S).by,PT=parDist(T),n1=PT.z.C1.n,n2=PT.z.C2.n;
-  const L=[];let h='eq';L.push(`Entraînement au putt, ${quandT(d)} : ${fr(PT.z.all.n)} putts${T.length>1?`, ${T.length} parties`:''}.`);
-  if(n1>=20){const c1=Math.round(BUDP.affine(PT.by,wb,4,10,10)??pc(PT.z.C1.m,n1)),R=S.filter(s=>s.date<d&&s.date>=BUDP.plus(d,-30)),PR=parDist(R);
+  const L=[];let h='eq';L.push(`Entraînement au putt, ${quandT(d)} : ${fr(PT.z.all.n)} putts${T.length>1?`, ${T.length} exercices`:''}.`);
+  /* une séance qui date : au-delà de 2 semaines, le coach le dit */
+  {const j=Math.round((new Date(today()+'T12:00:00Z')-new Date(d+'T12:00:00Z'))/864e5);
+    if(j>=45)L.push(`C’était il y a plus d’un mois : ton putt a pu changer depuis. Une petite séance pour faire le point ?`);
+    else if(j>=14)L.push(`C’était il y a ${Math.floor(j/7)}${NB}semaines.`)}
+  /* la taille de la séance, comparée à tes séances habituelles (les 90 jours d'avant) */
+  {const J=new Map();for(const s of S){if(s.date>=d||s.date<BUDP.plus(d,-90))continue;J.set(s.date,(J.get(s.date)||0)+parDist([s]).z.all.n)}
+    const V=[...J.values()].sort((a,b)=>a-b);if(V.length>=3){const med=V[Math.floor(V.length/2)],n=PT.z.all.n;
+      if(n<0.6*med)L.push(`Une petite séance : d’habitude, tu fais environ ${fr(Math.round(med/10)*10)} putts.`);
+      else if(n>1.5*med)L.push(`Une grosse séance : d’habitude, tu fais environ ${fr(Math.round(med/10)*10)} putts.`)}}
+  /* la référence : tes putts des 30 jours d'avant cette séance */
+  const R=S.filter(s=>s.date<d&&s.date>=BUDP.plus(d,-30)),PR=parDist(R);
+  if(n1>=20){const c1=Math.round(BUDP.affine(PT.by,wb,4,10,10)??pc(PT.z.C1.m,n1));
+    L.push(`Cercle${NB}1 (4 à 10${NB}m) : ${c1}${NB}% de réussite.`);
     if(PR.z.C1.n>=50){const cR=Math.round(BUDP.affine(PR.by,wb,4,10,10)??pc(PR.z.C1.m,PR.z.C1.n)),df=c1-cR,se=100*Math.sqrt(Math.max(0.01,cR/100*(1-cR/100))/n1),tt=Math.max(5,2*se);
-      if(df>=tt){h='up';L.push(`Cercle${NB}1 : ${c1}${NB}%. Top, nettement au-dessus de ta moyenne des 30 jours d’avant (${cR}${NB}%) !`)}
-      else if(df>=3){h='up';L.push(`Cercle${NB}1 : ${c1}${NB}%. Pas mal, un peu au-dessus de ta moyenne (${cR}${NB}%).`)}
-      else if(df<=-tt){h='dn';L.push(`Cercle${NB}1 : ${c1}${NB}%. Tu t’es un peu craqué, ta moyenne est à ${cR}${NB}%. Un jour sans, ça arrive.`)}
-      else if(df<=-3){h='dn';L.push(`Cercle${NB}1 : ${c1}${NB}%, un peu en dessous de ta moyenne (${cR}${NB}%).`)}
-      else L.push(`Cercle${NB}1 : ${c1}${NB}%, dans ta moyenne (${cR}${NB}%).`);
+      /* un écart plus petit que ce que le hasard donne d'une séance à l'autre reste « dans ta moyenne » */
+      if(df>=tt){h='up';L.push(`Nettement au-dessus de ta moyenne du mois d’avant (${cR}${NB}%). Top !`)}
+      else if(df<=-tt){h='dn';L.push(`Nettement en dessous de ta moyenne du mois d’avant (${cR}${NB}%). Un jour sans, ça arrive.`)}
+      else L.push(`C’est dans ta moyenne du mois d’avant (${cR}${NB}%).`);
       const ob=[60,70,75,80,85,90,95].find(v=>v>cR+2);if(ob&&c1>=ob)L.push(`Au-dessus de ton objectif de ${ob}${NB}%, bravo !`);
       /* la distance du jour : celle qui est bien rentrée, ou celle qui a lâché */
       const D_=Object.keys(PT.by).map(Number).filter(v=>v>=4&&v<=10&&PT.by[v].n>=10&&PR.by[v]&&PR.by[v].n>=20).map(v=>({v,p:pc(PT.by[v].m,PT.by[v].n),r:pc(PR.by[v].m,PR.by[v].n)}));
       const up=D_.slice().sort((a,b)=>(b.p-b.r)-(a.p-a.r))[0],dn=D_.slice().sort((a,b)=>(a.p-a.r)-(b.p-b.r))[0];
       if(up&&up.p-up.r>=12)L.push(`Le ${up.v}${NB}m est bien rentré : ${up.p}${NB}%, contre ${up.r}${NB}% d’habitude.`);
       else if(dn&&dn.p-dn.r<=-12)L.push(`Le ${dn.v}${NB}m a lâché : ${dn.p}${NB}%, contre ${dn.r}${NB}% d’habitude.`)}
-    else L.push(`Cercle${NB}1 : ${c1}${NB}%.`)}
-  if(n2>=20)L.push(`Cercle${NB}2 : ${pc(PT.z.C2.m,n2)}${NB}% sur ${n2} putts${n2>=n1?' : belle séance de longue distance':''}.`);
+    else L.push(`Pas assez de putts le mois d’avant pour comparer.`)}
+  if(n2>=20){const p2=pc(PT.z.C2.m,n2),r2=PR.z.C2.n>=30?pc(PR.z.C2.m,PR.z.C2.n):null;
+    L.push(`Cercle${NB}2 (11 à 20${NB}m) : ${p2}${NB}% sur ${n2} putts${r2!=null?`, pour une moyenne de ${r2}${NB}% le mois d’avant`:''}.`)}
   return{t:'p',sig:d+'|'+T.length,date:d,h,L}}
 /* la carte du point : petite, dans le ton du coach ; « Nouveau » tant qu'elle n'a pas été vue */
 function pointCarte(P){if(!P)return'';const vu=VU0,neuf=vu[P.t]!==P.sig&&P.date>=BUDP.plus(today(),-1);
